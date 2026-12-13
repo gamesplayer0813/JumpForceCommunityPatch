@@ -6,7 +6,7 @@ for i=1,#code do
     assert(load(code[i], "@fixture", "b", env))()
 end
 
-return function(replies, login, chapter, busy, releaseAt, marker)
+return function(replies, login, chapter, busy, releaseAt, marker, readyAt, interruptAt)
     local log, blocked, hidden, paused, frame = {}, false, false, false, 0
     local response, index, mode, loginFrame, nextStep = nil, 1, nil, nil, nil
     local marked
@@ -35,6 +35,7 @@ return function(replies, login, chapter, busy, releaseAt, marker)
         SetIsUiForceHidden=function(b) hidden=b end,
         SetSuspendUiMessages=function(b) paused=b end,
         OpenQuestionWindow=function(actor, t)
+            assert(not busy and chapter >= 103)
             assert(actor == -2 and blocked and hidden and not paused)
             assert(t.bodyTextFileId == 30010)
             local labels = tostring(t.bodyTextId)
@@ -48,6 +49,7 @@ return function(replies, login, chapter, busy, releaseAt, marker)
             record(labels)
             mode = "dialog"
             response = replies[index] or -1
+            if interruptAt == 0 and index == 1 then busy = true end
             index = index + 1
         end,
         GetLastUiEventOperationResult=function()
@@ -97,6 +99,8 @@ return function(replies, login, chapter, busy, releaseAt, marker)
     end
     repeat
         frame = frame + 1
+        if interruptAt == frame then busy = true end
+        if readyAt == frame then chapter, busy = 103, false end
         if frame == 2 then
             env.api.ClearProgressMaker(p)
             assert(marked == false)
@@ -106,6 +110,10 @@ return function(replies, login, chapter, busy, releaseAt, marker)
             end
         end
         assert(frame <= 250, "menu did not yield control")
+        if not readyAt and (chapter < 103 or busy) and frame == 32 then
+            assert(not blocked and not hidden and not paused and #log == 1)
+            break
+        end
     until not nextStep()
     assert(not blocked and not hidden and not paused, "input or UI state leaked")
     return table.concat(log, ",")

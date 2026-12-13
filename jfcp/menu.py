@@ -60,7 +60,10 @@ PINNED_TEXT = {
 CHECKSUMS = json.loads(Path(__file__).with_name("menu_checksums.json").read_text("utf-8"))
 PACKAGES = {
     route: deployment.Package(
-        f"JFCP_Menu_{route}_2_P.pak", CHECKSUMS[route]["script"], CHECKSUMS[route]["pak"]
+        f"JFCP_Menu_{route}_2_P.pak",
+        CHECKSUMS[route]["script"],
+        CHECKSUMS[route]["pak"],
+        tuple(CHECKSUMS[route]["previous"]),
     )
     for route in STARTS
 }

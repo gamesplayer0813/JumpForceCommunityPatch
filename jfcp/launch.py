@@ -2,6 +2,7 @@
 
 import os
 import shutil
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -23,11 +24,11 @@ def installed(local: Path, game: Path) -> str | None:
     require(isinstance(start, str) and start in menu.PACKAGES, tr("unknown_receipt"))
     package = menu.PACKAGES[start]
     require(
-        record.get("game") == str(game) and record.get("sha256") == package.sha256,
+        record.get("game") == str(game) and package.recognizes(record.get("sha256")),
         tr("wrong_receipt"),
     )
     target = deployment.destination(game, package)
-    require(target.is_file() and digest(target) == package.sha256, tr("altered"))
+    require(target.is_file() and digest(target) == record["sha256"], tr("altered"))
     return start
 
 
@@ -62,7 +63,7 @@ def launch(local: Path, game: Path, route: str, expected: str | None):
     pak = steam_source(game, full_hash=True)
     menu.check_language(game)
     package = menu.PACKAGES[route]
-    if before != route:
+    if before != route or digest(deployment.destination(game, package)) != package.sha256:
         original, ids, report = menu.inspect(pak)
         source = menu.build(local, menu.candidate(pak, original, ids, report, route), route)
         # A build can take several seconds. Check state again before changing files.
@@ -74,7 +75,9 @@ def launch(local: Path, game: Path, route: str, expected: str | None):
                 old = menu.PACKAGES[before]
                 backup = Path(temp) / old.filename
                 shutil.copyfile(deployment.destination(game, old), backup)
-                require(digest(backup) == old.sha256, tr("altered"))
+                checksum = digest(backup)
+                require(old.recognizes(checksum), tr("altered"))
+                old = replace(old, sha256=checksum)
                 deployment.remove(local, game, menu.PACKAGES, menu.RECEIPT)
             try:
                 deployment.install(local, game, source, route, package, menu.RECEIPT)

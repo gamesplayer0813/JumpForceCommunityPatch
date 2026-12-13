@@ -79,8 +79,7 @@ class SteamCheck(unittest.TestCase):
                     )
                     result = run(lua.table(), True, 200, False, 19).decode()
                     sequence = ["registered", event]
-                    if route != "avatar":
-                        sequence.append("80/81/82/83")
+                    sequence.append("80/81/82/83")
                     self.assertEqual(result, ",".join(filter(None, sequence)))
 
     def test_menu_package_original_callbacks_and_private_rollback(self):

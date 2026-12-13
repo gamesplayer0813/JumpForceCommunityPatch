@@ -114,6 +114,27 @@ def exercise(test, lua, code):
     test.assertEqual(drive([99]), ["registered", start])
     test.assertEqual(drive([0], chapter=102), ["registered"])
     test.assertEqual(drive([0], busy=True), ["registered"])
+    for chapter, busy in ((102, False), (103, True), (102, True)):
+        deferred = run(lua.table(), True, chapter, busy, None, None, 18)
+        test.assertEqual(deferred.decode().split(","), ["registered", start])
+    # Discard a selection when a scene interrupts the currently open question.
+    interrupted = run(lua.table_from([0]), True, 200, False, None, None, 18, 0)
+    test.assertEqual(interrupted.decode().split(","), ["registered", start, start])
+    test.assertEqual(
+        drive([2, 2, 2, 0, -1, -1, -1, -1, -1]),
+        [
+            "registered",
+            start,
+            "91/84/85/83",
+            "92/86/87/83",
+            "93/88/89/90",
+            "94/95/96",
+            "93/88/89/90",
+            "92/86/87/83",
+            "91/84/85/83",
+            start,
+        ],
+    )
     test.assertEqual(
         drive([1, 1], login=False),
         ["registered", start, "login", "failed", "97/96/90", start],

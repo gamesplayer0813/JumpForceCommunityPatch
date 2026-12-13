@@ -21,6 +21,10 @@ class Package:
     filename: str
     binder: str
     sha256: str
+    previous: tuple[str, ...] = ()
+
+    def recognizes(self, checksum: str) -> bool:
+        return checksum == self.sha256 or checksum in self.previous
 
 
 def build(
@@ -35,6 +39,12 @@ def build(
     builds = local / "builds"
     builds.mkdir(exist_ok=True, parents=True)
     require(not is_link(builds), tr("builds_link"))
+    # Version the private cache for multi-file packages. The game always
+    # sees the same route filename, so different builds cannot stack.
+    if len(expected) > 1:
+        builds = builds / package.sha256[:16]
+        builds.mkdir(exist_ok=True)
+        require(not is_link(builds), tr("builds_link"))
     target = builds / package.filename
     with TemporaryDirectory(dir=builds) as temp:
         stage = Path(temp) / "stage"
@@ -147,11 +157,11 @@ def remove(local: Path, game: Path, packages: dict[str, Package], receipt_name: 
     package = packages[kind]
     target = destination(game, package)
     require(
-        record.get("game") == str(game) and record.get("sha256") == package.sha256,
+        record.get("game") == str(game) and package.recognizes(record.get("sha256")),
         tr("wrong_receipt"),
     )
     if target.exists():
-        require(digest(target) == package.sha256, tr("altered"))
+        require(digest(target) == record["sha256"], tr("altered"))
         target.unlink()
     if (
         record.get("created_dir") is True

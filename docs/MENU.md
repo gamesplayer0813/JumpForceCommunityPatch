@@ -38,6 +38,8 @@ You can also run `.\.venv\Scripts\python.exe -m jfcp --lang en menu play`. Leave
 | Shop / Upgrades / J-Skill viewer | Open the corresponding original counter. The game handles inventory, costs and progress. |
 | Avatar & system | Releases control for the game's own customization and system menu. Open it with the usual menu button. |
 
+The shortcut coroutine waits through the prologue and scene transitions without taking input. A scene that interrupts a dialog discards the pending choice. Cancel goes up one page. Cancel on the first page gives control back to the game. Interact with the first offline desk to reopen the menu. The private build cache is keyed by package hash. Known previous installs can be removed or upgraded using their matching receipts.
+
 The [publisher's service notice](https://en.bandainamcoent.eu/jump-force/news/jump-force-end-of-sales-and-online-service) retired the online lobby and ranked play. The two remaining entries reflect the installed counter table. Availability today still needs confirmation.
 
 ## Save and switch profiles

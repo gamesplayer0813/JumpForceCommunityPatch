@@ -39,6 +39,7 @@ local pages = {
     [98] = {96, 85},     -- story gate
 }
 local nextPage = {[80]=91, [91]=92, [92]=93}
+local parent = {[91]=80, [92]=91, [93]=92, [97]=80, [98]=80}
 
 local function ask(p, page)
     local buttons = pages[page]
@@ -52,6 +53,7 @@ local function ask(p, page)
         dialog.answer2TextId = buttons[3]
     end
     local selected = api.Question(p, -2, dialog)
+    if selected == -1 then return -1 end
     if selected == 0 or selected == 1 or selected == 2 then
         return buttons[selected + 1]
     end
@@ -67,14 +69,37 @@ local function unlocked(p)
     return type(chapter) == "number" and chapter >= 103
 end
 
+-- Wait in the NPC coroutine without owning input or changing quest flags. A
+-- cutscene can start between the first active frame and the end of the fade.
+local function waitReady(p)
+    repeat
+        while not free(p) or not unlocked(p) do coroutine.yield() end
+        api.Delay(p, 0.25)
+    until free(p) and unlocked(p)
+end
+
 local function show(p, first)
-    local page = 80
-    while free(p) do
+    local page, avatarParent = 80, 80
+    while true do
+        if not free(p) then
+            waitReady(p)
+            page = 80
+        end
         local action = first or ask(p, page)
         first = nil
-        if not action or not free(p) then return end
-        if action == 83 then
+        if not free(p) then
+            -- A scene took priority while a question was open. Do not replay
+            -- a stale confirmation after it returns.
+            page = 80
+        elseif not action then
+            return
+        elseif action == -1 then
+            if page == 80 then return end
+            page = page == 94 and avatarParent or parent[page]
+        elseif action == 83 then
             page = nextPage[page]
+        elseif action == 96 and page == 94 then
+            page = avatarParent
         elseif action == 90 or action == 96 then
             page = 80
         elseif action == 85 and storyAtDesk() and unlocked(p) then
@@ -87,9 +112,10 @@ local function show(p, first)
             repeat
                 coroutine.yield()
             until not free(p) or previous ~= api.GetEventFlagValue(p, 9000)
-            while not free(p) do coroutine.yield() end
+            waitReady(p)
             page = 80
         elseif action == 88 then
+            avatarParent = page
             page = 94
         elseif action == 81 then
             api.OfflineBattleCounter(p)
@@ -124,14 +150,10 @@ end
 function desk.Initialize(self, p, state)
     initialize(self, p, state)
     observeStory()
-    api.WaitActiveInLobby(p)
-    if not free(p) or not unlocked(p) then return end
-    api.Delay(p, 0.25)
-    if free(p) and unlocked(p) then
-        local first = startup
-        startup = nil
-        show(p, first)
-    end
+    waitReady(p)
+    local first = startup
+    startup = nil
+    show(p, first)
 end
 
 function desk.TalkMain(self, p, state)

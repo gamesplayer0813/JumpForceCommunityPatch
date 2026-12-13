@@ -1,6 +1,7 @@
 import io
 import tempfile
 import unittest
+from dataclasses import replace
 from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
@@ -118,3 +119,20 @@ class LaunchTests(unittest.TestCase):
         self.assertEqual(launch.installed(self.local, self.game), "missions")
         deployment.remove(self.local, self.game, menu.PACKAGES, menu.RECEIPT)
         self.assertIsNone(launch.installed(self.local, self.game))
+
+    def test_previous_known_version_is_upgraded_and_can_be_rolled_back(self):
+        current = menu.PACKAGES["home"]
+        source = self.local / "older.pak"
+        source.write_bytes(b"older synthetic home")
+        old = replace(current, sha256=digest(source))
+        menu.PACKAGES["home"] = replace(current, previous=(old.sha256,))
+        deployment.install(self.local, self.game, source, "home", old, menu.RECEIPT)
+        destination = deployment.destination(self.game, current)
+        self.assertEqual(launch.installed(self.local, self.game), "home")
+        with patch.object(menu, "build", return_value=source), self.assertRaises(ValueError):
+            launch.launch(self.local, self.game, "home", "home")
+        self.assertEqual(digest(destination), old.sha256)
+        self.steam.assert_not_called()
+        launch.launch(self.local, self.game, "home", "home")
+        self.assertEqual(digest(destination), current.sha256)
+        self.steam.assert_called_once()
