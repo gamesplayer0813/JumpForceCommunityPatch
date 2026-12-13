@@ -3,6 +3,7 @@
 import struct
 import unittest
 
+from jfcp.gbc_actors import references
 from jfcp.guard_flow import (
     CONDITION,
     EXPERIMENT,
@@ -50,6 +51,27 @@ def fixture():
 
 
 class GuardFlowTests(unittest.TestCase):
+    def test_actor_search_ignores_reverse_sockets_and_reads_the_two_outgoing_routes(self):
+        raw = bytearray(fixture())
+        graph = Graph(raw)
+        # Input socket 46 appears to reference the break node but leads backwards.
+        struct.pack_into("<I", raw, graph.ports + 46 * PORT.size, graph.node(1)[1])
+        self.assertEqual(
+            references(graph),
+            (
+                1,
+                [
+                    {"port": 47, "prior_guard_exclusion": True},
+                    {"port": 48, "prior_guard_exclusion": False},
+                ],
+            ),
+        )
+        updated = Graph(rewrite_flow(raw)[0])
+        self.assertTrue(all(edge["prior_guard_exclusion"] for edge in references(updated)[1]))
+        struct.pack_into("<H", raw, graph.ports + 47 * PORT.size + 12, 65535)
+        with self.assertRaises(ValueError):
+            references(graph)
+
     def test_only_preexisting_lock_suppresses_an_otherwise_valid_break(self):
         self.assertFalse(guard_break_allowed(False, False))
         self.assertFalse(guard_break_allowed(False, True))

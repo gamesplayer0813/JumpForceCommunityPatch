@@ -31,6 +31,12 @@ The [read-only survey](../jfcp/gbc_coverage.py) compares guard reaction type 5 w
 
 The report separates both sets under `attack_coverage` and lists the mismatches by table and row ID. Check these cases before changing a table-wide value. Neither the selector nor a raw duration establishes that a defender is still locked at impact. The experiment leaves the attack and stun tables intact.
 
+## Check character-specific reactions
+
+The cached first-block index lists 104 plain flow records for 63 actor IDs in this update. It includes `chr1960_002_guard_hit.flw` and `chr1970_002_guard_hit.flw` at record offsets 1,781,076,345 and 1,783,167,353. The names alone do not establish whether those actors are playable or use these flows instead of the shared one. Ten of the 73 attack-table IDs have no flow in this index.
+
+With the game closed, `python -m jfcp gbc actors` checks the complete 2.53 GB source archive once, reads only the indexed plain records and writes `.local/reports/gbc-actors.json`. It never builds or installs a package. Check `unclassified` and `attack_ids_without_indexed_flow` before interpreting any absence. Each finding distinguishes a named guard reaction, byte identity with the shared reaction, numeric target 123 and the prior-action exclusion on each forward port. A numeric target alone cannot establish which namespace the game resolves at runtime. The full actor scan needs verification on the installed build.
+
 ## Reproduce locally
 
 Install the [development tools](DEVELOPMENT.md) and close the game. Back up saves separately. `snapshot` is a list of hashes, not a save backup. If you already have an initial snapshot, run `verify` instead of creating it again.

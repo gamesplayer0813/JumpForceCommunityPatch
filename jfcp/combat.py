@@ -9,6 +9,7 @@ import struct
 import zlib
 from dataclasses import dataclass
 from pathlib import Path
+from typing import BinaryIO
 
 from .files import digest
 from .game import PAKS, REFERENCE_BUILD, SHIPPING, build_id, encrypted_index, is_link
@@ -22,10 +23,14 @@ EXE_SHA256 = "fca3af4bab4ded6cdcd21705f4f492c40a0f41d8ba88b5452e7c67d71a939bde"
 
 
 @dataclass(frozen=True)
-class Export:
+class Record:
     offset: int
     compressed: int
     size: int
+
+
+@dataclass(frozen=True)
+class Export(Record):
     sha256: str
 
 
@@ -87,24 +92,31 @@ def steam_source(game: Path, *, full_hash: bool) -> Path:
 
 
 def read_export(pak: Path, spec: Export) -> bytes:
-    """Only handle plain, independently compressed 64 KiB zlib blocks in UE4 V4."""
+    """Always check the per-export pin when reading a single table."""
+    with pak.open("rb") as stream:
+        data = _plain_record(stream, spec)
+    require(sha(data) == spec.sha256, tr("export_hash"))
+    return data
+
+
+def _plain_record(stream: BinaryIO, spec: Record) -> bytes:
+    """Plain V4 blocks only. Callers must pin the enclosing archive or the decoded record."""
     blocks = (spec.size + 65535) // 65536
     header_size = 57 + 16 * blocks
-    with pak.open("rb") as stream:
-        stream.seek(spec.offset)
-        header = stream.read(header_size)
-        require(len(header) == header_size, tr("export_header"))
-        fields = struct.unpack_from("<QQQI20sI", header)
-        require(
-            fields[:4] == (0, spec.compressed, spec.size, 1) and fields[5] == blocks,
-            tr("export_layout"),
-        )
-        flag, block_size = struct.unpack_from("<BI", header, header_size - 5)
-        require(
-            flag == 0 and block_size in (65536, min(65536, spec.size)),
-            tr("plain_blocks"),
-        )
-        payload = stream.read(spec.compressed)
+    stream.seek(spec.offset)
+    header = stream.read(header_size)
+    require(len(header) == header_size, tr("export_header"))
+    fields = struct.unpack_from("<QQQI20sI", header)
+    require(
+        fields[:4] == (0, spec.compressed, spec.size, 1) and fields[5] == blocks,
+        tr("export_layout"),
+    )
+    flag, block_size = struct.unpack_from("<BI", header, header_size - 5)
+    require(
+        flag == 0 and block_size in (65536, min(65536, spec.size)),
+        tr("plain_blocks"),
+    )
+    payload = stream.read(spec.compressed)
     require(len(payload) == spec.compressed, tr("truncated_export"))
     require(
         hashlib.sha1(payload, usedforsecurity=False).digest() == fields[4],
@@ -127,10 +139,7 @@ def read_export(pak: Path, spec: Export) -> bytes:
         )
         result.extend(chunk)
         cursor = end
-    require(
-        cursor == origin + len(payload) and sha(result) == spec.sha256,
-        tr("export_hash"),
-    )
+    require(cursor == origin + len(payload) and len(result) == spec.size, tr("export_hash"))
     return bytes(result)
 
 

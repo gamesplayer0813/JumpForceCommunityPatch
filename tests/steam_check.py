@@ -9,7 +9,7 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from jfcp import deployment, game_text, gbc, menu, menu_data, menu_lua
+from jfcp import deployment, game_text, gbc, gbc_actors, menu, menu_data, menu_lua
 from jfcp.avatar_catalog import Catalog
 from jfcp.combat import EXPORTS, members, read_export, sha, steam_source
 from jfcp.files import LOCAL, digest
@@ -17,12 +17,37 @@ from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
 from jfcp.load_check import STAND
 from jfcp.text_ini import Settings
-from jfcp.text_tables import PROFILES, RECORDS, audit, read_language
+from jfcp.text_lookup import TextLookup, folded, read_group
+from jfcp.text_tables import GROUPS, PROFILES, RECORDS, audit, read_language
 from jfcp.toolchain import REPAK
 from test_menu import exercise
 
 
 class SteamCheck(unittest.TestCase):
+    def test_character_guard_references(self):
+        report = gbc_actors.inspect(steam_source(locate(LOCAL), full_hash=False))
+        self.assertEqual((report["records"], report["actor_ids"]), (104, 63))
+        self.assertEqual(report["members"], report["parsed"] + len(report["unclassified"]))
+        names = {row["owner"] for row in report["findings"] if row["guard_hit_name"]}
+        self.assertTrue({"chr1960", "chr1970"} <= names)
+        self.assertEqual(len(report["attack_ids_without_indexed_flow"]), 10)
+
+    def test_menu_and_dialogue_lookup_without_logging_game_text(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        lookup = TextLookup(pak)
+        for group in GROUPS:
+            with self.subTest(group=group):
+                rows = read_group(pak, "ja", group)
+                candidates = [folded(text) for text in rows.values() if text.strip()]
+                phrase = max((s for s in candidates if s.isprintable() and len(s) <= 96), key=len)
+                result = lookup.search(group, phrase)
+                self.assertTrue(
+                    any(folded(row["text"]["ja"]) == phrase for row in result["matches"])
+                )
+                self.assertTrue(
+                    all(row["text"].keys() == PROFILES.keys() for row in result["matches"])
+                )
+
     def test_local_avatar_catalog(self):
         catalog = Catalog(steam_source(locate(LOCAL), full_hash=False))
         self.assertEqual(len(catalog.rules), 51423)

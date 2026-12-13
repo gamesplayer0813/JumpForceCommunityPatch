@@ -63,7 +63,7 @@ def parser() -> argparse.ArgumentParser:
         return commands.add_parser(name, help=summary, description=summary)
 
     experiment = sub("gbc")
-    experiment.add_argument("action", choices=("inspect", "build", "install", "remove"))
+    experiment.add_argument("action", choices=("inspect", "actors", "build", "install", "remove"))
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
     menu = sub("menu")
     menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play", "backup"))

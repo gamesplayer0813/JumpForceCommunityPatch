@@ -123,6 +123,26 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
         return
     if action == "install":
         deployment.require_unsigned_support(game)
+    if action == "actors":
+        from . import gbc_actors
+
+        pak = steam_source(game, full_hash=False)
+        print(tr("checking_archive"), flush=True)
+        report = gbc_actors.inspect(pak)
+        target = local / "reports" / "gbc-actors.json"
+        save_json(target, report)
+        print(
+            tr(
+                "actor_summary",
+                report["records"],
+                report["actor_ids"],
+                report["parsed"],
+                report["members"],
+                ", ".join(report["named_guard_hit_owners"]),
+            )
+        )
+        print(tr("survey_report", target))
+        return
     pak = steam_source(game, full_hash=action != "inspect")
     kind = "load-check" if load_check else "gbc"
     candidate, report = inspect(pak, load_check)
