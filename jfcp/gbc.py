@@ -4,7 +4,7 @@ import struct
 from collections import Counter
 from pathlib import Path
 
-from . import deployment
+from . import deployment, gbc_coverage
 from .combat import EXPORTS, SOURCE, members, read_export, require, steam_source
 from .deployment import Package, closed_game
 from .files import save_json
@@ -32,7 +32,7 @@ PACKAGES_BY_KIND = {
 
 
 def inspect(pak: Path, load_check: bool = False) -> tuple[bytes, dict]:
-    """Read five pinned exports, cross-check the guard table with the action graph."""
+    """Cross-check the shared action graph and the pinned character attack tables."""
 
     def part(name, key):
         binder = read_export(pak, EXPORTS[name])
@@ -77,6 +77,7 @@ def inspect(pak: Path, load_check: bool = False) -> tuple[bytes, dict]:
                 incoming.append(label)
     require(incoming == [GUARD], tr("guard_path"))
     candidate, report = check_binder(original) if load_check else patch_binder(original)
+    report["attack_coverage"] = gbc_coverage.survey(pak, schema, attacks)
     report.update(
         {
             "app_id": APP_ID,
@@ -135,6 +136,16 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
     if load_check:
         print(tr("load_warning"))
     else:
+        actors = report["attack_coverage"]["character_tables"]
+        print(
+            tr(
+                "gbc_coverage",
+                actors["tables"],
+                actors["rows"],
+                actors["break_without_selector"],
+                actors["other_with_selector"],
+            )
+        )
         print(tr("guard_route", GUARD, BREAK))
         print(
             tr(

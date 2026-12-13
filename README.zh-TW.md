@@ -61,7 +61,7 @@ python -m jfcp snapshot
 
 ## GBC 實驗
 
-`python -m jfcp gbc inspect` 從已安裝的 Steam 更新包讀取五個明文項目，核對動作圖和攻擊表。`python -m jfcp gbc build` 在本機生成實驗包。上述命令均不會改動遊戲目錄。生成的 PAK 包含來自你本機的資源，只能留在本機，請勿分發。
+`python -m jfcp gbc inspect` 從已安裝的 Steam 更新包讀取 78 個明文項目，核對動作圖和攻擊表。`python -m jfcp gbc build` 在本機生成實驗包。上述命令均不會改動遊戲目錄。生成的 PAK 包含來自你本機的資源，只能留在本機，請勿分發。
 
 共享動作 `common_002_guard_hit.flw` 中有兩條路徑會進入 `common_123_guard_break.flw`。實驗讓兩條路徑都檢查前一個動作是否為防禦受擊。這個條件只能近似反映防禦硬直，必須實測最後一幀、恢復首幀、普通蓄力以及換人和援護壓制。詳細依據見 [GBC 調查記錄和測試步驟](docs/GBC.zh-TW.md)。
 

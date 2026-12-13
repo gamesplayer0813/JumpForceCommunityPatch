@@ -211,6 +211,10 @@ class SteamCheck(unittest.TestCase):
                     fake = scratch / kind / "Test Steam 安装"
                     (fake / PAKS).mkdir(parents=True)
                     candidate, report = gbc.inspect(pak, load_check=kind == "load-check")
+                    survey = report["attack_coverage"]
+                    self.assertEqual(survey["character_tables"]["rows"], 5944)
+                    self.assertEqual(len(survey["character_tables"]["exceptions"]), 15)
+                    self.assertEqual(len(survey["shared_table"]["exceptions"]), 47)
                     self.assertEqual(report["member"], member_name)
                     path = gbc.build(config, candidate, kind)
                     gbc.install(config, fake, path, kind)

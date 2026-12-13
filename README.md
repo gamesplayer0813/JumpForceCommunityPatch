@@ -60,7 +60,7 @@ python -m jfcp gbc build
 
 Setup finds the Steam installation, verifies portable tool downloads and tests V4 packaging using synthetic data. The snapshot reads the entire installation once. A later `python -m jfcp verify` detects changed, missing or added files.
 
-These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. Only the explicit `gbc install` and `gbc remove` commands manage a test file in the game directory. Nothing here launches the game, changes the original files or manages anti-cheat. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
+These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. The `gbc install` and `gbc remove` commands manage the GBC test package. GBC commands leave the game closed. The separate menu launcher requests a Steam start after confirmation. The tools leave the original files and anti-cheat configuration alone. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
 
 ## Credit and reuse
 

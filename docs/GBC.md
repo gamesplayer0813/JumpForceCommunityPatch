@@ -14,12 +14,18 @@ We found two paths to the same guard-break action. Only one appears to check the
 
 | Check | Evidence |
 | --- | --- |
-| Steam combat data | Five verified plain exports read from the local update package. |
+| Steam combat data | Five shared and 73 character-specific plain exports read from the local update package. |
 | Edit scope | 26 bytes changed in one 6,684-byte flow. All 392 other shared flows, attack tables and the original package header remain unchanged. |
 | Decision model | 48 combinations compared. Three differ, all with prior flow 2 and an otherwise eligible break. |
 | Packaging | A V4 package containing one export was built and read back. |
 | Deployment | Temporary installation, read-back and removal tested against a local Steam installation. The original 3,474 files matched the starting snapshot. |
 | Gameplay | In-game mounting, a reproducible locked break, normal breaks and the recovery boundary still need testing. |
+
+## Which attacks need a control case?
+
+The [read-only survey](../jfcp/gbc_coverage.py) compares guard reaction type 5 with the separate `guardStunType` selector. In 73 character tables, 1,444 of 5,944 attack rows pair type 5 with selector 0. Another 5 type-5 rows omit it and 10 other reaction rows use it. In the shared table only 1 of 48 type-5 rows uses selector 0. This is a count of data rows, not unique moves or occurrences in play.
+
+The report separates both sets under `attack_coverage` and lists the mismatches by table and row ID. Check these cases before changing a table-wide value. Neither the selector nor a raw duration establishes that a defender is still locked at impact. The experiment leaves the attack and stun tables intact.
 
 ## Reproduce locally
 
@@ -32,7 +38,7 @@ python -m jfcp gbc inspect
 python -m jfcp gbc build
 ```
 
-`inspect` checks the Steam manifest, shipping binary, package metadata and all five export hashes. It writes a summary to `.local/reports/gbc-inspect.json`. `build` also checks the entire source PAK and generates `.local/builds/JFCP_GBC_2_P.pak` with a private report in `.local/reports/gbc.json`. Both commands leave the game untouched.
+`inspect` checks the Steam manifest, shipping binary, package metadata and all 78 export hashes. It writes a summary to `.local/reports/gbc-inspect.json`. `build` also checks the entire source PAK and generates `.local/builds/JFCP_GBC_2_P.pak` with a private report in `.local/reports/gbc.json`. Both commands leave the game untouched.
 
 ### Isolate package loading
 

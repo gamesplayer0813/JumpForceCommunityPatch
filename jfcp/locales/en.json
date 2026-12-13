@@ -248,5 +248,6 @@
   "menu_browser": "Could not open a browser. Start your default browser and retry.",
   "menu_steam": "Steam could not be opened. The game has not been launched.",
   "menu_request": "Invalid request. Reopen the local launch menu.",
-  "menu_language": "Lobby language {0} is missing the new menu labels. Choose English, Simplified Chinese, Traditional Chinese or Japanese before installing."
+  "menu_language": "Lobby language {0} is missing the new menu labels. Choose English, Simplified Chinese, Traditional Chinese or Japanese before installing.",
+  "gbc_coverage": "{0} character tables, {1} rows. {2} break rows omit guard-stun selector 0 and {3} other rows use it."
 }
