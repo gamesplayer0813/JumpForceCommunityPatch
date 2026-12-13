@@ -23,6 +23,8 @@ We found two paths to the same guard-break action. Only one appears to check the
 | Deployment | Temporary installation, read-back and removal tested against a local Steam installation. The original 3,474 files matched the starting snapshot. |
 | Gameplay | In-game mounting, a reproducible locked break, normal breaks and the recovery boundary still need testing. |
 
+The separate `independent_lock_model` assigns both possible lock states to each of the 48 cases. It finds three hypothetical missed protections when an action changes before recovery, and three hypothetical false protections when the action remains after recovery. These six counterexamples describe the proxy's limits. They are not observations, a rate of failure or proof that all states can occur in play.
+
 ## Which attacks need a control case?
 
 The [read-only survey](../jfcp/gbc_coverage.py) compares guard reaction type 5 with the separate `guardStunType` selector. In 73 character tables, 1,444 of 5,944 attack rows pair type 5 with selector 0. Another 5 type-5 rows omit it and 10 other reaction rows use it. In the shared table only 1 of 48 type-5 rows uses selector 0. This is a count of data rows, not unique moves or occurrences in play.
@@ -84,6 +86,14 @@ The [graph check](../jfcp/guard_flow.py) evaluates both parsed graphs across bot
 4. Repeat on the candidate with identical inputs and spacing. Remove it, repeat the baseline, then verify the file snapshot. A successful startup alone is insufficient evidence that the override was read.
 
 Reject the candidate if ordinary breaks stop working, protection persists after recovery, the locked break still occurs or new resource or animation side effects appear. Keep reports free of saves, names, raw game data and install paths.
+
+## Check the recovery boundary with local clips
+
+Open the [frame comparison](../playtest/index.html#GBC-04) on a GBC case. Select A or B for the build being measured. Within that build use two matching constant-rate recordings or enter four frame numbers. The page can step by one nominal video frame. It never captures the screen, uploads clips or includes their paths in a report.
+
+In a control run mark the first block, then the first frame the defender can act. In the attempt mark the same block and the charged impact. Verify that the charge would normally break guard, timing matches and no frames are missing. Enter what happened, then record once. This also increments the normal trial counter.
+
+Δ = (impact − attempt block) − (first free frame − control block). A negative value is protected. Zero is the first actionable frame, where the normal break remains valid. If the first block and charged hit share a video frame or the control is uncertain, record Unclear. A video frame may span more than one game tick. Check uncertain cases in a frame-accurate editor. Do not use this as proof that an uninstalled patch works.
 
 ## Reproducibility
 

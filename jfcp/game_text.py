@@ -18,11 +18,25 @@ from .text_tables import PROFILES, audit, read_language
 CONFIG = Path("JUMP_FORCE/Saved/Config/WindowsNoEditor/GameUserSettings.ini")
 
 
-def preferences(game: Path) -> tuple[str | None, str | None]:
-    setting = Settings.read(file_data(config_path()) or b"").language
+def steam_languages(game: Path) -> tuple[str | None, str | None]:
+    """Steam can keep the previous mounted language after a selection changes."""
     manifest = game.parent.parent / f"appmanifest_{APP_ID}.acf"
-    codes = re.findall(r'"language"\s*"([^"]+)"', manifest.read_text(encoding="utf-8"), re.I)
-    return codes[-1] if codes else None, setting
+    text = manifest.read_text(encoding="utf-8")
+
+    def language(section):
+        group = re.search(rf'"{section}"\s*\{{([^{{}}]*)\}}', text, re.I)
+        if group:
+            entry = re.search(r'"language"\s*"([^"]+)"', group[1], re.I)
+            if entry:
+                return entry[1]
+        return None
+
+    return language("UserConfig"), language("MountedConfig")
+
+
+def preferences(game: Path) -> tuple[str | None, str | None]:
+    selected, mounted = steam_languages(game)
+    return selected or mounted, Settings.read(file_data(config_path()) or b"").language
 
 
 def config_path() -> Path:
@@ -100,10 +114,20 @@ def update(path: Path, local: Path, code: str | None, *, preview: bool = False) 
     external_edits = False
     if previous is not None:
         original = original_data(previous, path)
-        require(current.language == PROFILES[previous["code"]][1], tr("ini_conflict"))
+        # Steam 3.02 can regenerate the exact pre-test file on shutdown.
+        # In that case restore needs only to retire our receipt.
+        if before == original and code is None:
+            require(file_data(path) == original, tr("ini_race"))
+            receipt.unlink()
+            print(tr("ini_restored"))
+            return
+        require(
+            before == original or current.language == PROFILES[previous["code"]][1],
+            tr("ini_conflict"),
+        )
         # Once anything else changed, never replace the whole file with the old
         # snapshot, even after a subsequent language selection.
-        external_edits = (
+        external_edits = before != original and (
             previous.get("external_edits", False)
             or sha(before or b"") != previous["applied_sha256"]
         )
@@ -170,6 +194,9 @@ def execute(local: Path, game: Path, action: str, language: str | None) -> None:
         cfg = config_path()
         preferred, setting = preferences(game)
         print(tr("text_status", preferred or tr("unknown"), setting or tr("not_set")))
+        selected, mounted = steam_languages(game)
+        if selected and mounted and selected != mounted:
+            print(tr("text_mounted", mounted))
         print(tr("ini_location", cfg))
         print(
             tr("ini_backup_yes")

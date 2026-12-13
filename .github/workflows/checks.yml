@@ -55,9 +55,11 @@ jobs:
         run: |
           node --check playtest/app.js
           node --check playtest/i18n.js
+          node --check playtest/timing.js
+          node --check playtest/review.js
           node --check feedback/board.js
           node --check menu/app.js
           node --check menu/model.js
           node --check menu/i18n.js
           node feedback/render.cjs --check
-          node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
+          node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js tests/timing.test.js

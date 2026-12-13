@@ -10,7 +10,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import deployment, launch, menu, save_copy
+from . import deployment, intro, launch, menu, save_copy
 from .avatar_catalog import Catalog
 from .avatars import LIMIT, Library
 from .combat import require, steam_source
@@ -53,6 +53,16 @@ class Station:
             require(body.get("confirmed") is True, tr("menu_request"))
             record = save_copy.capture(self.local, self.game)
             return {"sha256": record["sha256"]}
+        if path == "/api/intro":
+            action = body.get("action")
+            require(
+                action in ("status", "short", "restore")
+                and (action == "status" or body.get("confirmed") is True),
+                tr("menu_request"),
+            )
+            if action == "short":
+                steam_source(self.game, full_hash=False)
+            return {"intro": intro.update(self.game, action)}
         if path == "/api/status":
             return {"installed": launch.installed(self.local, self.game)}
         if path == "/api/undo":

@@ -68,6 +68,10 @@ def parser() -> argparse.ArgumentParser:
     menu = sub("menu")
     menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play", "backup"))
     menu.add_argument("--start", choices=tuple(STARTS), default="home", help=tr("menu_start"))
+    intro_help = tr("help_intro_original")
+    commands.add_parser("intro", help=intro_help, description=intro_help).add_argument(
+        "action", choices=("status", "short", "restore")
+    )
     sub("setup").add_argument("--game", type=Path, metavar="PATH", help=tr("help_game"))
     sub("doctor")
     sub("tools")
@@ -123,7 +127,11 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
     for path in private_paths:
         if path.is_symlink() or (path.exists() and game.is_link(path)):
             raise ValueError(tr("workspace_link", path))
-    if args.command == "text":
+    if args.command == "intro":
+        from . import intro
+
+        intro.execute(game.locate(local), args.action)
+    elif args.command == "text":
         from . import game_text
 
         game_text.execute(local, game.locate(local), args.action, args.language)

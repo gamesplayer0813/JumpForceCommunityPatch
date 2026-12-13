@@ -14,9 +14,12 @@
 
 請使用常規 x64 CPython 3.11 至 3.14，在儲存庫根目錄執行。已配置專案環境時只需補裝選單所需套件並開啟啟動程式。
 
+下列步驟包含選用的片頭編碼器。只使用本機檔案和備份時可跳過對應的安裝指令。
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-menu.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-intro.txt
 .\.venv\Scripts\python.exe -m jfcp setup
 .\.venv\Scripts\python.exe -m jfcp menu inspect
 .\Launch-JFCP.cmd
@@ -28,6 +31,12 @@ python -m venv .venv
 - 自動儲存圖示消失後，按「備份遊戲存檔」或執行 `python -m jfcp menu backup`，將全部欄位最近寫入磁碟的 `JFSaveData.dat` 複製到 `.local/save-backups/<sha256>/`。相同內容只儲存一次。在大廳備份後，實測退出時存檔和副本一致。工具無法強制存檔、擷取未儲存的變更或單獨還原某個角色。請勿分享備份。
 - 啟動頁的語言選擇只改本機介面和目錄名稱。遊戲內選單與字幕請按[語言說明](LANGUAGES.zh-TW.md)設定。目前僅支援測試英文、簡中、繁中和日文，配音不變。
 - 「移除選單補丁」只移除有記錄且驗證一致的包。本機角色檔案保留。如果無法進入遊戲選單，退出遊戲後也能用下方命令還原。還原前請保留 `.local/`。
+
+## 縮短開場影片
+
+關閉遊戲後選擇「片頭設定 → 縮短片頭」。工具會核對影片檔案，將原片完整保留在同目錄的 `TitleMovie.mp4.jfcp-original`，改用本機產生的 0.4 秒靜音黑畫面，直到選擇「還原原片」。原片長度為 153.5 秒。廠商標誌、標題、選角及大廳仍在。工具不會修改 PAK、劇情影片及語音。使用 Steam 驗證檔案前請先還原。操作中斷時請保留備份並執行 `python -m jfcp intro restore`。遇到未知檔案時會停止。
+
+實測五次啟動，皆不需按鍵就到達原版 3.02 標題。每次退出都核對原片相同。重新開啟選角畫面時仍選中原有角色。測試程式每次退出都會自動還原，啟動程式選項則維持到手動還原為止。
 
 ## 各入口的預期行為
 

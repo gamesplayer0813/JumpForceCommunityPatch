@@ -99,6 +99,7 @@ class LanguageTests(unittest.TestCase):
             for command in (
                 "gbc",
                 "menu",
+                "intro",
                 "setup",
                 "doctor",
                 "tools",

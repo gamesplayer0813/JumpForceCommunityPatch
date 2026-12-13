@@ -254,5 +254,13 @@
   "save_unstable": "存檔正在變更或大小異常。請等儲存圖示消失後重試。",
   "save_storage": "無法驗證本機備份，原有副本已保留。",
   "save_copied": "已驗證最近一次寫入磁碟的存檔副本，儲存於 {0}。尚未自動儲存的變更不在副本中。",
-  "signed_steam": "Steam 3.02 需要有效的套件簽章。未簽章的本機實驗包會導致啟動時當機，已阻止安裝。請先移除舊版 JFCP 套件再啟動。"
+  "signed_steam": "Steam 3.02 需要有效的套件簽章。未簽章的本機實驗包會導致啟動時當機，已阻止安裝。請先移除舊版 JFCP 套件再啟動。",
+  "help_intro_original": "片頭設定",
+  "intro_encoder": "請執行 python -m pip install -r requirements-intro.txt 安裝指定的編碼工具。",
+  "intro_conflict": "片頭或備份與已知檔案不符，不會替換未知檔案。",
+  "intro_original": "已核對原版片頭。",
+  "intro_short": "短片頭已啟用。退出後執行 python -m jfcp intro restore 還原原片。",
+  "intro_interrupted": "片頭切換中斷，請關閉遊戲並執行 python -m jfcp intro restore。",
+  "text_mounted": "Steam 的已掛載語言欄位仍顯示 {0}。請以標題畫面核對實際顯示。",
+  "gbc_mismatch": "獨立硬直模型共 {0} 個假設組合，{1} 個可能漏防，{2} 個可能誤擋正常破防。僅為推演，未經實戰確認。"
 }

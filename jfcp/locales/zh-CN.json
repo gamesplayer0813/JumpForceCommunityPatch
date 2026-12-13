@@ -254,5 +254,13 @@
   "save_unstable": "存档正在变化或大小异常。请等保存图标消失后重试。",
   "save_storage": "无法验证本机备份，原有副本已保留。",
   "save_copied": "已验证最近一次落盘的游戏存档副本，保存在 {0}。尚未自动保存的改动不在副本中。",
-  "signed_steam": "Steam 3.02 要求资源包具有有效签名。未签名的本机实验包会导致启动崩溃，已阻止安装。请先移除旧版 JFCP 包再启动。"
+  "signed_steam": "Steam 3.02 要求资源包具有有效签名。未签名的本机实验包会导致启动崩溃，已阻止安装。请先移除旧版 JFCP 包再启动。",
+  "help_intro_original": "片头设置",
+  "intro_encoder": "请运行 python -m pip install -r requirements-intro.txt 安装指定的编码工具。",
+  "intro_conflict": "片头或备份与已知文件不符，不会替换未知文件。",
+  "intro_original": "已核对原版片头。",
+  "intro_short": "短片头已生效。退出后运行 python -m jfcp intro restore 恢复原片。",
+  "intro_interrupted": "片头切换中断，请关闭游戏并运行 python -m jfcp intro restore。",
+  "text_mounted": "Steam 的已挂载语言字段仍显示 {0}。实际显示请核对标题画面。",
+  "gbc_mismatch": "独立硬直模型共 {0} 个假设组合，{1} 个可能漏防，{2} 个可能误挡正常破防。仅为推演，未经实战确认。"
 }

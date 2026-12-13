@@ -254,5 +254,13 @@
   "save_unstable": "The save is changing or has an unexpected size. Retry after the save icon disappears.",
   "save_storage": "Could not verify the local backup. Existing copies were left alone.",
   "save_copied": "Verified the last on-disk game save in {0}. Changes still in memory are excluded.",
-  "signed_steam": "Steam 3.02 requires signed packages. An unsigned test package caused a startup crash. Installation is blocked. Remove old JFCP packages before playing."
+  "signed_steam": "Steam 3.02 requires signed packages. An unsigned test package caused a startup crash. Installation is blocked. Remove old JFCP packages before playing.",
+  "help_intro_original": "Opening shortcut",
+  "intro_encoder": "Install the pinned encoder with python -m pip install -r requirements-intro.txt.",
+  "intro_conflict": "Opening video or backup does not match. No unknown file will be replaced.",
+  "intro_original": "Original opening verified.",
+  "intro_short": "The short opening is active. Run python -m jfcp intro restore after exiting to restore the original.",
+  "intro_interrupted": "Interrupted opening change. Close the game and run python -m jfcp intro restore.",
+  "text_mounted": "Steam's mounted language field still shows {0}. Verify the title screen.",
+  "gbc_mismatch": "Independent lock model, {0} hypothetical cases. {1} miss protection and {2} suppress valid breaks. These are not gameplay results."
 }

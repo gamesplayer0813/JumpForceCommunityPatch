@@ -144,6 +144,7 @@
     $("installState").textContent = installed ? t("installed") + " · " + t(installed) : t("uninstalled");
     $("launch").disabled = !token || !!installed;
     $("backup").disabled = !token;
+    $("intro").disabled = !token;
   }
   function choose(route, focus=false) {
     index = route;
@@ -429,6 +430,18 @@
   $("language").addEventListener("change", event => task(() => initialize(event.target.value)));
   $("launch").addEventListener("click", launch);
   $("remove").addEventListener("click", removePatch);
+  $("intro").addEventListener("click", () => task(async () => {
+    const current = await request("intro", {language, action:"status"});
+    const action = current.intro === "original" ? "short" : "restore";
+    open(t("intro"), t(action === "short" ? "introShort" : "introRestore"), async () => {
+      const result = await request("intro", {language, action, confirmed:true});
+      modal.close();
+      notify(t(result.intro === "short" ? "shortOn" : "shortOff"));
+    }, "busy");
+    if (action === "restore") fields.append(item("strong", t("introRestore")));
+    fields.append(item("p", t("introAbout")));
+    modal.showModal();
+  }));
   $("backup").addEventListener("click", () => {
     open(t("backup"), t("backup"), async () => {
       const result = await request("backup", {language, confirmed:true});

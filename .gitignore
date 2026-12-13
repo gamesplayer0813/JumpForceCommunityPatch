@@ -59,6 +59,7 @@ appmanifest_*.acf
 *.7z
 *.rar
 *.mp4
+*.jfcp-original
 *.mkv
 *.mov
 *.webm

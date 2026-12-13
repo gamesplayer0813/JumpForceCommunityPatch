@@ -26,6 +26,39 @@ class TextSettingsTests(unittest.TestCase):
     def select(self, code):
         gt.update(self.path, self.local, code)
 
+    def test_steam_selected_language_is_not_the_stale_mount_value(self):
+        game = self.root / "common/JUMP FORCE"
+        game.mkdir(parents=True)
+        manifest = self.root / "appmanifest_816020.acf"
+        manifest.write_text(
+            '"UserConfig" { "language" "tchinese" }\n"MountedConfig" { "language" "schinese" }',
+            encoding="utf-8",
+        )
+        self.assertEqual(gt.steam_languages(game), ("tchinese", "schinese"))
+        with patch.object(gt, "config_path", return_value=self.path):
+            self.assertEqual(gt.preferences(game), ("tchinese", None))
+        manifest.write_text('"MountedConfig" { "language" "english" }', encoding="utf-8")
+        self.assertEqual(gt.steam_languages(game), (None, "english"))
+
+    def test_steam_writes_original_bytes_back_at_exit(self):
+        self.path.write_bytes(b"\r\n")
+        self.select("ja")
+        self.path.write_bytes(b"\r\n")
+        with patch.object(gt, "write_if_unchanged") as write:
+            self.select(None)
+            write.assert_not_called()
+        self.assertFalse(self.receipt.exists())
+        self.assertEqual(self.path.read_bytes(), b"\r\n")
+
+    def test_fresh_preference_after_game_regenerates_previous_file(self):
+        self.path.write_bytes(b"\r\n")
+        self.select("ja")
+        self.path.write_bytes(b"\r\n")
+        self.select("zh-TW")
+        self.assertIn(b"zh-Hant", self.path.read_bytes())
+        self.select(None)
+        self.assertEqual(self.path.read_bytes(), b"\r\n")
+
     def test_all_locales_chain_restore_preserves_original_file(self):
         body = (
             "; 日本語 中文\n[Internationalization]\n  Language = fr  ; chosen\n"

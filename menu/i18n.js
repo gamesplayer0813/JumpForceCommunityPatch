@@ -1,6 +1,12 @@
 "use strict";
 const menuLanguages = ["en", "zh-CN", "zh-TW", "ja"];
 const menuStrings = {
+  intro: ["Opening","片头设置","片頭設定","オープニング"],
+  introShort: ["Shorten opening","缩短片头","縮短片頭","短縮する"],
+  introRestore: ["Restore opening","还原原片","還原原片","元に戻す"],
+  introAbout: ["The game must be closed. Keep the original 153.5 s title movie beside a locally generated 0.4 s silent clip. This stays active until restored here. Logos, saves, story videos and voice settings stay unchanged.","请先退出游戏。工具保留 153.5 秒的原片，改用本机生成的 0.4 秒静音黑场，直至在此还原。厂商标志、存档、剧情视频和配音设置不变。","請先退出遊戲。工具保留 153.5 秒的原片，改用本機產生的 0.4 秒靜音黑畫面，直到在此還原。廠商標誌、存檔、劇情影片和語音設定不變。","ゲーム終了後に設定してください。元の 153.5 秒の動画を残し、手元で生成した 0.4 秒の無音の黒画面を使います。ここで戻すまで有効です。ロゴ、セーブ、物語の動画、音声設定は変更しません。"],
+  shortOn: ["Short opening active","已启用短片头","已啟用短片頭","短縮版が有効です"],
+  shortOff: ["Original opening verified","已核对原片","已驗證原片","元の動画を確認しました"],
   backup: ["Back up save","备份游戏存档","備份遊戲存檔","セーブをバックアップ"],
   backupInfo: ["Wait for the save icon to disappear. Copy the last complete local save for all slots to .local/save-backups. This does not force an in-game save, change Steam Cloud or restore a slot.","请等自动保存图标消失。将所有槽位最近一次写入磁盘的完整存档复制到 .local/save-backups。不会强制游戏保存、修改 Steam 云或还原单个角色。","請等自動儲存圖示消失。將所有欄位最近一次寫入磁碟的完整存檔複製到 .local/save-backups。不會強制遊戲儲存、修改 Steam 雲或還原個別角色。","保存アイコンが消えてから実行してください。最後に保存された全スロット分のデータを .local/save-backups にコピーします。ゲーム内での強制保存、Steam クラウドの変更、個別の復元は行いません。"],
   backupDone: ["Verified local copy","已校验本机备份","已驗證本機備份","バックアップを検証済み"],

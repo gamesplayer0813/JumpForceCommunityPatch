@@ -130,7 +130,7 @@ form { padding:clamp(18px,3vw,32px) }
   .empty { align-items:center; text-align:center; padding:8px }
   .ghost { display:none }
   header .actions { gap:7px }
-  header #remove span, header #backup span { display:none }
+  header #remove span, header #backup span, header #intro span { display:none }
   footer span:last-child { display:none }
 }
 @media(max-width:560px) {

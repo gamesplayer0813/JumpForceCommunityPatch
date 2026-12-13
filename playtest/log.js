@@ -13,6 +13,7 @@ const Log = (() => {
   const group = test => ({GBC:"gbc", AST:"asta", NAV:"navigation", CAC:"avatars"})[test.id.split("-")[0]];
   const isMenu = test => ["navigation","avatars"].includes(group(test));
   const i18n = typeof module !== "undefined" ? require("./i18n.js") : I18n;
+  const timing = typeof module !== "undefined" ? require("./timing.js") : Timing;
   const names = (test, language) => (isMenu(test) ? ["pass", "fail", "unclear"] :
     isGuard(test) ? ["held", "broken", "unclear"] : ["landed", "whiff", "unclear"])
     .map(key => i18n.t(language, key));
@@ -31,6 +32,10 @@ const Log = (() => {
           !sides.every(side => Array.isArray(row[side]) &&
             row[side].every(value => outcomes.includes(value)))) throw new Error("Invalid case");
       data.rows[id] = { notes: row.notes, reference: row.reference, candidate: row.candidate };
+      if (Object.hasOwn(row, "timings")) {
+        if (!id.startsWith("GBC-")) throw new Error("Invalid case");
+        data.rows[id].timings = timing.restore(row);
+      }
     }
     return data;
   }
@@ -58,6 +63,23 @@ const Log = (() => {
           " | " + valid(row[side]) + " |");
       });
       lines.push("");
+      if (row.timings?.length) {
+        lines.push("### " + t("frames"), "",
+          "| # | FPS | " + t("controlClip") + " | " + t("trialClip") +
+          " | Δ | " + t("expect") + " | " + t("observed") + " |",
+          "| --- | ---: | --- | --- | ---: | --- | --- |");
+        const labels = names(test, language);
+        for (const {side, index, sample} of row.timings) {
+          const result = timing.analysis(sample);
+          const name = label[sides.indexOf(side)+1];
+          const target = labels[outcomes.indexOf(result.expected)];
+          const observed = labels[outcomes.indexOf(row[side][index])];
+          lines.push("| " + [name + " " + (index + 1), sample.fps,
+            sample.controlBlock + " → " + sample.firstFree, sample.trialBlock + " → " + sample.contact,
+            result.delta, target, observed].join(" | ") + " |");
+        }
+        lines.push("", t("deltaNote"), "");
+      }
       if (row.notes) lines.push(note(row.notes), "");
     }
     return lines.join("\n");

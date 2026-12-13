@@ -14,9 +14,12 @@ The local launcher starts app 816020 via Steam. The nine destinations show mode 
 
 Use standard x64 CPython 3.11–3.14. Run this from the checkout. A configured checkout only needs the menu dependency and launcher.
 
+The following setup includes the optional opening encoder. Omit its install line if you only need profiles and backups.
+
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-menu.txt
+.\.venv\Scripts\python.exe -m pip install -r requirements-intro.txt
 .\.venv\Scripts\python.exe -m jfcp setup
 .\.venv\Scripts\python.exe -m jfcp menu inspect
 .\Launch-JFCP.cmd
@@ -28,6 +31,12 @@ You can also run `.\.venv\Scripts\python.exe -m jfcp --lang en menu play`. Leave
 - Use **Back up save** or `python -m jfcp menu backup` after the save icon disappears. This copies the last on-disk `JFSaveData.dat` for all slots into `.local/save-backups/<sha256>/`. The same content is stored once. A copy taken in the lobby matched the save after exit. This cannot capture unsaved changes, force a save or restore an individual character. Keep the copies private.
 - The launcher's language changes local labels and catalog names. For the game itself, use [text settings](LANGUAGES.md). Test only English, Simplified Chinese, Traditional Chinese or Japanese. Voice settings stay unchanged.
 - **Remove menu patch** removes the matching recorded package only. Profiles survive removal. The CLI works even if the game cannot reach the menu. Keep `.local/` until you have rolled back.
+
+## Opening shortcut
+
+Close the game and select **Opening → Shorten opening**. JFCP verifies the loose title movie and keeps the original beside it as `TitleMovie.mp4.jfcp-original`. A locally generated 0.4-second silent black clip takes the place of the 153.5-second opening until you select **Restore opening**. Logos, title, avatar selection and the hub remain. No PAK, story movie or voice file changes. Restore before verifying the Steam files. If interrupted, keep the backup and use `python -m jfcp intro restore`. A mismatched file stops the operation.
+
+We reached the original 3.02 title without input on five launches, verified the original video after each exit and saw the previous avatar selection on the next launch. The test harness restored the video after each run. The launcher option persists until you restore it.
 
 ## Destinations
 

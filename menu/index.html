@@ -24,6 +24,7 @@
     <symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
     <symbol id="mini" viewBox="0 0 24 24"><path d="M7 19H3V5h18v4M10 12h11v8H10zM6 8l3 3"/></symbol>
     <symbol id="save-icon" viewBox="0 0 24 24"><path d="M4 3h13l4 4v14H3V3zM8 3v6h8V3M7 21v-8h10v8"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M3 6v12l8-6zM13 6v12l8-6z"/></symbol>
   </svg>
   <header>
     <div class="brand">
@@ -33,6 +34,7 @@
       <div>JUMP FORCE<small>COMMUNITY PATCH</small></div>
     </div>
     <div class="actions">
+      <button class="quiet" id="intro" data-hint="intro" disabled><svg><use href="#forward"/></svg><span data-t="intro"></span></button>
       <button class="quiet" id="backup" data-hint="backup" disabled><svg><use href="#save-icon"/></svg><span data-t="backup"></span></button>
       <button class="quiet" id="remove" hidden><svg><use href="#undo-icon"/></svg><span data-t="restore"></span></button>
       <label class="lang"><svg><use href="#globe"/></svg>

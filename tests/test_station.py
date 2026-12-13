@@ -103,6 +103,18 @@ class StationTests(unittest.TestCase):
         self.assertEqual(self.request("/api/close")[0], 200)
         self.assertTrue(self.app.stopping.is_set())
 
+    def test_intro_requires_an_explicit_action_and_confirmation(self):
+        with patch.object(station.intro, "update", return_value="original") as update:
+            self.assertEqual(self.request("/api/intro", {"action": "short"})[0], 409)
+            self.assertEqual(
+                self.request("/api/intro", {"action": "unknown", "confirmed": True})[0], 409
+            )
+            update.assert_not_called()
+            self.assertEqual(
+                self.request("/api/intro", {"action": "status"}), (200, {"intro": "original"})
+            )
+            update.assert_called_once_with(self.app.game, "status")
+
     def test_backup_is_explicit_and_returns_no_files_or_account_information(self):
         with patch.object(
             station.save_copy, "capture", return_value={"sha256": "x", "bytes": 10}

@@ -97,7 +97,7 @@ python -m unittest discover -s tests -v
 node --check playtest/app.js
 node --check menu/app.js
 node feedback/render.cjs --check
-node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
+node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js tests/timing.test.js
 python -m unittest discover -s tests -p steam_check.py -v
 ```
 

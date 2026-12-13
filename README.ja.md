@@ -18,6 +18,8 @@
 
 [設定](docs/MENU.ja.md)後に [Launch-JFCP.cmd](Launch-JFCP.cmd) を開くと、モード案内、セーブのバックアップ、アバター別の技と外見の記録が使えます。Steam で通常起動した後、ゲーム内でアバターを選び、受付へ向かいます。ゲーム内の直接切り替え、装備の自動適用、GBC 修正は未対応です。
 
+[オープニングの短縮](docs/MENU.ja.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
+
 ## 優先する修正
 
 1. **GBC**。直前の攻撃によるガード硬直中は、交代やサポートの有無を問わずガードを崩せないようにします。行動可能になった瞬間から通常のため攻撃によるガードブレイクは有効にします。
@@ -28,7 +30,7 @@
 
 ツールとオフライン記録ページで日本語、英語、簡体字中国語、繁体字中国語を選べます。記録ページの右上で切り替えるか、ツールで `python -m jfcp --lang ja doctor` を実行してください。ほかの言語は `en`、`zh-CN`、`zh-TW` です。
 
-ゲームのメニューと字幕は別の実験機能です。`python -m jfcp text audit` でローカルのテキスト表を確認し、`python -m jfcp text preview ja` で日本語の設定をプレビューします。ゲーム終了後に `python -m jfcp text set ja` で指定し、`python -m jfcp text restore` で戻せます。音声設定は変更しません。日本語のテキストは手元のファイルにありますが、Steam が日本語対応と表示しているのは音声のみです。[制限と確認手順](docs/LANGUAGES.ja.md)をご覧ください。
+ゲームを終了して **Steam ライブラリ → JUMP FORCE → プロパティ → 一般 → 言語** から変更します。Steam 3.02 のタイトルで英語、簡体字、繁体字を確認しました。日本語は表示言語の一覧にありません。[実機結果と制限](docs/LANGUAGES.ja.md)。
 
 ## テストへの参加
 

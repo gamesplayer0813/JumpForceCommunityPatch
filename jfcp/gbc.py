@@ -157,6 +157,15 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
                 report["model_cases"],
             )
         )
+        comparison = report["independent_lock_model"]
+        print(
+            tr(
+                "gbc_mismatch",
+                comparison["cases"],
+                len(comparison["missed_protection"]),
+                len(comparison["false_protection"]),
+            )
+        )
         print(tr("proxy_warning"))
     if action != "inspect":
         archive = build(local, candidate, kind)

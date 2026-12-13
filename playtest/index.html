@@ -3,13 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
   <title>JFCP · Playtest log</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script defer src="i18n.js"></script>
   <script defer src="cases.js"></script>
   <script defer src="menu-cases.js"></script>
+  <script defer src="timing.js"></script>
+  <script defer src="review.js"></script>
   <script defer src="log.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -60,6 +62,39 @@
         <div class="expect"><b data-i="expect"></b><span id="expected"></span></div>
         <div class="boards" id="boards"></div>
         <p class="hint" data-i="guidance"></p>
+        <details id="review" hidden>
+          <summary data-i="frames"></summary>
+          <p class="hint" data-i="frameHint"></p>
+          <div class="measure-inputs">
+            <label><span data-i="recordingFps"></span><input type="number" id="fps" required min="1" max="480" step="any" value="60"></label>
+            <label><span data-i="version"></span><select id="frameSide">
+              <option value="reference" data-i="reference"></option>
+              <option value="candidate" data-i="candidate"></option>
+            </select></label>
+          </div>
+          <div id="clips"></div>
+          <label class="matched"><input type="checkbox" id="matched"><span data-i="matched"></span></label>
+          <svg id="timeline" viewBox="0 0 520 65" aria-hidden="true" hidden>
+            <rect x="12" y="8" width="496" height="12" rx="6" fill="#dbe5ec"/>
+            <rect id="lockBand" x="12" y="8" height="12" rx="6" fill="#058072"/>
+            <line id="freeTick" y1="2" y2="41" stroke="#173849" stroke-width="2"/>
+            <circle id="hitPoint" cy="33" r="6" fill="#c55510" stroke="white" stroke-width="2"/>
+            <text id="freeNumber" x="12" y="60" fill="#00655f" font-size="14"></text>
+            <text id="hitNumber" x="508" y="60" text-anchor="end" fill="#994514" font-size="14"></text>
+          </svg>
+          <p id="frameResult" role="status"></p>
+          <p class="hint" data-i="deltaNote"></p>
+          <div class="measure-inputs">
+            <label><span data-i="observed"></span><select id="actual">
+              <option value="" data-i="selectResult"></option>
+              <option value="first" data-i="held"></option>
+              <option value="second" data-i="broken"></option>
+              <option value="unclear" data-i="unclear"></option>
+            </select></label>
+            <button id="recordFrames" class="primary" disabled data-i="recordFrames"></button>
+          </div>
+          <p id="frameStatus" role="status" class="hint"></p>
+        </details>
         <label><span data-i="notes"></span><textarea id="notes" maxlength="4000" rows="3" data-ph="noteHint"></textarea></label>
         <div class="row footer"><span id="status" role="status"></span><span>JFCP · gamesplayer0813</span></div>
         <p class="scope" data-i="scope"></p>

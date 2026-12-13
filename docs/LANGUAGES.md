@@ -21,7 +21,11 @@ The offline log follows the browser language until you select another language. 
 
 ## Game menus and subtitles
 
-This is an **experimental per-user preference for the next launch**. It does not add a menu to the running game or replace voice recordings. The commands expect the Windows 11 x64 Steam release, app `816020`, build `8523149`.
+For game text, use **Steam Library → JUMP FORCE → Properties → General → Language** with the game closed. The Steam 3.02 title displayed English, Simplified Chinese and Traditional Chinese in local testing. Steam does not list Japanese as an interface choice.
+
+On Steam 3.02 build `8523149`, individual Steam language choices changed the actual title to English, Simplified Chinese and Traditional Chinese. The automatic save notice also appeared in English. Steam’s selection menu did not include Japanese. The launcher and private catalog still support all four languages. A full subtitle playthrough remains unverified.
+
+With Steam set to Simplified Chinese, the title stayed in Simplified Chinese for `Language=ja` and for the separate launch arguments `-language=ja`, `-language=en` and `-language=zh-Hant`. The game returned the INI file to its original bytes after exit. Use the commands below for experiments only. `text status` reports Steam’s selected language and any different mounted language. The mounted value lagged behind the display in both successful switch tests. Restore clears an obsolete receipt without rewriting a file if it already matches its backup.
 
 1. Use `python -m jfcp text status` to inspect Steam’s language setting and the user override. Neither value alone proves what was rendered in-game.
 2. Run `python -m jfcp text audit` to verify the installed language tables. Only counts and language codes go into `.local/reports/text-audit.json`.

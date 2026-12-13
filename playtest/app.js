@@ -51,6 +51,7 @@ function persist() {
 function activeRow() {
   return (data.rows[trials[index].id] ??= Log.newRow());
 }
+const review = makeReview({ getRow: activeRow, onRecord: () => { persist(); refresh(); }, t });
 function count(id) {
   const row = data.rows[id];
   return row ? Log.valid(row.reference) + Log.valid(row.candidate) : 0;
@@ -94,7 +95,8 @@ function board(side, test) {
     buttons.append(select);
   });
   const undo = button(t("undo"), () => {
-    activeRow()[side].pop();
+    Timing.undo(activeRow(), side);
+    review.clearStatus();
     persist();
     refresh();
   }, "undo");
@@ -114,6 +116,7 @@ function selectCase(position) {
   $("previous").disabled = index === 0;
   $("next").disabled = index === trials.length - 1;
   $("boards").replaceChildren(...Log.sides.map(side => board(side, test)));
+  review.selected(test);
   document.querySelectorAll("#tests button").forEach((el, i) =>
     el.setAttribute("aria-current", String(index === i)));
   refresh();
@@ -156,6 +159,7 @@ function replace(next) {
     Object.values(data.rows).some(row => row.notes || row.reference.length || row.candidate.length);
   if (busy && !confirm(t("replace"))) return;
   data = sessions[suite] = next;
+  review.reset();
   index = 0;
   persist();
   render();

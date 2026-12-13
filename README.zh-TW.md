@@ -18,6 +18,8 @@
 
 依[說明](docs/MENU.zh-TW.md)設定後，按兩下 [Launch-JFCP.cmd](Launch-JFCP.cmd) 可以查看模式指引、備份遊戲存檔、依角色儲存及切換本機配招與外觀。啟動程式透過 Steam 開啟原版。遊戲內仍需選角、前往櫃檯。遊戲內直接換角、自動套用預設和 GBC 修正尚未生效。
 
+[縮短開場影片](docs/MENU.zh-TW.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
+
 ## 修復順序
 
 1. **強制破防（GBC）**。在破防攻擊命中前，如果防守方還被前一次防禦硬直鎖住，就不能被破防。恢復行動後，正常蓄力破防依舊有效。換人、援護、同角色壓制都用同一判定。
@@ -28,7 +30,7 @@
 
 工具和離線記錄表提供簡體中文、繁體中文、英文和日文。記錄表右上角可直接切換。命令列範例為 `python -m jfcp --lang zh-TW doctor`，也可以指定 `zh-CN`、`en` 或 `ja`。
 
-遊戲選單和字幕由單獨的實驗設定控制。執行 `python -m jfcp text audit` 核對本機文字表，用 `python -m jfcp text preview ja` 預覽日文設定。關閉遊戲後執行 `python -m jfcp text set ja` 指定日文，再用 `python -m jfcp text restore` 還原。工具不修改配音設定。Steam 可能覆蓋遊戲的語言偏好，尤其是日文。安裝包中有日文文字，但 Steam 沒有把它列為可用的介面語言。詳見[說明及驗證步驟](docs/LANGUAGES.zh-TW.md)。
+遊戲文字請在關閉遊戲後透過 **Steam 收藏庫 → JUMP FORCE → 內容 → 一般 → 語言** 切換。已在 Steam 3.02 的標題畫面驗證英文、簡中及繁中。日文未列為可選介面語言。[實測結果與限制](docs/LANGUAGES.zh-TW.md)。
 
 ## 參與測試
 

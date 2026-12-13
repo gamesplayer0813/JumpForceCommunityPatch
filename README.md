@@ -18,6 +18,8 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 
 Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setup](docs/MENU.md). Browse the modes, back up the last saved game and keep independent local movesets and looks per avatar. Steam starts the original game. You still select the avatar and visit counters inside the game. Live CAC swapping, automatic equipment and the guard-break fix are pending.
 
+[Opening shortcut](docs/MENU.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
+
 ## What we are fixing first
 
 | Priority | Problem | What a good fix looks like |
@@ -30,7 +32,7 @@ Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setup](docs/MENU.md). Browse the 
 
 The toolkit and [offline log](playtest/index.html) support English, Simplified Chinese, Traditional Chinese and Japanese. Use the log’s language selector or run `python -m jfcp --lang ja doctor` for Japanese tool output. Other choices are `en`, `zh-CN` and `zh-TW`.
 
-Game menus and subtitles have a separate experimental setting. Run `python -m jfcp text audit` to check the installed text tables, then `python -m jfcp text preview ja` to preview a Japanese setting. With the game closed, `python -m jfcp text set ja` requests Japanese text and `python -m jfcp text restore` undoes the change. The tool does not edit voice settings. Steam may override this preference. Japanese text is present locally but is not listed as a supported Steam interface. [Read the limitations and testing steps](docs/LANGUAGES.md).
+For game text, use **Steam Library → JUMP FORCE → Properties → General → Language** with the game closed. The Steam 3.02 title displayed English, Simplified Chinese and Traditional Chinese in local testing. Steam does not list Japanese as an interface choice. [Test results and limitations](docs/LANGUAGES.md).
 
 ## Help test
 

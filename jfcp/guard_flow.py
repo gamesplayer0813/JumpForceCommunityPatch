@@ -125,6 +125,11 @@ class Graph:
         )
 
 
+def guard_break_allowed(normal_break: bool, preexisting_guard_lock: bool) -> bool:
+    """The design rule samples the defender before the new contact is processed."""
+    return normal_break and not preexisting_guard_lock
+
+
 def model_check(before, after) -> dict:
     """Test the parsed predicates as two independent AND paths to the same result."""
 
@@ -132,6 +137,8 @@ def model_check(before, after) -> dict:
         return any(all(facts[test] for test in route) for route in routes)
 
     cases = changes = 0
+    missed_protection = []
+    false_protection = []
     for low, high, partner, previous in itertools.product((False, True), repeat=4):
         for opponent in (46, 96, None):
             facts = {
@@ -147,7 +154,31 @@ def model_check(before, after) -> dict:
             require(new == (old and not previous), tr("model_control"))
             cases += 1
             changes += old != new
-    return {"model_cases": cases, "model_changed": changes, "model_unchanged": cases - changes}
+            # No observation yet proves that previous flow 2 and the lock
+            # flag coincide. Keep both possibilities for each input.
+            for locked in (False, True):
+                desired = guard_break_allowed(old, locked)
+                if desired != new:
+                    counterexample = {
+                        "normal_break": old,
+                        "previous_guard_flow": previous,
+                        "locked_before_contact": locked,
+                        "opponent_action": opponent,
+                        "candidate_allows_break": new,
+                        "rule_allows_break": desired,
+                    }
+                    (missed_protection if new else false_protection).append(counterexample)
+    return {
+        "model_cases": cases,
+        "model_changed": changes,
+        "model_unchanged": cases - changes,
+        "independent_lock_model": {
+            "hypothetical_only": True,
+            "cases": 2 * cases,
+            "missed_protection": missed_protection,
+            "false_protection": false_protection,
+        },
+    }
 
 
 def rewrite_flow(raw: bytes) -> tuple[bytes, dict]:

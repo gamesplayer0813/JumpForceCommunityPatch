@@ -10,6 +10,7 @@ from jfcp.guard_flow import (
     PORT,
     STOCK,
     Graph,
+    guard_break_allowed,
     model_check,
     patch_binder,
     rewrite_flow,
@@ -44,6 +45,27 @@ def fixture():
 
 
 class GuardFlowTests(unittest.TestCase):
+    def test_only_preexisting_lock_suppresses_an_otherwise_valid_break(self):
+        self.assertFalse(guard_break_allowed(False, False))
+        self.assertFalse(guard_break_allowed(False, True))
+        self.assertFalse(guard_break_allowed(True, True))
+        self.assertTrue(guard_break_allowed(True, False))
+
+    def test_disagreement_with_previous_action_is_visible_in_the_report(self):
+        sample = model_check(STOCK, EXPERIMENT)["independent_lock_model"]
+        self.assertTrue(sample["hypothetical_only"])
+        self.assertEqual(sample["cases"], 96)
+        for name, locked in (("missed_protection", True), ("false_protection", False)):
+            examples = sample[name]
+            self.assertEqual(len(examples), 3)
+            self.assertEqual({r["opponent_action"] for r in examples}, {46, 96, None})
+            for row in examples:
+                self.assertTrue(row["normal_break"])
+                self.assertEqual(row["locked_before_contact"], locked)
+                self.assertEqual(row["previous_guard_flow"], not locked)
+                self.assertEqual(row["candidate_allows_break"], locked)
+                self.assertEqual(row["rule_allows_break"], not locked)
+
     def test_preserves_all_nodes_entry_exit_and_non_target_records(self):
         raw = fixture()
         patched, report = rewrite_flow(raw)
