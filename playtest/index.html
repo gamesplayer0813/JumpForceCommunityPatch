@@ -61,6 +61,7 @@
         <p id="instructions"></p>
         <div class="expect"><b data-i="expect"></b><span id="expected"></span></div>
         <div class="boards" id="boards"></div>
+        <p id="exclusions" class="hint" role="status" hidden></p>
         <p class="hint" data-i="guidance"></p>
         <details id="review" hidden>
           <summary data-i="frames"></summary>
@@ -73,6 +74,13 @@
             </select></label>
           </div>
           <div id="clips"></div>
+          <section id="overlap" hidden>
+            <p class="hint" data-i="overlapHint"></p>
+            <div class="measure-inputs">
+              <label><span data-i="secondBlockAfter"></span><input type="number" id="secondBlockAfter" min="1" max="100000000" step="1" placeholder="—"></label>
+              <label><span data-i="singleFreeAfter"></span><input type="number" id="singleFreeAfter" min="1" max="100000000" step="1" placeholder="—"></label>
+            </div>
+          </section>
           <label class="matched"><input type="checkbox" id="matched"><span data-i="matched"></span></label>
           <svg id="timeline" viewBox="0 0 520 65" aria-hidden="true" hidden>
             <rect x="12" y="8" width="496" height="12" rx="6" fill="#dbe5ec"/>

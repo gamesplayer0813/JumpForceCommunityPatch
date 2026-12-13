@@ -4,14 +4,14 @@
 
 [Home](../README.md) · [Playtest log](../playtest/index.html) · [Technical setup](DEVELOPMENT.md)
 
-**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). We have a local experiment for the Windows 11 x64 Steam build. We still need to show that the game loads it and to compare a repeatable locked break with an ordinary charged break.
+**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). Steam 3.02 rejected the unsigned menu archive before Lua ran. The toolkit blocks similar installs, including the GBC experiment. Use the existing game for an offline baseline. Leave B empty until a compatible package has demonstrably loaded.
 
 The [menu overhaul](MENU.md) runs alongside combat work. Keep required story scenes, save handling, ownership checks and every available counter. Verify boot and return paths, then validate same-session CAC switching and independent movesets and looks against the original inventory. A local profile change alone does not pass this test.
 
 | Order | Work | Exit condition |
 | --- | --- | --- |
 | 0 | Local development environment | The Steam layout, package checks, file comparison, synthetic V4 archive and a media round trip work. This stage is ready for testing. |
-| 1 | Locate combat data and prototype GBC | Shared flows identified. Build, install and rollback tested. Confirm offline loading and reproduce a GBC route with a matched control. |
+| 1 | Locate combat data and prototype GBC | Shared flows located. Local package build, read-back and removal tested. In-game loading is blocked. Record a locked break and a neutral control on the starting setup. |
 | 2 | Validate the GBC fix | Pass the locked and free-action controls below. Replace the previous-flow approximation if it fails a boundary case. |
 | 3 | Asta’s Black Meteorite | Reproduce the whiff, then address the confirmed cause. Pass spacing, height, range and evasion controls. |
 | 4 | Other reproducible issues | Triage open reports, fix confirmed bugs individually, repeat earlier checks and publish known limitations. |

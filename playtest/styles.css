@@ -83,6 +83,9 @@ h2 { margin: 16px 9px 5px; color: var(--muted); font-size: 12px; font-weight: 70
 #timeline { display:block; width:100%; max-width:570px; margin:12px auto }
 #frameResult { padding:12px; background:var(--tint); color:var(--teal); margin:12px 0; border-radius:8px; font-weight:600 }
 #recordFrames { align-self:end; min-height:40px; background:var(--teal); border-color:var(--teal); color:white }
+#frameResult.exception, #exclusions { background:#fff1df; color:#82380d }
+#exclusions { padding:10px 12px; border-left:3px solid #b9541a; border-radius:4px }
+#overlap { background:#f4f7fa; padding:4px 12px; border-radius:8px }
 @media(max-width:1000px) { #clips { grid-template-columns:1fr } }
 #eyebrow { font-size: 13px; font-weight: 700; letter-spacing: .04em; white-space: pre-wrap }
 .nav { flex: none }

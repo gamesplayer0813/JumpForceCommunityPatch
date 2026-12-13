@@ -54,7 +54,7 @@ function activeRow() {
 const review = makeReview({ getRow: activeRow, onRecord: () => { persist(); refresh(); }, t });
 function count(id) {
   const row = data.rows[id];
-  return row ? Log.valid(row.reference) + Log.valid(row.candidate) : 0;
+  return row ? Log.sides.reduce((n, side) => n + Log.valid(Timing.scores(row, id, side)), 0) : 0;
 }
 function progress() {
   const recorded = trials.filter(test => count(test.id) > 0).length;
@@ -66,13 +66,19 @@ function progress() {
 function refresh() {
   progress();
   for (const side of Log.sides) {
-    const values = activeRow()[side];
+    const values = Timing.scores(activeRow(), trials[index].id, side);
     $("total-" + side).textContent = t("validCount").replace("{n}", String(Log.valid(values)));
     $("undo-" + side).disabled = !values.length;
     Log.totals(values).forEach((n, i) => {
       $(side + "-" + i).textContent = n;
     });
   }
+  const row = activeRow();
+  const excluded = (row.timings || []).filter(entry =>
+    row[entry.side][entry.index] !== "unclear" && Timing.evaluate(trials[index].id, entry.sample).reason
+  ).length;
+  $("exclusions").hidden = !excluded;
+  $("exclusions").textContent = excluded ? t("excluded").replace("{n}", String(excluded)) : "";
 }
 function board(side, test) {
   const box = elem("section", "", "board " + side);

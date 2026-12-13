@@ -95,6 +95,10 @@ In a control run mark the first block, then the first frame the defender can act
 
 Δ = (impact − attempt block) − (first free frame − control block). A negative value is protected. Zero is the first actionable frame, where the normal break remains valid. If the first block and charged hit share a video frame or the control is uncertain, record Unclear. A video frame may span more than one game tick. Check uncertain cases in a frame-accurate editor. Do not use this as proof that an uninstalled patch works.
 
+The case counters check each recorded time against the selected setup. GBC-01 to GBC-03 require Δ < 0, GBC-04 requires exactly −1 and GBC-05 requires 0. Use the counters alone for GBC-06 because no hit precedes a neutral charge. Out-of-window clips count as unclear, including old sessions. Their observations remain in the frame table and JSON. Manual counts have no timing check.
+
+For [GBC-07](../playtest/index.html#GBC-07), use both blocked hits in the recovery control. Also measure the first hit alone in a separate run. Count from the first block at frame 0. If the second block occurs at +4, the first hit alone releases at +7 and combined recovery is +10, then impacts at +7 through +9 test the remaining lock. A second block at +7 would leave no demonstrated overlap. Mark an uncertain control unclear.
+
 ## Reproducibility
 
 The [profile](../jfcp/combat.py) and [builder](../jfcp/gbc.py) pin the inputs and expected outputs with repak 0.2.3. CI uses synthetic fixtures. For a separate local read-back test against your installed Steam data, run `python -m unittest discover -s tests -p steam_check.py -v`. Both variants are installed and removed only in a disposable directory.

@@ -34,7 +34,7 @@ const Log = (() => {
       data.rows[id] = { notes: row.notes, reference: row.reference, candidate: row.candidate };
       if (Object.hasOwn(row, "timings")) {
         if (!id.startsWith("GBC-")) throw new Error("Invalid case");
-        data.rows[id].timings = timing.restore(row);
+        data.rows[id].timings = timing.restore(row, id);
       }
     }
     return data;
@@ -59,26 +59,32 @@ const Log = (() => {
       lines.push("| " + t("version") + " | " + columns + " | " + t("valid") + " |",
         "| --- | ---: | ---: | ---: | ---: |");
       sides.forEach((side, i) => {
-        lines.push("| " + label[i+1] + " | " + totals(row[side]).join(" | ") +
-          " | " + valid(row[side]) + " |");
+        const values = timing.scores(row, test.id, side);
+        lines.push("| " + label[i+1] + " | " + totals(values).join(" | ") +
+          " | " + valid(values) + " |");
       });
       lines.push("");
       if (row.timings?.length) {
+        const extra = test.id === "GBC-07";
         lines.push("### " + t("frames"), "",
           "| # | FPS | " + t("controlClip") + " | " + t("trialClip") +
-          " | Δ | " + t("expect") + " | " + t("observed") + " |",
-          "| --- | ---: | --- | --- | ---: | --- | --- |");
+          " | Δ | " + t("expect") + " | " + t("observed") + " | " +
+          (extra ? t("secondBlockAfter") + " | " + t("singleFreeAfter") + " | " : "") +
+          t("caseReview") + " |",
+          "| --- | ---: | --- | --- | ---: | --- | --- |" + (extra ? " ---: | ---: |" : "") + " --- |");
         const labels = names(test, language);
         for (const {side, index, sample} of row.timings) {
-          const result = timing.analysis(sample);
+          const result = timing.evaluate(test.id, sample, row[side][index]);
           const name = label[sides.indexOf(side)+1];
           const target = labels[outcomes.indexOf(result.expected)];
           const observed = labels[outcomes.indexOf(row[side][index])];
           lines.push("| " + [name + " " + (index + 1), sample.fps,
             sample.controlBlock + " → " + sample.firstFree, sample.trialBlock + " → " + sample.contact,
-            result.delta, target, observed].join(" | ") + " |");
+            result.delta, target, observed,
+            ...(extra ? timing.overlap.map(k => sample[k] ?? "—") : []),
+            t(result.verdict)].join(" | ") + " |");
         }
-        lines.push("", t("deltaNote"), "");
+        lines.push("", t("deltaNote"), "", t("timingScope"), "");
       }
       if (row.notes) lines.push(note(row.notes), "");
     }

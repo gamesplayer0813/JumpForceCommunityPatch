@@ -32,12 +32,14 @@ function makeReview({ getRow, onRecord, t }) {
     return {
       fps:getFps(), matched:$("matched").checked,
       ...Object.fromEntries(Timing.markers.map(k => [k,inputs[k].valueAsNumber])),
+      ...(caseId === "GBC-07" ?
+        Object.fromEntries(Timing.overlap.map(k => [k,$(k).valueAsNumber])) : {}),
     };
   }
   function format(result) {
     const delta = (result.delta > 0 ? "+" : "") + result.delta;
     const target = result.expected === "unclear" ? "unclear" : result.expected === "first" ? "locked" : "break";
-    return t("gapFrames").replace("{n}", delta) + "  ·  " + t(target);
+    return t("gapFrames").replace("{n}", delta) + "  ·  " + t(result.reason || target);
   }
   function draw({ recovery, impact }) {
     const unit = 490 / Math.max(recovery, impact, 1);
@@ -51,15 +53,31 @@ function makeReview({ getRow, onRecord, t }) {
   }
   function refresh() {
     $("recordFrames").disabled = true;
+    $("recordFrames").textContent = t("recordFrames");
+    $("frameResult").classList.remove("exception");
     $("timeline").setAttribute("hidden", "");
     if (Object.values(inputs).some(x => !x.value)) {
       $("frameResult").textContent = t("needFrames");
       return;
     }
     try {
-      const result = Timing.analysis(sample());
+      const data = sample();
+      if (caseId === "GBC-07" && Timing.overlap.some(k => !$(k).value)) {
+        $("frameResult").textContent = t("overlapHint");
+        return;
+      }
+      if (clips.some(clip => clip.url && !clip.error && Number.isFinite(clip.video.duration) &&
+          clip.names.some(key => data[key] >= Math.ceil(clip.video.duration * data.fps)))) {
+        $("frameResult").textContent = t("outsideVideo");
+        return;
+      }
+      const result = Timing.evaluate(caseId, data);
       draw(result);
       $("frameResult").textContent = format(result);
+      if (result.reason) {
+        $("frameResult").classList.add("exception");
+        $("recordFrames").textContent = t("saveUnclear");
+      }
       $("recordFrames").disabled = !$("actual").value;
     } catch {
       $("frameResult").textContent = t("invalidTiming");
@@ -70,6 +88,9 @@ function makeReview({ getRow, onRecord, t }) {
     $("actual").value = "";
     $("frameStatus").textContent = "";
     refresh();
+  }
+  function clearOverlap() {
+    for (const key of Timing.overlap) $(key).value = "";
   }
   function makeClip(label, names) {
     const host = el("section", "", $("clips"));
@@ -135,13 +156,17 @@ function makeReview({ getRow, onRecord, t }) {
       input.step = "1";
       input.placeholder = "—";
       inputs[name] = input;
-      input.addEventListener("input", changed);
+      input.addEventListener("input", () => {
+        if (name === "controlBlock" || name === "trialBlock") clearOverlap();
+        changed();
+      });
       const mark = el("button", "markFrame", row);
       marks.push(mark);
       mark.onclick = () => {
         if (!ready()) return;
         video.pause();
         input.value = readFrame();
+        if (name === "controlBlock" || name === "trialBlock") clearOverlap();
         changed();
       };
     }
@@ -153,23 +178,29 @@ function makeReview({ getRow, onRecord, t }) {
       clip.error = false;
       video.src = clip.url;
       for (const key of names) inputs[key].value = "";
+      clearOverlap();
       changed();
       update();
     };
-    for (const event of ["loadedmetadata","durationchange","seeked","seeking","timeupdate","pause"]) {
+    for (const event of ["loadedmetadata","durationchange"]) {
+      video.addEventListener(event, () => { update(); refresh(); });
+    }
+    for (const event of ["seeked","seeking","timeupdate","pause"]) {
       video.addEventListener(event, update);
     }
     video.addEventListener("error", () => {
-      if (clip.url && video.error) { clip.error = true; update(); }
+      if (clip.url && video.error) { clip.error = true; update(); refresh(); }
     });
     update();
   }
   makeClip("controlClip", ["controlBlock","firstFree"]);
   makeClip("trialClip", ["trialBlock","contact"]);
+  for (const key of Timing.overlap) $(key).oninput = changed;
   $("actual").onchange = refresh;
   $("matched").onchange = refresh;
-  $("frameSide").onchange = changed;
+  $("frameSide").onchange = clearMeasurement;
   $("fps").oninput = () => {
+    clearOverlap();
     for (const clip of clips) {
       if (clip.url) for (const key of clip.names) inputs[key].value = "";
       clip.update();
@@ -180,21 +211,28 @@ function makeReview({ getRow, onRecord, t }) {
     if ($("recordFrames").disabled) return;
     const side = $("frameSide").value;
     const row = getRow();
-    const actual = Timing.record(row, side, $("actual").value, sample());
+    const data = sample();
+    const actual = Timing.record(row, side, $("actual").value, data);
+    const result = Timing.evaluate(caseId, data, actual);
     onRecord();
     $("frameStatus").textContent = t(side) + " · #" + row[side].length + " · " +
-      t(actual === "first" ? "held" : actual === "second" ? "broken" : "unclear");
+      t(result.scored === "first" ? "held" : result.scored === "second" ? "broken" : "unclear") +
+      (result.verdict === "unclear" ? "" : " · " + t(result.verdict));
     $("actual").value = "";
     $("matched").checked = false;
     refresh();
   };
-  function reset() {
+  function clearMeasurement() {
     for (const clip of clips) { revoke(clip); clip.update(); }
     for (const input of Object.values(inputs)) input.value = "";
+    clearOverlap();
+    changed();
+  }
+  function reset() {
+    clearMeasurement();
     $("frameSide").value = "reference";
     $("review").open = false;
     caseId = null;
-    changed();
   }
   $("review").addEventListener("toggle", () => {
     if (!$("review").open) for (const clip of clips) if (clip.url) clip.video.pause();
@@ -207,7 +245,8 @@ function makeReview({ getRow, onRecord, t }) {
     selected(test) {
       if (caseId !== test.id) reset();
       caseId = test.id;
-      $("review").hidden = !Log.isGuard(test);
+      $("review").hidden = !Log.isGuard(test) || caseId === "GBC-06";
+      $("overlap").hidden = caseId !== "GBC-07";
       for (const clip of clips) clip.update();
       refresh();
     },
