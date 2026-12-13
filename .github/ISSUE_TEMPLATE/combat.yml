@@ -1,0 +1,57 @@
+name: Combat issue
+description: Report reproducible behavior or a regression in JUMP FORCE.
+title: "[Combat] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please file one issue per behavior. English and Chinese are welcome.
+        Use the offline playtest log if applicable. Never attach retail assets, saves, keys or personal data.
+  - type: dropdown
+    id: category
+    attributes:
+      label: Which area is affected?
+      options:
+        - Guard Break Cheese (GBC)
+        - Asta / Black Meteorite
+        - Another combat issue
+        - Regression after a patch
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Steam build, patch version and other mods
+      placeholder: "Build ID, patch ID or none, other mods or unknown"
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Match setup
+      description: Include team order, stage, side, distance, height, resources and frame rate.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Inputs and timing
+      description: Give a case ID if available. Include the defense attempted or when the target could recover.
+      placeholder: |
+        1. Starting position and action
+        2. Timing cue and follow-up
+        3. Defender response
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: Expected and observed behavior
+      description: Include successes, failures and unclear attempts. Note the matching control if known.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Paste a reviewed Markdown report or give timestamps and clip links you are entitled to share.

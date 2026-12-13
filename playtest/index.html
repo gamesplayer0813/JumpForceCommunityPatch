@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>JFCP · 对战测试 / Playtest log</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="cases.js"></script>
+  <script defer src="log.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap toolbar">
+      <div class="brand"><span class="mark" aria-hidden="true"></span>JFCP <span data-i="log"></span></div>
+      <div class="actions">
+        <button id="language"></button>
+        <button id="new" data-i="new"></button>
+        <button id="load" data-i="load"></button>
+        <input id="file" type="file" accept=".json,application/json" hidden>
+        <button id="save" data-i="save"></button>
+        <button id="report" class="primary" data-i="report"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="context" aria-label="Session">
+      <label><span data-i="build"></span><input id="build" maxlength="80" placeholder="8523149"></label>
+      <label><span data-i="reference"></span><input id="reference" maxlength="120" data-ph="referenceHint"></label>
+      <label><span data-i="candidate"></span><input id="candidate" maxlength="120" data-ph="candidateHint"></label>
+      <label><span data-i="setup"></span><input id="setup" maxlength="1000" data-ph="setupHint"></label>
+    </section>
+    <div class="layout">
+      <aside>
+        <div class="progress"><span data-i="coverage"></span><b id="coverage"></b></div>
+        <progress id="meter" value="0" max="16"></progress>
+        <select id="picker" aria-label="Case"></select>
+        <nav id="tests" aria-label="Cases"></nav>
+      </aside>
+      <section class="case">
+        <div class="row">
+          <span id="eyebrow"></span>
+          <div class="nav"><button id="previous" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+        </div>
+        <h1 id="title"></h1>
+        <p id="instructions"></p>
+        <div class="expect"><b data-i="expect"></b><span id="expected"></span></div>
+        <div class="boards" id="boards"></div>
+        <p class="hint" data-i="guidance"></p>
+        <label><span data-i="notes"></span><textarea id="notes" maxlength="4000" rows="3" data-ph="noteHint"></textarea></label>
+        <div class="row footer"><span id="status" role="status"></span><span>JFCP · gamesplayer0813</span></div>
+      </section>
+    </div>
+  </main>
+  <noscript>请启用 JavaScript 来使用本地测试记录表。 Enable JavaScript to use this offline log.</noscript>
+</body>
+</html>
