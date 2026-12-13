@@ -6,6 +6,8 @@ import re
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 
+from .i18n import tr
+
 ROOT = Path(__file__).resolve().parents[1]
 LOCAL = ROOT / ".local"
 
@@ -30,13 +32,13 @@ def save_json(path: Path, data: object) -> None:
 def read_json(path: Path) -> dict:
     data = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(data, dict):
-        raise ValueError(f"Expected an object in {path}")
+        raise ValueError(tr("json_object", path))
     return data
 
 
 def slug(value: str) -> str:
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,47}", value):
-        raise ValueError("Use a short name with lowercase letters, numbers, - or _.")
+        raise ValueError(tr("slug"))
     if re.fullmatch(r"con|prn|aux|nul|com[0-9]|lpt[0-9]", value):
-        raise ValueError("Reserved Windows device name.")
+        raise ValueError(tr("device"))
     return value

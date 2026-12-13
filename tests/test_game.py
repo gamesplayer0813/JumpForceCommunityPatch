@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from jfcp import game
 from jfcp.files import ROOT, read_json, save_json, slug
+from jfcp.platforms import supported
 
 
 def dummy_game(root):
@@ -58,6 +59,7 @@ class GameTests(unittest.TestCase):
         )
         save_json(checkout / ".local/config.json", {"game": str(self.game)})
         env = os.environ.copy()
+        env["JFCP_LANG"] = "en"
         if os.name == "nt":
             env["PYTHONIOENCODING"] = "cp1252"
         for command in ("snapshot", "verify"):
@@ -69,6 +71,11 @@ class GameTests(unittest.TestCase):
                 encoding="utf-8",
                 timeout=30,
             )
+            if not supported():
+                self.assertEqual(result.returncode, 1)
+                self.assertIn("Windows 11 x64", result.stderr)
+                self.assertFalse((checkout / ".local/snapshots").exists())
+                continue
             self.assertEqual(result.returncode, 0, result.stderr)
             self.assertIn("项目 test" if command == "snapshot" else "Differences: 0", result.stdout)
 

@@ -1,4 +1,4 @@
-"""Read the known plain combat exports of one supported Windows Steam build.
+"""Read the known plain combat exports of one supported Windows 11 x64 Steam build.
 
 No encrypted entries, keys, arbitrary extraction, or game-directory writes.
 The offsets are valid only for the specified patch archive and payload digests.
@@ -12,6 +12,8 @@ from pathlib import Path
 
 from .files import digest
 from .game import PAKS, REFERENCE_BUILD, SHIPPING, build_id, encrypted_index, is_link
+from .i18n import tr
+from .platforms import require_windows11
 
 SOURCE = "pakchunk0-WindowsNoEditor_1_P.pak"
 SOURCE_BYTES = 2_532_409_095
@@ -72,16 +74,15 @@ def sha(data: bytes) -> str:
 
 
 def steam_source(game: Path, *, full_hash: bool) -> Path:
-    require(
-        build_id(game) == REFERENCE_BUILD, f"Requires Steam app 816020 build {REFERENCE_BUILD}."
-    )
-    require(digest(game / SHIPPING) == EXE_SHA256, "Unrecognized Steam shipping binary.")
+    require(build_id(game) == REFERENCE_BUILD, tr("steam_build_required", REFERENCE_BUILD))
+    require_windows11()
+    require(digest(game / SHIPPING) == EXE_SHA256, tr("steam_exe"))
     pak = game / PAKS / SOURCE
-    require(not is_link(pak) and pak.stat().st_size == SOURCE_BYTES, "Unexpected Steam package.")
-    require(encrypted_index(pak), "Unexpected package footer for this build.")
+    require(not is_link(pak) and pak.stat().st_size == SOURCE_BYTES, tr("steam_pak"))
+    require(encrypted_index(pak), tr("steam_footer"))
     if full_hash:
-        print("Checking the Steam combat archive SHA-256 ...", flush=True)
-        require(digest(pak) == SOURCE_SHA256, "Modified or unsupported source package.")
+        print(tr("checking_archive"), flush=True)
+        require(digest(pak) == SOURCE_SHA256, tr("source_modified"))
     return pak
 
 
@@ -92,42 +93,43 @@ def read_export(pak: Path, spec: Export) -> bytes:
     with pak.open("rb") as stream:
         stream.seek(spec.offset)
         header = stream.read(header_size)
-        require(len(header) == header_size, "Truncated export header.")
+        require(len(header) == header_size, tr("export_header"))
         fields = struct.unpack_from("<QQQI20sI", header)
         require(
             fields[:4] == (0, spec.compressed, spec.size, 1) and fields[5] == blocks,
-            "Unexpected export layout.",
+            tr("export_layout"),
         )
+        flag, block_size = struct.unpack_from("<BI", header, header_size - 5)
         require(
-            struct.unpack_from("<BI", header, header_size - 5) == (0, 65536),
-            "Expected a plain export with 64 KiB blocks.",
+            flag == 0 and block_size in (65536, min(65536, spec.size)),
+            tr("plain_blocks"),
         )
         payload = stream.read(spec.compressed)
-    require(len(payload) == spec.compressed, "Truncated export.")
+    require(len(payload) == spec.compressed, tr("truncated_export"))
     require(
         hashlib.sha1(payload, usedforsecurity=False).digest() == fields[4],
-        "UE4 record checksum mismatch.",
+        tr("record_checksum"),
     )
     origin = spec.offset + header_size
     cursor = origin
     result = bytearray()
     for start, end in struct.iter_unpack("<QQ", header[52:-5]):
-        require(start == cursor and start < end <= origin + len(payload), "Invalid block bounds.")
+        require(start == cursor and start < end <= origin + len(payload), tr("block_bounds"))
         expected = min(65536, spec.size - len(result))
         decoder = zlib.decompressobj()
         try:
             chunk = decoder.decompress(payload[start - origin : end - origin], expected + 1)
         except zlib.error as exc:
-            raise ValueError("Invalid compressed block.") from exc
+            raise ValueError(tr("compressed_block")) from exc
         require(
             decoder.eof and not decoder.unused_data and len(chunk) == expected,
-            "Invalid decompressed length or trailing data.",
+            tr("decompression"),
         )
         result.extend(chunk)
         cursor = end
     require(
         cursor == origin + len(payload) and sha(result) == spec.sha256,
-        "Export SHA-256 or payload length mismatch.",
+        tr("export_hash"),
     )
     return bytes(result)
 
@@ -146,16 +148,14 @@ def members(data: bytes) -> dict[str, Member]:
     """Validate a contiguous BNDFLL v1 binder inside the split UE4 export."""
     require(
         len(data) >= 72 and data[20:28] == b"BNDFLL\0\0" and data[-4:] == b"\xc1\x83\x2a\x9e",
-        "Expected a J5 binder export.",
+        tr("binder_export"),
     )
-    require(struct.unpack_from("<I", data, 12)[0] == len(data) - 24, "Wrong binder length.")
+    require(struct.unpack_from("<I", data, 12)[0] == len(data) - 24, tr("binder_length"))
     version, count, first, stride = struct.unpack_from("<4I", data, 28)
-    require(
-        (version, first, stride) == (1, 48, 56) and 0 < count <= 4096, "Unsupported binder layout."
-    )
+    require((version, first, stride) == (1, 48, 56) and 0 < count <= 4096, tr("binder_layout"))
     origin = 20 + struct.unpack_from("<Q", data, 52)[0]
     name_pos = 20 + first + stride * count
-    require(name_pos <= origin <= len(data) - 4, "Invalid binder directory.")
+    require(name_pos <= origin <= len(data) - 4, tr("binder_directory"))
     result = {}
     cursor = origin
     for i in range(count):
@@ -163,16 +163,14 @@ def members(data: bytes) -> dict[str, Member]:
         identifier, _, length, copy, _, name, _, relative = fields
         require(
             length == copy and 20 + name == name_pos and origin + relative == cursor,
-            "Non-contiguous or inconsistent binder entry.",
+            tr("binder_offsets"),
         )
         end = data.find(b"\0", name_pos, origin)
-        require(
-            name_pos < end and cursor + length <= len(data) - 4, "Invalid binder member bounds."
-        )
+        require(name_pos < end and cursor + length <= len(data) - 4, tr("member_bounds"))
         label = data[name_pos:end].decode("utf-8")
-        require(label not in result, "Duplicate binder member.")
+        require(label not in result, tr("member_duplicate"))
         result[label] = Member(identifier, cursor, length)
         name_pos = end + 1
         cursor += length
-    require(name_pos == origin and cursor == len(data) - 4, "Unexpected binder padding.")
+    require(name_pos == origin and cursor == len(data) - 4, tr("binder_padding"))
     return result

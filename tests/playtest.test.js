@@ -2,15 +2,17 @@ const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const cases = require("../playtest/cases.js");
 const Log = require("../playtest/log.js");
+const I18n = require("../playtest/i18n.js");
 
-test("case IDs are unique, stable and bilingual", () => {
+test("case IDs are unique, stable and translated in every language", () => {
   assert.equal(cases.length, 16);
   assert.equal(new Set(cases.map(c => c.id)).size, cases.length);
   for (const item of cases) {
     assert.match(item.id, /^(GBC|AST)-\d\d$/);
-    assert.equal(item.title.length, 2);
-    assert.equal(item.setup.length, 2);
-    assert.ok([...item.title, ...item.setup].every(s => s.trim()));
+    for (const field of [item.title, item.setup]) {
+      assert.deepEqual(Object.keys(field), I18n.languages);
+      assert.ok(Object.values(field).every(s => s.trim() && !s.includes("�")));
+    }
     assert.ok((Log.isGuard(item) ? ["locked", "break"] : ["hit", "miss"]).includes(item.type));
   }
   assert.equal(cases.find(c => c.id === "GBC-04").type, "locked");
@@ -49,7 +51,7 @@ test("reports separate unclear outcomes and escape notes without inventing resul
   guard.notes = "note\r\n# text\n<img src='external'>";
   guard.reference.push("unclear");
   asta.candidate.push("first", "second", "unclear");
-  const report = Log.report(data, cases, false);
+  const report = Log.report(data, cases, "en");
   assert.match(report, /by gamesplayer0813/);
   assert.match(report, /Held \| Broken \| Unclear/);
   assert.match(report, /Hit \| Miss \| Unclear/);
@@ -57,5 +59,38 @@ test("reports separate unclear outcomes and escape notes without inventing resul
   assert.match(report, /Candidate \| 1 \| 1 \| 1 \| 2/);
   assert.match(report, /    # text\n    <img/);
   assert.doesNotMatch(report, /GBC-01|AST-01/);
-  assert.match(Log.report(data, cases, true), /命中 \| 打空 \| 存疑/);
+  assert.match(Log.report(data, cases, "zh-CN"), /命中 \| 打空 \| 存疑/);
+});
+
+test("old preferences and browser locales select the right language", () => {
+  assert.equal(I18n.select("zh", ["en"]), "zh-CN");
+  assert.equal(I18n.select(null, ["zh-Hant-HK"]), "zh-TW");
+  assert.equal(I18n.select(null, ["ja-JP"]), "ja");
+  assert.equal(I18n.select(null, ["fr", "zh-SG"]), "zh-CN");
+  assert.equal(I18n.select("zh-TW", ["ja"]), "zh-TW");
+  assert.equal(I18n.select(null, ["fr-FR"]), "en");
+});
+
+test("translations and report exports cover every case and preserve player data", () => {
+  for (const values of Object.values(I18n.labels)) {
+    assert.equal(values.length, I18n.languages.length);
+    assert.ok(values.every(s => s.trim() && !s.includes("�")));
+  }
+  const data = Log.empty();
+  for (const {id} of cases) {
+    data.rows[id] = {reference:["unclear","first","first"], candidate:["second"], notes:"試験｜测试 · 원본"};
+  }
+  const original = JSON.stringify(data);
+  for (const lang of I18n.languages) {
+    const restored = Log.restore(original, cases);
+    const report = Log.report(restored, cases, lang);
+    assert.deepEqual(restored, data);
+    for (const item of cases) {
+      assert.ok(report.includes(item.title[lang]));
+      assert.ok(report.includes(Log.names(item, lang).join(" | ")));
+    }
+    assert.ok(report.includes("試験｜测试 · 원본"));
+    assert.ok(report.includes("2 | 0 | 1 | 2"));
+    assert.doesNotMatch(report, /undefined|\[object Object\]/);
+  }
 });

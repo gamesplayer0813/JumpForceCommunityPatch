@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 
 from .files import digest, save_json, slug
 from .game import CONTENT, encrypted_index, files_under, is_link
+from .i18n import tr
 from .toolchain import REPAK, run
 
 
@@ -19,29 +20,29 @@ def staged_hashes(root: Path) -> dict[str, str]:
             ".uexp",
             ".ubulk",
         }:
-            raise ValueError(f"Expected a cooked asset under {CONTENT.as_posix()}: {path}")
+            raise ValueError(tr("cooked", CONTENT.as_posix(), path))
         if source.suffix != ".uasset" and not source.with_suffix(".uasset").is_file():
-            raise ValueError(f"Orphaned sidecar: {path}")
+            raise ValueError(tr("sidecar", path))
         if path.casefold() in seen or not source.stat().st_size:
-            raise ValueError(f"Duplicate or empty entry: {path}")
+            raise ValueError(tr("duplicate_entry", path))
         seen.add(path.casefold())
         entries[path] = digest(source)
     if not entries:
-        raise ValueError(f"Empty stage. Add your own cooked files under {root / CONTENT}.")
+        raise ValueError(tr("stage_empty", root / CONTENT))
     return entries
 
 
 def pack_checked(exe: Path, source: Path, dest: Path, expected: dict[str, str]) -> None:
     run(exe, "pack", "--version", "V4", "--mount-point", "../../../", source, dest, cwd=dest.parent)
     if encrypted_index(dest):
-        raise ValueError("Unexpected encrypted index on the output.")
+        raise ValueError(tr("encrypted_output"))
     lines = run(exe, "hash-list", dest, cwd=dest.parent).splitlines()
     actual = {}
     for line in lines:
         checksum, path = line.split(" ", 1)
         actual[path] = checksum
     if len(lines) != len(expected) or expected != actual:
-        raise ValueError("Archive read-back failed. File list or SHA-256 mismatch.")
+        raise ValueError(tr("readback"))
 
 
 def smoke(local: Path) -> None:
@@ -54,7 +55,7 @@ def smoke(local: Path) -> None:
         marker.write_bytes(b"JFCP local packaging check\n")
         expected = {marker.relative_to(source).as_posix(): digest(marker)}
         pack_checked(exe, source, work / "smoke.pak", expected)
-    print("V4 packaging and SHA-256 read-back passed on synthetic data.")
+    print(tr("smoke_ok"))
 
 
 def pack(local: Path, name: str) -> Path:
@@ -64,11 +65,11 @@ def pack(local: Path, name: str) -> Path:
     root = stage / name
     builds = local / "builds"
     if is_link(stage):
-        raise ValueError("Stage cannot be a link.")
+        raise ValueError(tr("stage_link"))
     entries = staged_hashes(root)
     builds.mkdir(exist_ok=True)
     if is_link(builds):
-        raise ValueError("Builds cannot be a link.")
+        raise ValueError(tr("builds_link"))
     with TemporaryDirectory(dir=builds) as temp:
         output = Path(temp) / "checked.pak"
         pack_checked(exe, root, output, entries)
@@ -76,7 +77,7 @@ def pack(local: Path, name: str) -> Path:
         target = builds / f"JFCP_{name}_{checksum[:12]}_P.pak"
         if target.exists():
             if is_link(target) or digest(target) != checksum:
-                raise ValueError(f"Refusing to overwrite {target}.")
+                raise ValueError(tr("overwrite", target))
         else:
             output.replace(target)
         save_json(

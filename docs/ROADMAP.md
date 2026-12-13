@@ -1,8 +1,10 @@
 # Combat roadmap
 
+[English](ROADMAP.md) · [简体中文](ROADMAP.zh-CN.md) · [繁體中文](ROADMAP.zh-TW.md) · [日本語](ROADMAP.ja.md)
+
 [Home](../README.md) · [Playtest log](../playtest/index.html) · [Technical setup](DEVELOPMENT.md)
 
-**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). We have a local experiment for the Windows Steam build. We still need to show that the game loads it and to compare a repeatable locked break with an ordinary charged break.
+**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). We have a local experiment for the Windows 11 x64 Steam build. We still need to show that the game loads it and to compare a repeatable locked break with an ordinary charged break.
 
 | Order | Work | Exit condition |
 | --- | --- | --- |
@@ -59,7 +61,7 @@ Fix only the confirmed failing step. Prefer a move-specific change. A candidate 
 
 ## Release and expansion
 
-Each fix needs a build ID, steps to reproduce, reference and candidate observations, a small reviewable change, an installation test, a rollback test and any known conflicts. Retest both suites together before packaging. A local archive is never proof that a fix loaded. Players must own and install the Windows Steam version. Never publish game files, locally generated game archives, DLC or unlockers.
+Each fix needs a build ID, steps to reproduce, reference and candidate observations, a small reviewable change, an installation test, a rollback test and any known conflicts. Retest both suites together before packaging. A local archive is never proof that a fix loaded. Players must own and install the Windows 11 x64 Steam version. Never publish game files, locally generated game archives, DLC or unlockers.
 
 Report other issues with the [combat form](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml). Prioritize crashes and loss of control, then wrong move behavior, then visual problems. Track balance requests separately from defects. Retire a case only after someone else can repeat the result.
 

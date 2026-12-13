@@ -1,13 +1,12 @@
-name: Combat issue
-description: Report reproducible behavior or a regression in JUMP FORCE.
-title: "[Combat] "
+name: English · Report an issue
+description: Report a combat, language or tooling issue on Windows 11 x64 Steam.
+title: "[JFCP] "
 body:
   - type: markdown
     attributes:
       value: |
-        Windows Steam only. You must already own and install JUMP FORCE. We provide no game files, DLC or DLC character unlocker.
-        Please file one issue per behavior. English and Chinese are welcome.
-        Use the offline playtest log if applicable. Never attach retail assets, saves, keys or personal data.
+        Windows 11 x64 Steam only. You must already own and install JUMP FORCE. We provide no game files, DLC or DLC character unlocker.
+        File one issue per behavior. English, Chinese and Japanese are welcome. Do not attach game files, archives, settings backups, saves, keys or personal data.
   - type: dropdown
     id: category
     attributes:
@@ -15,44 +14,48 @@ body:
       options:
         - Guard Break Cheese (GBC)
         - Asta / Black Meteorite
-        - Another combat issue
-        - Regression after a patch
+        - Other combat issue or regression
+        - In-game menus or subtitles
+        - Toolkit, documentation or translation
+        - Setup or rollback
     validations:
       required: true
   - type: input
     id: version
     attributes:
-      label: Steam build, patch version and other mods
-      placeholder: "Build ID, patch ID or none, other mods or unknown"
+      label: Windows 11 build, Steam build, patch version and mods
+      placeholder: "Windows build / Steam build / candidate or none / other mods"
     validations:
       required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Steam, game text and tool languages
+      description: For language issues, give the Steam setting, requested game text code and toolkit language.
+      placeholder: "schinese / ja / zh-CN"
   - type: textarea
     id: setup
     attributes:
-      label: Match setup
-      description: Include team order, stage, side, distance, height, resources and frame rate.
+      label: Test conditions
+      description: For combat, include teams, stage, side, spacing, height, resources and FPS. For text, name the menu or scene, and whether subtitles are enabled.
     validations:
       required: true
   - type: textarea
     id: steps
     attributes:
-      label: Inputs and timing
-      description: Give a case ID if available. Include the defense attempted or when the target could recover.
-      placeholder: |
-        1. Starting position and action
-        2. Timing cue and follow-up
-        3. Defender response
+      label: Steps to reproduce
+      description: Give the command, case ID or input sequence. Note the timing, defender action or restart steps as applicable.
     validations:
       required: true
   - type: textarea
     id: results
     attributes:
-      label: Expected and observed behavior
-      description: Include successes, failures and unclear attempts. Note the matching control if known.
+      label: Expected and observed results
+      description: For combat, include valid and unclear counts. For text, note missing glyphs, fallback language or changes to voices.
     validations:
       required: true
   - type: textarea
     id: evidence
     attributes:
-      label: Evidence
-      description: Paste a reviewed Markdown report or give timestamps and clip links you are entitled to share.
+      label: Optional evidence
+      description: Include reviewed Markdown results or timestamps. Remove personal data and local paths.

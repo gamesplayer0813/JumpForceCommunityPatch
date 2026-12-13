@@ -2,37 +2,8 @@
 
 const $ = id => document.getElementById(id);
 const key = "jfcp-playtest-1";
-const labels = {
-  log: ["Playtest log", "对战测试记录"],
-  new: ["New", "新建"], load: ["Import", "导入"], save: ["Save JSON", "保存 JSON"],
-  report: ["Export report ↓", "导出报告 ↓"],
-  build: ["Steam build", "Steam 构建号"], reference: ["Reference · A", "参考版本 · A"],
-  candidate: ["Candidate · B", "候选版本 · B"], setup: ["Match setup", "对局条件"],
-  referenceHint: ["Starting setup + mods", "初始环境及已有模组"],
-  candidateHint: ["Patch ID / hash", "补丁编号或哈希"],
-  setupHint: ["Teams · map · FPS · side", "双方阵容、地图、帧率、站位"],
-  coverage: ["Cases with valid trials", "已有有效记录的场景"],
-  expect: ["Target", "预期"], notes: ["Evidence & notes", "证据和备注"],
-  noteHint: ["Inputs, spacing, clip time, last locked frame, first actionable frame, uncertainties…",
-    "输入顺序、距离、录像时间点、硬直末帧、可行动首帧、存疑原因…"],
-  guidance: ["Each click records one trial. Use Unclear for uncertain timing or invalid setups. Compare like-for-like runs only.",
-    "每次点击记一次尝试。时序不明或条件不符时记为存疑，不计入有效样本。只比较条件一致的两组。"],
-  locked: ["Guard holds during pre-existing guard stun, regardless of the attacker.",
-    "只要命中前仍被防御硬直锁住，无论攻击来自谁都不能破防。"],
-  break: ["A normally valid charged guard break still works.", "原本有效的蓄力破防仍应生效。"],
-  hit: ["Check for a consistent hit on a vulnerable, in-range target. Verify the setup before labeling a bug.",
-    "确认射程内、可受击的目标是否稳定被击中。判定问题前先排除无敌、受身等因素。"],
-  miss: ["Preserve a reliable miss from the reference setup.", "参考版本中稳定打空的情况应继续打空。"],
-  valid: ["valid", "次有效"], undo: ["Undo", "撤销一次"],
-  local: ["Saved in this browser · Export JSON to keep a backup.", "已存于当前浏览器。保存 JSON 可另留备份。"],
-  memory: ["Browser storage unavailable. Save JSON before closing.", "浏览器本地存储不可用。关闭前请保存 JSON。"],
-  replace: ["Replace this log? Save JSON first if you want to keep it.", "要替换当前记录吗？需要保留时请先保存 JSON。"],
-  invalid: ["Invalid session file. Current log unchanged.", "记录文件无效，当前内容未更改。"],
-  gbc: ["Guard Break Cheese", "强制破防 · GBC"],
-  asta: ["Asta · Black Meteorite", "阿斯塔 · Black Meteorite"]
-};
-
-let zh = navigator.language.toLowerCase().startsWith("zh");
+const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+let language = I18n.select(null, preferences);
 let data = Log.empty();
 let index = 0;
 let storage = true;
@@ -40,12 +11,12 @@ try {
   const saved = localStorage.getItem(key);
   if (saved) data = Log.restore(saved, cases);
   const lang = localStorage.getItem(key + "-lang");
-  if (lang) zh = lang === "zh";
+  language = I18n.select(lang, preferences);
 } catch {
   storage = false;
 }
 
-const t = label => labels[label][Number(zh)];
+const t = label => I18n.t(language, label);
 function elem(tag, text, className) {
   const el = document.createElement(tag);
   el.textContent = text;
@@ -61,7 +32,7 @@ function persist() {
   if (storage) {
     try {
       localStorage.setItem(key, JSON.stringify(data));
-      localStorage.setItem(key + "-lang", zh ? "zh" : "en");
+      localStorage.setItem(key + "-lang", language);
     } catch {
       storage = false;
     }
@@ -86,7 +57,7 @@ function refresh() {
   progress();
   for (const side of Log.sides) {
     const values = activeRow()[side];
-    $("total-" + side).textContent = Log.valid(values) + " " + t("valid");
+    $("total-" + side).textContent = t("validCount").replace("{n}", String(Log.valid(values)));
     $("undo-" + side).disabled = !values.length;
     Log.totals(values).forEach((n, i) => {
       $(side + "-" + i).textContent = n;
@@ -102,7 +73,7 @@ function board(side, test) {
   total.setAttribute("aria-live", "polite");
   top.append(elem("b", t(side)), total);
   const buttons = elem("div", "", "scores");
-  Log.names(test, zh).forEach((label, i) => {
+  Log.names(test, language).forEach((label, i) => {
     const select = button("", () => {
       activeRow()[side].push(Log.outcomes[i]);
       persist();
@@ -127,8 +98,8 @@ function selectCase(position) {
   const test = cases[index];
   $("picker").value = test.id;
   $("eyebrow").textContent = test.id + "   /   " + t(Log.isGuard(test) ? "gbc" : "asta");
-  $("title").textContent = test.title[Number(zh)];
-  $("instructions").textContent = test.setup[Number(zh)];
+  $("title").textContent = test.title[language];
+  $("instructions").textContent = test.setup[language];
   $("expected").textContent = t(test.type);
   $("notes").value = activeRow().notes;
   $("previous").disabled = index === 0;
@@ -139,8 +110,10 @@ function selectCase(position) {
   refresh();
 }
 function render() {
-  document.documentElement.lang = zh ? "zh-CN" : "en";
-  $("language").textContent = zh ? "EN" : "中文";
+  document.documentElement.lang = language;
+  document.title = "JFCP · " + t("log");
+  $("language").value = language;
+  document.querySelectorAll("[data-aria]").forEach(el => el.setAttribute("aria-label", t(el.dataset.aria)));
   document.querySelectorAll("[data-i]").forEach(el => el.textContent = t(el.dataset.i));
   document.querySelectorAll("[data-ph]").forEach(el => el.placeholder = t(el.dataset.ph));
   for (const field of Log.fields) $(field).value = data[field];
@@ -153,9 +126,9 @@ function render() {
     const item = button("", () => selectCase(i));
     const total = elem("b", "");
     total.id = "n-" + test.id;
-    item.append(elem("small", test.id), elem("span", test.title[Number(zh)]), total);
+    item.append(elem("small", test.id), elem("span", test.title[language]), total);
     $("tests").append(item);
-    $("picker").add(new Option(test.id + " · " + test.title[Number(zh)], test.id));
+    $("picker").add(new Option(test.id + " · " + test.title[language], test.id));
   });
   selectCase(index);
   $("status").textContent = t(storage ? "local" : "memory");
@@ -184,9 +157,13 @@ $("notes").oninput = () => { activeRow().notes = $("notes").value; persist(); };
 $("picker").onchange = () => selectCase($("picker").selectedIndex);
 $("previous").onclick = () => selectCase(index - 1);
 $("next").onclick = () => selectCase(index + 1);
-$("language").onclick = () => { zh = !zh; persist(); render(); };
+$("language").onchange = () => {
+  language = I18n.select($("language").value, preferences);
+  persist();
+  render();
+};
 $("save").onclick = () => download("session", JSON.stringify(data, null, 2), "application/json", ".json");
-$("report").onclick = () => download("report", Log.report(data, cases, zh), "text/markdown", ".md");
+$("report").onclick = () => download("report", Log.report(data, cases, language), "text/markdown", ".md");
 $("new").onclick = () => replace(Log.empty());
 $("load").onclick = () => $("file").click();
 $("file").onchange = async () => {

@@ -35,12 +35,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
-      - name: Install pinned Windows tools
+      # Hosted Windows images use Server. Run only the independent repak
+      # fixture there. Real installation tests require a Windows 11 client.
+      - name: Test the pinned packer with synthetic data
         if: runner.os == 'Windows'
-        run: python -m jfcp tools
-      - name: Check the V4 archive round trip
-        if: runner.os == 'Windows'
-        run: python -m jfcp smoke
+        run: |
+          python -c "from jfcp.files import LOCAL; from jfcp.toolchain import install, REPAK; from jfcp.packing import smoke; install(LOCAL, REPAK); smoke(LOCAL)"
       - name: Run fixture tests
         run: python -m unittest discover -s tests -v
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -52,4 +52,5 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           node --check playtest/app.js
+          node --check playtest/i18n.js
           node --test tests/playtest.test.js

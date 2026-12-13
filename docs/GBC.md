@@ -1,8 +1,10 @@
 # Phase 1 · Guard Break Cheese
 
-[Home](../README.md) · [中文操作说明](../README.zh-CN.md#gbc-实验) · [Playtest plan](ROADMAP.md#gbc-decision-rule)
+[English](GBC.md) · [简体中文](GBC.zh-CN.md) · [繁體中文](GBC.zh-TW.md) · [日本語](GBC.ja.md)
 
-**Experimental.** You must already own and install the Windows Steam version of JUMP FORCE. The current profile targets Steam app `816020`, build `8523149`. No game files, DLC, character unlockers, keys or prebuilt game packages are provided. Do not share the generated PAK.
+[Home](../README.md) · [Playtest plan](ROADMAP.md#gbc-decision-rule)
+
+**Experimental.** You must already own and install the Windows 11 x64 Steam version of JUMP FORCE. The current profile targets Steam app `816020`, build `8523149`. No game files, DLC, character unlockers, keys or prebuilt game packages are provided. Do not share the generated PAK.
 
 ## What the experiment tests
 

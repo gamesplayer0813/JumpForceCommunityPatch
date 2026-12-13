@@ -4,8 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-  <title>JFCP · 对战测试 / Playtest log</title>
+  <title>JFCP · Playtest log</title>
+  <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
+  <script defer src="i18n.js"></script>
   <script defer src="cases.js"></script>
   <script defer src="log.js"></script>
   <script defer src="app.js"></script>
@@ -15,7 +17,12 @@
     <div class="wrap toolbar">
       <div class="brand"><span class="mark" aria-hidden="true"></span>JFCP <span data-i="log"></span></div>
       <div class="actions">
-        <button id="language"></button>
+        <select id="language" data-aria="language">
+          <option lang="en" value="en">English</option>
+          <option lang="zh-CN" value="zh-CN">简体中文</option>
+          <option lang="zh-TW" value="zh-TW">繁體中文</option>
+          <option lang="ja" value="ja">日本語</option>
+        </select>
         <button id="new" data-i="new"></button>
         <button id="load" data-i="load"></button>
         <input id="file" type="file" accept=".json,application/json" hidden>
@@ -25,7 +32,7 @@
     </div>
   </header>
   <main class="wrap">
-    <section class="context" aria-label="Session">
+    <section class="context" data-aria="session">
       <label><span data-i="build"></span><input id="build" maxlength="80" placeholder="8523149"></label>
       <label><span data-i="reference"></span><input id="reference" maxlength="120" data-ph="referenceHint"></label>
       <label><span data-i="candidate"></span><input id="candidate" maxlength="120" data-ph="candidateHint"></label>
@@ -34,14 +41,14 @@
     <div class="layout">
       <aside>
         <div class="progress"><span data-i="coverage"></span><b id="coverage"></b></div>
-        <progress id="meter" value="0" max="16"></progress>
-        <select id="picker" aria-label="Case"></select>
-        <nav id="tests" aria-label="Cases"></nav>
+        <progress id="meter" value="0" max="16" data-aria="coverage"></progress>
+        <select id="picker" data-aria="cases"></select>
+        <nav id="tests" data-aria="cases"></nav>
       </aside>
       <section class="case">
         <div class="row">
           <span id="eyebrow"></span>
-          <div class="nav"><button id="previous" aria-label="Previous">←</button><button id="next" aria-label="Next">→</button></div>
+          <div class="nav"><button id="previous" data-aria="previous">←</button><button id="next" data-aria="next">→</button></div>
         </div>
         <h1 id="title"></h1>
         <p id="instructions"></p>
@@ -50,9 +57,10 @@
         <p class="hint" data-i="guidance"></p>
         <label><span data-i="notes"></span><textarea id="notes" maxlength="4000" rows="3" data-ph="noteHint"></textarea></label>
         <div class="row footer"><span id="status" role="status"></span><span>JFCP · gamesplayer0813</span></div>
+        <p class="scope" data-i="scope"></p>
       </section>
     </div>
   </main>
-  <noscript>请启用 JavaScript 来使用本地测试记录表。 Enable JavaScript to use this offline log.</noscript>
+  <noscript>请启用 JavaScript。請啟用 JavaScript。Enable JavaScript for the offline log. JavaScript を有効にしてください。</noscript>
 </body>
 </html>

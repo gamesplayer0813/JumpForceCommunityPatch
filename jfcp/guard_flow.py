@@ -5,6 +5,7 @@ import struct
 from dataclasses import dataclass
 
 from .combat import EXPORTS, members, require, sha
+from .i18n import tr
 
 GUARD = "common_002_guard_hit.flw"
 BREAK = "common_123_guard_break.flw"
@@ -47,13 +48,13 @@ class Graph:
             len(self.raw) >= 60
             and self.raw[:4] in (b"FLW\0", b"F\0\0\0")
             and self.raw[4:8] == b"LL\x01\0",
-            "Unexpected FLW header.",
+            tr("flw_header"),
         )
         require(
             struct.unpack_from("<6I", self.raw, 8) == (48, 12, 24, 20, 12, 12),
-            "Unknown FLW record sizes.",
+            tr("flw_sizes"),
         )
-        require(self.payload <= len(self.raw), "FLW directory exceeds member bounds.")
+        require(self.payload <= len(self.raw), tr("flw_bounds"))
 
     @property
     def counts(self):
@@ -72,52 +73,52 @@ class Graph:
         return self.conditions + (self.counts[2] + self.counts[3]) * CONDITION.size
 
     def node(self, i):
-        require(0 <= i < self.counts[0], "Node index outside graph.")
+        require(0 <= i < self.counts[0], tr("node_index"))
         return NODE.unpack_from(self.raw, 60 + i * NODE.size)
 
     def port(self, i):
-        require(0 <= i < self.counts[1], "Port index outside graph.")
+        require(0 <= i < self.counts[1], tr("port_index"))
         return PORT.unpack_from(self.raw, self.ports + i * PORT.size)
 
     def condition(self, i):
-        require(0 <= i < self.counts[2], "Condition index outside graph.")
+        require(0 <= i < self.counts[2], tr("condition_index"))
         return CONDITION.unpack_from(self.raw, self.conditions + i * CONDITION.size)
 
     def predicate(self, i):
         opcode, flags, length, kind, reserved, pos = self.condition(i)
         require(
             (length, kind) in ((4, 1), (8, 5)) and reserved == 0,
-            "Unknown guard condition signature.",
+            tr("guard_signature"),
         )
-        require(self.payload <= pos and pos + length <= len(self.raw), "Invalid condition payload.")
+        require(self.payload <= pos and pos + length <= len(self.raw), tr("condition_payload"))
         return opcode, flags, struct.unpack_from(f"<{length // 4}i", self.raw, pos)
 
     def guard_routes(self):
         """Confirm connectivity and return the predicates on both edges to flow 123."""
-        require(self.counts == (19, 96, 105, 9), "Unexpected guard graph counts.")
+        require(self.counts == (19, 96, 105, 9), tr("graph_counts"))
         route, target = self.node(11), self.node(1)
-        require(self.port(5)[0] == route[1] and route[5:7] == (47, 3), "Invalid guard entry.")
-        require(target[0] == 2 and target[2] == 123, "Invalid guard-break destination.")
+        require(self.port(5)[0] == route[1] and route[5:7] == (47, 3), tr("guard_entry"))
+        require(target[0] == 2 and target[2] == 123, tr("guard_dest"))
         require(
             self.port(47)[:4] == self.port(48)[:4] == (target[1], 0, 0, 0),
-            "The two guard routes must have the same destination.",
+            tr("guard_routes"),
         )
         require(
             self.port(49)[0] != target[1] and self.port(49)[4:6] == (75, 1),
-            "Unexpected guard exit.",
+            tr("guard_exit"),
         )
         cursor = 0
         for i in range(self.counts[1]):
             start, size = self.port(i)[4:6]
-            require(cursor == start, "Condition ranges must be contiguous and disjoint.")
+            require(cursor == start, tr("condition_ranges"))
             cursor += size
-        require(cursor == self.counts[2], "Unused or missing conditions.")
+        require(cursor == self.counts[2], tr("conditions_missing"))
         first = self.condition(66)[-1]
         for i in range(66, 75):
             cond = self.condition(i)
-            require(first == cond[-1], "Non-contiguous argument storage.")
+            require(first == cond[-1], tr("arg_gap"))
             first += cond[2]
-        require(first == self.condition(75)[-1], "Unexpected argument length.")
+        require(first == self.condition(75)[-1], tr("arg_size"))
         return tuple(
             tuple(self.predicate(j) for j in range(start, start + count))
             for start, count in (self.port(i)[4:6] for i in (47, 48))
@@ -142,8 +143,8 @@ def model_check(before, after) -> dict:
                 NOT_JUMP_SMASH: opponent != 96,
             }
             old, new = reaches(before, facts), reaches(after, facts)
-            require(old == (low and high and not partner), "Unexpected reference decision.")
-            require(new == (old and not previous), "Candidate altered a control case.")
+            require(old == (low and high and not partner), tr("model_baseline"))
+            require(new == (old and not previous), tr("model_control"))
             cases += 1
             changes += old != new
     return {"model_cases": cases, "model_changed": changes, "model_unchanged": cases - changes}
@@ -152,7 +153,7 @@ def model_check(before, after) -> dict:
 def rewrite_flow(raw: bytes) -> tuple[bytes, dict]:
     original = Graph(raw)
     before = original.guard_routes()
-    require(before == STOCK, "Unrecognized guard conditions.")
+    require(before == STOCK, tr("guard_unknown"))
     # Both stock edges reach exactly the same node. The broader fallback
     # already permits opponent 96. Reuse that redundant test slot to test
     # prior flow 2 on the fallback, keeping all ranges contiguous and disjoint.
@@ -176,30 +177,30 @@ def rewrite_flow(raw: bytes) -> tuple[bytes, dict]:
         cursor += length
     require(
         cursor == original.condition(72)[-1] and len(output) == len(raw),
-        "Candidate changed the size of an argument block.",
+        tr("arg_size_changed"),
     )
     after = Graph(output).guard_routes()
-    require(after == EXPERIMENT, "Candidate graph failed semantic read-back.")
+    require(after == EXPERIMENT, tr("graph_readback"))
     report = model_check(before, after)
     report["changed_bytes"] = sum(a != b for a, b in zip(raw, output, strict=True))
     return bytes(output), report
 
 
 def patch_binder(source: bytes) -> tuple[bytes, dict]:
-    require(sha(source) == EXPORTS["common_action_flow"].sha256, "Unknown source flow binder.")
+    require(sha(source) == EXPORTS["common_action_flow"].sha256, tr("source_graph"))
     directory = members(source)
     guard = directory[GUARD]
     raw = guard.read(source)
     require(
         guard.identifier == 2 and directory[BREAK].identifier == 123 and sha(raw) == ORIGINAL_FLOW,
-        "Unsupported source guard graph.",
+        tr("unsupported_graph"),
     )
     changed, report = rewrite_flow(raw)
-    require(sha(changed) == CANDIDATE_FLOW, "Unexpected candidate guard graph checksum.")
+    require(sha(changed) == CANDIDATE_FLOW, tr("graph_hash"))
     result = source[: guard.start] + changed + source[guard.start + guard.size :]
     require(
         members(result) == directory and sha(result) == CANDIDATE_BINDER,
-        "Candidate binder verification failed.",
+        tr("binder_verify"),
     )
     report.update(
         {
@@ -208,7 +209,7 @@ def patch_binder(source: bytes) -> tuple[bytes, dict]:
             "other_members_unchanged": len(directory) - 1,
             "source_sha256": sha(source),
             "candidate_sha256": sha(result),
-            "rule": "previous flow 2 proxy, requires offline testing",
+            "rule": tr("proxy"),
         }
     )
     return result, report

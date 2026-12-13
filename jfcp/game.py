@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 from .files import digest, read_json, save_json
+from .i18n import tr
 
 APP_ID = "816020"
 REFERENCE_BUILD = "8523149"
@@ -52,11 +53,11 @@ def locate(local: Path, explicit: Path | None = None) -> Path:
         candidates = [root / "steamapps/common/JUMP FORCE" for root in steam_libraries()]
     matches = {p.resolve() for p in candidates if (p / SHIPPING).is_file()}
     if len(matches) != 1:
-        raise ValueError('Cannot identify one installation. Run setup --game "path to JUMP FORCE".')
+        raise ValueError(tr("locate"))
     game = matches.pop()
     here = local.resolve()
     if here.is_relative_to(game) or game.is_relative_to(here):
-        raise ValueError("Keep the workspace and the game installation separate.")
+        raise ValueError(tr("separate"))
     return game
 
 
@@ -66,7 +67,7 @@ def build_id(game: Path) -> str:
         return "unknown"
     fields = dict(re.findall(r'"([^"]+)"\s*"([^"]*)"', manifest.read_text(encoding="utf-8")))
     if fields.get("appid") != APP_ID or fields.get("installdir") != game.name:
-        raise ValueError("The Steam app manifest does not match this installation.")
+        raise ValueError(tr("manifest"))
     return fields.get("buildid", "unknown")
 
 
@@ -74,14 +75,14 @@ def encrypted_index(pak: Path) -> bool:
     """Read the V4 footer only. Never open the index or any game payload."""
     size = pak.stat().st_size
     if size < V4_FOOTER.size:
-        raise ValueError(f"Truncated package: {pak.name}")
+        raise ValueError(tr("short_pak", pak.name))
     with pak.open("rb") as stream:
         stream.seek(-V4_FOOTER.size, os.SEEK_END)
         flag, magic, version, start, length, _ = V4_FOOTER.unpack(stream.read(V4_FOOTER.size))
     if (magic, version) != (0x5A6F12E1, 4) or flag not in (0, 1):
-        raise ValueError(f"Expected a UE V4 package: {pak.name}")
+        raise ValueError(tr("pak_format", pak.name))
     if start < 0 or length <= 0 or start + length != size - V4_FOOTER.size:
-        raise ValueError(f"Invalid index bounds: {pak.name}")
+        raise ValueError(tr("pak_bounds", pak.name))
     return bool(flag)
 
 
@@ -89,16 +90,16 @@ def inspect_game(game: Path) -> dict:
     build = build_id(game)
     warnings = []
     if build != REFERENCE_BUILD:
-        warnings.append(f"Build differs from reference {REFERENCE_BUILD}. Retest compatibility.")
+        warnings.append(tr("build_changed", REFERENCE_BUILD))
     if not (game / SHIPPING).is_file():
-        raise ValueError("Missing shipping executable.")
+        raise ValueError(tr("missing_game"))
     folder = game / PAKS
     encrypted = 0
     for name in sorted(PACKAGES):
         pak = folder / name
         sig = pak.with_suffix(".sig")
         if not sig.is_file() or not sig.stat().st_size:
-            raise ValueError(f"Missing or empty signature file: {sig.name}")
+            raise ValueError(tr("missing_sig", sig.name))
         encrypted += encrypted_index(pak)
     expected = {folder / name for name in PACKAGES}
     extra = sorted(
@@ -107,13 +108,13 @@ def inspect_game(game: Path) -> dict:
         if p.is_file() and p.suffix.lower() == ".pak" and p not in expected
     )
     if extra:
-        warnings.append(f"Additional packages ({len(extra)}): {', '.join(extra)}")
+        warnings.append(tr("extra_paks", len(extra), ", ".join(extra)))
     launcher = game / "JUMP_FORCE.exe"
     alternate = game / "NoEAC/JUMP_FORCE.noeac.exe"
     if not launcher.is_file():
-        warnings.append("No root launcher detected.")
+        warnings.append(tr("missing_launcher"))
     elif alternate.is_file() and digest(launcher) == digest(alternate):
-        warnings.append("Root launcher matches a local alternate launcher. Treat as modified.")
+        warnings.append(tr("alt_launcher"))
     return {"build": build, "encrypted": encrypted, "warnings": warnings}
 
 
@@ -125,16 +126,16 @@ def is_link(path: Path) -> bool:
 def files_under(root: Path):
     """Walk regular files without following links or junctions."""
     if is_link(root) or not root.is_dir():
-        raise ValueError(f"Expected a regular directory: {root}")
+        raise ValueError(tr("folder", root))
     for item in sorted(root.iterdir()):
         if is_link(item):
-            raise ValueError(f"Refusing to follow a link: {item}")
+            raise ValueError(tr("linked", item))
         if item.is_dir():
             yield from files_under(item)
         elif item.is_file():
             yield item
         else:
-            raise ValueError(f"Unexpected filesystem entry: {item}")
+            raise ValueError(tr("entry", item))
 
 
 def inventory(game: Path) -> dict:
@@ -142,17 +143,17 @@ def inventory(game: Path) -> dict:
     for path in files_under(game):
         before = path.stat()
         if path.suffix.lower() == ".pak":
-            print(f"Hashing {path.name} ...", flush=True)
+            print(tr("hashing", path.name), flush=True)
         hashes[path.relative_to(game).as_posix()] = digest(path)
         after = path.stat()
         if (before.st_size, before.st_mtime_ns) != (after.st_size, after.st_mtime_ns):
-            raise ValueError(f"File changed during snapshot: {path}")
+            raise ValueError(tr("snapshot_race", path))
     return hashes
 
 
 def snapshot(game: Path, dest: Path) -> None:
     if dest.exists():
-        raise FileExistsError(f"Snapshot already exists at {dest}. Use a new name.")
+        raise FileExistsError(tr("snapshot_exists", dest))
     details = inspect_game(game)
     files = inventory(game)
     save_json(
@@ -163,8 +164,8 @@ def snapshot(game: Path, dest: Path) -> None:
             "sha256": files,
         },
     )
-    print(f"Saved local SHA-256 snapshot of {len(files)} files to {dest}")
-    print("This records the current state. It does not certify a stock install or back up files.")
+    print(tr("snapshot_saved", len(files), dest))
+    print(tr("snapshot_notice"))
 
 
 def verify(game: Path, dest: Path) -> bool:
@@ -173,15 +174,15 @@ def verify(game: Path, dest: Path) -> bool:
     actual = inventory(game)
     changes = []
     if build_id(game) != reference["installation"]["build"]:
-        changes.append("Steam build changed")
+        changes.append(tr("build_mismatch"))
     for name in sorted(expected.keys() | actual.keys()):
         if name not in actual:
-            changes.append(f"removed: {name}")
+            changes.append(tr("removed", name))
         elif name not in expected:
-            changes.append(f"added: {name}")
+            changes.append(tr("added", name))
         elif actual[name] != expected[name]:
-            changes.append(f"changed: {name}")
-    print(f"Checked {len(actual)} files. Differences: {len(changes)}")
+            changes.append(tr("changed", name))
+    print(tr("verification", len(actual), len(changes)))
     for message in changes:
         print(message)
     return not changes

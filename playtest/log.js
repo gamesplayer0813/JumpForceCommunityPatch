@@ -10,9 +10,10 @@ const Log = (() => {
   const totals = row => outcomes.map(outcome => row.filter(x => x === outcome).length);
   const valid = list => list.filter(x => x !== "unclear").length;
   const isGuard = test => test.id.startsWith("GBC");
-  const names = (test, zh) => isGuard(test)
-    ? (zh ? ["防住", "破防", "存疑"] : ["Held", "Broken", "Unclear"])
-    : (zh ? ["命中", "打空", "存疑"] : ["Hit", "Miss", "Unclear"]);
+  const i18n = typeof module !== "undefined" ? require("./i18n.js") : I18n;
+  const names = (test, language) => (isGuard(test)
+    ? ["held", "broken", "unclear"] : ["landed", "whiff", "unclear"])
+    .map(key => i18n.t(language, key));
 
   function restore(text, tests) {
     const input = JSON.parse(text);
@@ -32,22 +33,21 @@ const Log = (() => {
     return data;
   }
 
-  function report(data, tests, zh) {
-    // Untrusted notes are indented as Markdown code blocks, including new lines.
+  function report(data, tests, language) {
+    const t = key => i18n.t(language, key);
     const note = value => value.split(/\r\n?|\n/).map(line => "    " + line).join("\n");
-    const label = zh ? ["Steam 构建号", "参考版本", "候选版本", "对局条件"]
-                     : ["Steam build", "Reference", "Candidate", "Match setup"];
+    const label = ["build", "ref", "cand", "setup"].map(t);
     const lines = [
-      "# Jump Force Community Patch", "", "Jump Force Community Patch by gamesplayer0813", "",
-      zh ? "手工测试记录。存疑次数不计入有效样本。" : "Manual observations. Unclear trials are excluded from valid counts.", ""
+      "# Jump Force Community Patch · " + t("log"), "", "Jump Force Community Patch by gamesplayer0813", "",
+      t("manual"), "", t("scope"), ""
     ];
     fields.forEach((field, index) => lines.push("## " + label[index], "", note(data[field] || "—"), ""));
     for (const test of tests) {
       const row = data.rows[test.id];
       if (!row || (!row.notes && !row.reference.length && !row.candidate.length)) continue;
-      const columns = names(test, zh).join(" | ");
-      lines.push("## " + test.id + " · " + test.title[Number(zh)], "",
-        "| " + (zh ? "版本" : "Build") + " | " + columns + " | " + (zh ? "有效" : "Valid") + " |",
+      const columns = names(test, language).join(" | ");
+      lines.push("## " + test.id + " · " + test.title[language], "",
+        "| " + t("version") + " | " + columns + " | " + t("valid") + " |",
         "| --- | ---: | ---: | ---: | ---: |");
       sides.forEach((side, i) => {
         lines.push("| " + label[i+1] + " | " + totals(row[side]).join(" | ") +

@@ -1,10 +1,12 @@
 # Developer setup
 
+[English](DEVELOPMENT.md) · [简体中文](DEVELOPMENT.zh-CN.md) · [繁體中文](DEVELOPMENT.zh-TW.md) · [日本語](DEVELOPMENT.ja.md)
+
 [Home](../README.md) · [Test plan](ROADMAP.md)
 
-## Windows x64
+## Windows 11 x64
 
-Only the Windows Steam version of **JUMP FORCE** is supported. You must already own and install it through Steam. This project provides no game files, DLC, or DLC character unlocker. Your Steam account must own any DLC you use.
+Only the Windows 11 x64 Steam version of **JUMP FORCE** is supported. You must already own and install it through Steam. This project provides no game files, DLC, or DLC character unlocker. Your Steam account must own any DLC you use.
 
 Use Git and Python 3.11 or later. The Python toolkit uses only the standard library. UAssetGUI also needs [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). The playtest page runs without Python or Node.js.
 
@@ -21,6 +23,10 @@ If Steam discovery is ambiguous, run `python -m jfcp setup --game "D:\SteamLibra
 
 Setup downloads [repak 0.2.3](https://github.com/trumank/repak/releases/tag/v0.2.3) and [UAssetGUI 1.1.0](https://github.com/atenfyr/UAssetGUI/releases/tag/v1.1.0) into `.local/tools/`. Release SHA-256 values and executable hashes are pinned in [toolchain.py](../jfcp/toolchain.py) and checked before use. No global installer or PATH changes are needed. Re-running setup reuses verified binaries. To update a tool, review the upstream release and hashes and rerun the tests before changing the pins.
 
+## Languages and Windows support
+
+Use `--lang en`, `--lang zh-CN`, `--lang zh-TW` or `--lang ja` for the toolkit. [In-game text preferences](LANGUAGES.md) are independent. The CLI checks the Windows 11 x64 client before any operation. Windows 10, Windows Server and other systems are unsupported. CI runners only test isolated components and the platform gate. The offline log and documentation remain readable without a game installation.
+
 ## Commands
 
 Run `python -m jfcp` followed by a command below. Only `gbc install` and `gbc remove` change the contents of the game directory. The toolkit never launches the game.
@@ -36,6 +42,8 @@ Run `python -m jfcp` followed by a command below. Only `gbc install` and `gbc re
 | `snapshot [name]` | Read every file under the game root and save relative paths and SHA-256 hashes under `.local/snapshots/`. Defaults to `initial` and refuses to replace a snapshot. |
 | `verify [name]` | Rehash the installation and compare with a snapshot. A changed build, file addition, removal or edit causes a nonzero exit. |
 | `pack NAME` | Pack prepared local content and verify its internal paths and hashes. No game needed. |
+| `text audit` / `text status` | Verify local menu and subtitle resources or show the current language preference. |
+| `text preview LANG` / `text set LANG` / `text restore` | Preview, apply or undo the per-user display language with the game closed. |
 | `gbc inspect` | Check the pinned local Steam combat exports and examine both break routes. |
 | `gbc build` | Check the source archive hash and build a private, local-only experiment. |
 | `gbc build --load-check` | Build a separate idle-pose diagnostic to check the override path before testing the GBC candidate. |
@@ -88,7 +96,7 @@ node --check playtest/app.js
 node --test tests/playtest.test.js
 ```
 
-The Node.js tests use its built-in test runner. Use Node 22+ for these checks. On Windows, run `python -m jfcp tools` first to enable the real packaging integration test. CI uses synthetic fixtures and needs no installed game.
+The Node.js tests use its built-in test runner. Use Node 22+ for these checks. On Windows 11 x64, run `python -m jfcp tools` first to enable the real packaging integration test. CI uses synthetic fixtures and needs no installed game.
 
 To verify both Steam-specific packages on a supported local installation, run `python -m unittest discover -s tests -p steam_check.py -v`. This opt-in test reads the installed archive, builds both variants, deploys each to a temporary test directory, compares every shared action and checks rollback. It never launches the game or deploys to your Steam directory.
 

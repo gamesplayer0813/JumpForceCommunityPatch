@@ -1,10 +1,12 @@
 # Jump Force Community Patch
 
-[简体中文](README.zh-CN.md) · [Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Report a combat issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-> **Steam version only · Existing game required**
+[Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Languages](docs/LANGUAGES.md) · [Report an issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
+
+> **Windows 11 x64 · Steam only · Existing game required**
 >
-> You must already own and install **JUMP FORCE on Steam for Windows**. We do not provide the game, any game files, DLC, or a DLC character unlocker. DLC characters require your own Steam entitlements.
+> You must already own and install **JUMP FORCE on Steam**. We do not provide the game, any game files, DLC, or a DLC character unlocker. DLC characters require your own Steam entitlements.
 
 This unofficial community project tackles reproducible combat problems in **JUMP FORCE**, starting with Guard Break Cheese. New characters come after the current combat issues are resolved and the fixes pass regression testing.
 
@@ -22,6 +24,12 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 | 2 | Asta’s Black Meteorite | Reproduce whiffs at point-blank range, beside walls and across small height differences. Preserve valid dodges and the move’s normal reach. |
 | 3 | Other combat bugs | Reproduce one issue at a time, isolate its cause and keep a regression case for it. |
 
+## Languages
+
+The toolkit and [offline log](playtest/index.html) support English, Simplified Chinese, Traditional Chinese and Japanese. Use the log’s language selector or run `python -m jfcp --lang ja doctor` for Japanese tool output. Other choices are `en`, `zh-CN` and `zh-TW`.
+
+Game menus and subtitles have a separate experimental setting. Run `python -m jfcp text audit` to check the installed text tables, then `python -m jfcp text preview ja` to preview a Japanese setting. With the game closed, `python -m jfcp text set ja` requests Japanese text and `python -m jfcp text restore` undoes the change. The tool does not edit voice settings. Steam may override this preference. Japanese text is present locally but is not listed as a supported Steam interface. [Read the limitations and testing steps](docs/LANGUAGES.md).
+
 ## Help test
 
 1. Download or clone the repository. Open [playtest/index.html](playtest/index.html) from the downloaded folder in a browser. Keep the adjacent files together. The log runs offline without additional software.
@@ -32,7 +40,7 @@ The log is local and manual. It records only what you enter. [How to collect use
 
 ## Set up development
 
-On Windows x64 with Python 3.11+ and .NET Desktop Runtime 8 x64, run these commands in the repository root.
+On Windows 11 x64 with Python 3.11+ and .NET Desktop Runtime 8 x64, run these commands in the repository root.
 
 ```powershell
 python -m jfcp setup

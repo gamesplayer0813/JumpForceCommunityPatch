@@ -1,21 +1,57 @@
 """Opt-in verification using a local Steam install. Never deploys to the actual game."""
 
+import io
 import shutil
 import subprocess
 import tempfile
 import unittest
+from contextlib import redirect_stdout
 from pathlib import Path
+from unittest.mock import patch
 
-from jfcp import gbc
+from jfcp import game_text, gbc
 from jfcp.combat import EXPORTS, members, read_export, sha, steam_source
 from jfcp.files import LOCAL, digest
 from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
 from jfcp.load_check import STAND
+from jfcp.text_ini import Settings
+from jfcp.text_tables import PROFILES, audit
 from jfcp.toolchain import REPAK
 
 
 class SteamCheck(unittest.TestCase):
+    def test_installed_text_and_settings_copy_only(self):
+        game = locate(LOCAL)
+        pak = steam_source(game, full_hash=False)
+        live = game_text.config_path()
+        original = game_text.file_data(live)
+        with tempfile.TemporaryDirectory() as work, redirect_stdout(io.StringIO()):
+            local = Path(work).resolve()
+            self.assertFalse(local.is_relative_to(game))
+            stats = audit(pak, local)
+            self.assertEqual(stats["rows_per_language"], 40544)
+            self.assertEqual(stats["blank_in_all"], 12788)
+            copied = local / "user" / game_text.CONFIG
+            if original is not None:
+                copied.parent.mkdir(parents=True)
+                copied.write_bytes(original)
+            with (
+                patch.object(game_text, "config_path", return_value=copied),
+                patch.object(game_text, "closed_game"),
+            ):
+                for code, (_, culture) in PROFILES.items():
+                    self.assertEqual(stats["languages"][code]["system_menu_nonempty"], 120)
+                    self.assertEqual(stats["languages"][code]["font_references"], 2)
+                    before = game_text.file_data(copied)
+                    game_text.execute(local, game, "preview", code)
+                    self.assertEqual(game_text.file_data(copied), before)
+                    game_text.execute(local, game, "set", code)
+                    self.assertEqual(Settings.read(copied.read_bytes()).language, culture)
+                game_text.execute(local, game, "restore", None)
+            self.assertEqual(game_text.file_data(copied), original)
+            self.assertEqual(game_text.file_data(live), original)
+
     def test_private_packages_and_disposable_installation(self):
         game = locate(LOCAL)
         pak = steam_source(game, full_hash=True)

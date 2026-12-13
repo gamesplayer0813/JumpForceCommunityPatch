@@ -1,0 +1,51 @@
+# 语言设置
+
+[English](LANGUAGES.md) · [简体中文](LANGUAGES.zh-CN.md) · [繁體中文](LANGUAGES.zh-TW.md) · [日本語](LANGUAGES.ja.md)
+
+[首页](../README.zh-CN.md) · [开发环境](DEVELOPMENT.zh-CN.md) · [测试记录表](../playtest/index.html)
+
+**补丁命令仅支持 Windows 11 x64，必须已拥有并安装 Steam 版 JUMP FORCE。** 工具、记录表和游戏文字可以各自选择不同的语言。
+
+| 语言 | JFCP 代码 | 游戏设置 | 本机 STXT 标记 |
+| --- | --- | --- | --- |
+| 英文 | `en` | `en` | EN |
+| 简体中文 | `zh-CN` | `zh-Hans` | CN |
+| 繁体中文 | `zh-TW` | `zh-Hant` | TW |
+| 日文 | `ja` | `ja` | JA |
+
+## 工具和记录表
+
+命令行默认跟随 Windows 显示语言，无法匹配时使用英文。`--lang` 优先于环境变量 `JFCP_LANG`，`auto` 表示跟随系统。例如，`python -m jfcp --lang ja text preview en` 用日文显示游戏文字切换为英文的预览。在 PowerShell 中执行 `$env:JFCP_LANG = "zh-TW"` 可将当前会话的工具语言设为繁体中文。
+
+记录表首次打开时跟随浏览器语言。右上角手动选择后，浏览器会在允许本地存储时记住选择。界面与 Markdown 报告同步切换。JSON 保留原有场景编号、结果和玩家备注，可直接导入旧记录。
+
+## 游戏菜单和字幕
+
+这是**下次启动时生效的实验性语言偏好**。它不会在运行中的游戏里新增菜单，也不会替换语音。目标是 Windows 11 x64 上的 Steam 版，应用 ID `816020`，构建号 `8523149`。
+
+1. `python -m jfcp text status` 显示 Steam 语言和用户设置，两者都不能单独证明游戏中实际显示的语言。
+2. `python -m jfcp text audit` 检查本机语言表，只把统计和语言标记写入 `.local/reports/text-audit.json`。
+3. `python -m jfcp text preview ja` 只做预览。把 `ja` 换成表中任一代码即可。
+4. 退出游戏后运行 `python -m jfcp text set ja`，再从 Steam 启动游戏。工具不会代为启动。
+5. 再次退出游戏后可换成其他语言，或运行 `python -m jfcp text restore` 还原。还原前请保留 `.local/game-text/restore.json`，不要上传。
+
+工具只管理 `%LOCALAPPDATA%\JUMP_FORCE\Saved\Config\WindowsNoEditor\GameUserSettings.ini` 中 `[Internationalization]` 下的 `Language`。首次修改会备份原设置，连续切换也能一次恢复。还原会保留后来改过的其他选项。如果语言键已被其他程序改动，工具会拒绝覆盖，请先检查当前设置和备份。备份含私人设置。
+
+`Culture`、`Locale`、音频设置、Steam 偏好、存档、DLC 和原始游戏包均保持不动。[Epic 的 UE4 语言与地区说明](https://dev.epicgames.com/documentation/en-us/unreal-engine/managing-the-active-culture-at-runtime?application_version=4.27)介绍了这些独立设置。游戏自身仍可能覆盖 UE4 的通用偏好。
+
+## 资源核对和限制
+
+每种语言都有 515 张表，其中系统文字 112 张、大厅和剧情 303 张、角色台词 94 张、试玩台词 6 张。四种版本的 40,544 个条目编号一致，12,788 项在各版本中均为空。不能仅凭空项认定缺少翻译。
+
+| 版本 | 非空条目 | 其他版本有文字而此版本为空 | 系统菜单 |
+| --- | ---: | ---: | ---: |
+| EN | 27,627 | 129 | 120/120 |
+| CN | 27,574 | 182 | 120/120 |
+| TW | 27,584 | 172 | 120/120 |
+| JA | 27,728 | 28 | 120/120 |
+
+每种文字版本还核对了 2 个系统字体资源名。存在字体引用不代表所有字符都能正确显示。
+
+[Steam 语言表](https://help.steampowered.com/en/wizard/HelpWithGameTechnicalIssue?appid=816020)列出英文和简繁中文界面及字幕，日语只列为配音。本机有日文文字，能否实际显示、字体是否完整、Steam 是否优先仍需实测。项目不会解锁内容或分发游戏原文。
+
+依次检查标题画面、系统菜单、大厅对话、开启字幕的配音场景和战斗台词，记录缺字、溢出、回退语言和配音变化，再还原对照。如果游戏忽略该偏好，可使用 [Steam 的单个游戏语言选项](https://help.steampowered.com/zh-cn/faqs/view/4984-C127-121D-B3F2)选择正式支持的语言。无需改 Steam 清单或账号地区。

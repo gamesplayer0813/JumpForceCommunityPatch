@@ -1,0 +1,61 @@
+name: 日本語 · 不具合報告
+description: Windows 11 x64 の Steam 版での対戦、言語、ツールの問題を報告します。
+title: "[JFCP] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Windows 11 x64 の Steam 版専用です。JUMP FORCE の所有とインストールが必要です。ゲームファイル、DLC、解放ツールは提供しません。
+        問題ごとに 1 件ずつ報告してください。日本語、中国語、英語を使えます。ゲームデータ、圧縮ファイル、設定のバックアップ、セーブ、鍵、個人情報は添付しないでください。
+  - type: dropdown
+    id: category
+    attributes:
+      label: どの部分の問題ですか？
+      options:
+        - ガード硬直中のガードブレイク（GBC）
+        - アスタのブラックメテオライト
+        - その他の対戦不具合・再発
+        - ゲーム内のメニュー・字幕
+        - ツール・文書・翻訳
+        - 導入・復元
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Windows 11 と Steam のビルド、パッチの版、使用 MOD
+      placeholder: "OS ビルド / Steam ビルド / 候補版またはなし / 他の MOD"
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Steam、ゲームのテキスト、ツールの表示言語
+      description: 言語の問題は Steam の設定、指定した表示言語コード、ツールの表示言語を順に書いてください。
+      placeholder: "schinese / ja / zh-CN"
+  - type: textarea
+    id: setup
+    attributes:
+      label: 確認条件
+      description: 対戦ではチーム、ステージ、向き、距離、高低差、ゲージ、FPS を記入します。テキストでは画面やシーン、字幕設定を記入します。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 再現手順
+      description: コマンド、項目 ID、入力順を記入し、必要に応じてタイミング、防御側の反応、再起動の流れも添えてください。
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 期待する結果と実際の結果
+      description: 対戦では有効・不明の回数、テキストでは文字の欠け、他言語の表示、音声の変化をお知らせください。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 補足資料（任意）
+      description: 確認済みの Markdown レポートや動画の時刻を記入できます。個人情報とローカルパスは削除してください。

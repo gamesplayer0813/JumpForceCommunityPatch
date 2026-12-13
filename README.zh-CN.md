@@ -1,8 +1,10 @@
 # Jump Force 社区补丁
 
-[English](README.md) · [开发路线图](docs/ROADMAP.md) · [开发环境说明](docs/DEVELOPMENT.md) · [提交战斗问题](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
+[English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-> **仅支持 Windows Steam 版，必须已拥有并安装游戏。**
+[路线图](docs/ROADMAP.zh-CN.md) · [开发环境](docs/DEVELOPMENT.zh-CN.md) · [语言设置](docs/LANGUAGES.zh-CN.md) · [反馈问题](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-zh-CN.yml)
+
+> **仅支持 Windows 11 x64 的 Steam 版，必须已拥有并安装游戏。**
 >
 > 本项目不提供游戏本体、任何游戏文件、DLC 或 DLC 角色解锁器。使用 DLC 角色需要你的 Steam 账号已拥有对应内容。
 
@@ -20,6 +22,12 @@
 2. **阿斯塔的 Black Meteorite**。优先复现贴身、墙边和小幅高低差导致的异常打空。保留原有射程和有效闪避，先区分追踪、碰撞、受身和演出触发问题。
 3. **其他战斗异常**。一次验证一项，保留复现步骤、修复前后记录和回滚方法，防止后续改动让旧问题重现。
 
+## 语言设置
+
+工具和离线记录表提供简体中文、繁体中文、英文和日文。记录表右上角可直接切换。命令行示例为 `python -m jfcp --lang zh-CN doctor`，也可以指定 `zh-TW`、`en` 或 `ja`。
+
+游戏菜单和字幕由单独的实验设置控制。运行 `python -m jfcp text audit` 核对本机文字表，用 `python -m jfcp text preview ja` 预览日文设置。退出游戏后运行 `python -m jfcp text set ja` 请求使用日文，再用 `python -m jfcp text restore` 还原。工具不修改配音设置。Steam 可能覆盖游戏的语言偏好，尤其是日文。安装包中有日文文字，但 Steam 没有把它列为可用的界面语言。详见[说明及验证步骤](docs/LANGUAGES.zh-CN.md)。
+
 ## 参与测试
 
 下载或克隆仓库后，在本机打开 [playtest/index.html](playtest/index.html)，保留同目录的脚本和样式。无需注册或安装依赖。
@@ -31,7 +39,7 @@
 
 ## 开发环境
 
-Windows x64 需要 Python 3.11 或更新版本，资源检查另需 .NET 8 桌面运行时 x64。进入仓库目录后运行以下命令。
+Windows 11 x64 需要 Python 3.11 或更新版本，资源检查另需 .NET 8 桌面运行时 x64。进入仓库目录后运行以下命令。
 
 ```powershell
 python -m jfcp setup
@@ -49,7 +57,7 @@ python -m jfcp snapshot
 
 `python -m jfcp gbc inspect` 从已安装的 Steam 更新包读取五个明文条目，核对动作图和攻击表。`python -m jfcp gbc build` 在本机生成实验包。上述命令均不会改动游戏目录。生成的 PAK 包含来自你本机的资源，只能留在本机，请勿分发。
 
-共享动作 `common_002_guard_hit.flw` 中有两条路径会进入 `common_123_guard_break.flw`。实验让两条路径都检查前一个动作是否为防御受击。这个条件只能近似反映防御硬直，必须实测最后一帧、恢复首帧、普通蓄力以及换人和援护压制。详细依据见 [GBC 调查记录和测试步骤](docs/GBC.md)。
+共享动作 `common_002_guard_hit.flw` 中有两条路径会进入 `common_123_guard_break.flw`。实验让两条路径都检查前一个动作是否为防御受击。这个条件只能近似反映防御硬直，必须实测最后一帧、恢复首帧、普通蓄力以及换人和援护压制。详细依据见 [GBC 调查记录和测试步骤](docs/GBC.zh-CN.md)。
 
 只在离线训练中测试。先备份存档，切换任何测试包前退出游戏。两种测试包互斥，不覆盖原文件。
 
@@ -64,3 +72,5 @@ python -m jfcp snapshot
 > Jump Force Community Patch by gamesplayer0813
 
 私用无需公开署名。无需另行署名 AI。完整条款见[自定义署名许可](LICENSE)。游戏资源、商标和第三方工具仍归各自权利人所有。
+
+[许可中文译文](docs/LICENSE.zh-CN.md)

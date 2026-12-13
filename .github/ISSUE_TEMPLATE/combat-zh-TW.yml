@@ -1,0 +1,61 @@
+name: 繁體中文 · 回報問題
+description: 回報 Windows 11 x64 Steam 版的戰鬥、語言或工具問題。
+title: "[JFCP] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        僅支援 Windows 11 x64 Steam 版。必須已擁有並安裝 JUMP FORCE。不提供遊戲檔案、DLC 或角色解鎖器。
+        每次只提交一個問題，可用中文、英文或日文。不要上傳遊戲檔案、壓縮包、設定備份、存檔、金鑰或個人資訊。
+  - type: dropdown
+    id: category
+    attributes:
+      label: 遇到哪類問題？
+      options:
+        - 強制破防（GBC）
+        - 亞斯塔的 Black Meteorite
+        - 其他戰鬥問題或迴歸
+        - 遊戲內選單和字幕
+        - 工具、文件或翻譯
+        - 安裝或復原
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Windows 11 組建編號、Steam 組建編號、修補程式版本和模組
+      placeholder: "系統組建編號 / Steam 組建編號 / 候選版本或無 / 其他模組"
+    validations:
+      required: true
+  - type: input
+    id: languages
+    attributes:
+      label: Steam、遊戲文字和工具語言
+      description: 語言問題請按順序寫出 Steam 語言、請求的遊戲文字代碼和工具介面語言。
+      placeholder: "schinese / ja / zh-CN"
+  - type: textarea
+    id: setup
+    attributes:
+      label: 測試條件
+      description: 戰鬥問題請寫陣容、場地、位置、距離、高低差、資源和幀率。文字問題請寫選單或場景名稱，以及字幕是否開啟。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 重現步驟
+      description: 請註明命令、場景編號或輸入順序，按需補充時機、防守方動作或重啟過程。
+    validations:
+      required: true
+  - type: textarea
+    id: results
+    attributes:
+      label: 預期和實際結果
+      description: 戰鬥問題請註明有效和存疑次數。文字問題請說明缺字、語言回退或配音變化。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 補充證據（可選）
+      description: 可填寫經過檢查的 Markdown 結果或錄影時間點。去除個人資訊和本機路徑。

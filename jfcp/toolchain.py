@@ -1,7 +1,6 @@
 """Pinned portable tools. Only install() uses the network."""
 
 import json
-import platform
 import shutil
 import subprocess
 import sys
@@ -14,6 +13,8 @@ from tempfile import TemporaryDirectory
 
 from .files import digest, save_json
 from .game import CONTENT, SAMPLE, files_under
+from .i18n import tr
+from .platforms import require_windows11
 
 
 @dataclass(frozen=True)
@@ -30,7 +31,7 @@ class Tool:
     def checked(self, local: Path) -> Path:
         exe = self.path(local)
         if not exe.is_file() or digest(exe) != self.exe_hash:
-            raise ValueError(f"Missing or unverified {self.name}. Run python -m jfcp tools.")
+            raise ValueError(tr("tool_missing", self.name))
         return exe
 
 
@@ -59,30 +60,29 @@ def install(local: Path, tool: Tool) -> None:
     target.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=target.parent) as temp:
         archive = Path(temp) / "download"
-        print(f"Downloading {tool.name} {tool.version} from its GitHub release ...", flush=True)
+        print(tr("tool_download", tool.name, tool.version), flush=True)
         with urllib.request.urlopen(tool.url, timeout=90) as response, archive.open("wb") as output:
             if not response.geturl().startswith("https://"):
-                raise ValueError("Refusing non-HTTPS redirect.")
+                raise ValueError(tr("redirect"))
             shutil.copyfileobj(response, output)
         if digest(archive) != tool.download_hash:
-            raise ValueError(f"{tool.name} release SHA-256 mismatch.")
+            raise ValueError(tr("release_hash", tool.name))
         binary = archive
         if tool.url.endswith(".zip"):
             binary = Path(temp) / target.name
             with zipfile.ZipFile(archive) as package:
                 binary.write_bytes(package.read(target.name))
         if digest(binary) != tool.exe_hash:
-            raise ValueError(f"{tool.name} executable SHA-256 mismatch.")
+            raise ValueError(tr("tool_hash", tool.name))
         binary.replace(target)
 
 
 def install_tools(local: Path) -> None:
-    if sys.platform != "win32" or platform.machine().lower() not in {"amd64", "x86_64"}:
-        raise ValueError("The pinned portable toolchain requires x64 Windows.")
+    require_windows11()
     for tool in TOOLS:
         install(local, tool)
         tool.checked(local)
-        print(f"Verified {tool.name} {tool.version}")
+        print(tr("tool_verified", tool.name, tool.version))
 
 
 def run(exe: Path, *args: str | Path, cwd: Path, timeout: int = 120) -> str:
@@ -95,14 +95,14 @@ def run(exe: Path, *args: str | Path, cwd: Path, timeout: int = 120) -> str:
     )
     if result.returncode:
         reason = result.stderr.decode(errors="replace").strip()
-        raise ValueError(f"{exe.name} failed ({result.returncode}): {reason}")
+        raise ValueError(tr("tool_failure", exe.name, result.returncode, reason))
     return result.stdout.decode(encoding="utf-8", errors="replace")
 
 
 def probe_asset(local: Path, exe: Path, source: Path) -> str:
     """Verify a standalone .uasset using disposable copies, never a retail output path."""
     if any(source.with_suffix(ext).exists() for ext in (".uexp", ".ubulk")):
-        raise ValueError("Split assets need separate validation.")
+        raise ValueError(tr("split_asset"))
     with TemporaryDirectory(dir=local) as temp:
         work = Path(temp)
         sample = work / source.name
@@ -110,10 +110,10 @@ def probe_asset(local: Path, exe: Path, source: Path) -> str:
         exported = work / "sample.json"
         run(exe, "--portable", "tojson", sample, exported, "VER_UE4_19", cwd=work)
         if not exported.is_file():
-            raise ValueError("Export failed. Check .NET Desktop Runtime 8 x64.")
+            raise ValueError(tr("runtime"))
         data = json.loads(exported.read_text(encoding="utf-8-sig"))
         if not data.get("Exports"):
-            raise ValueError("No exports in the temporary media asset.")
+            raise ValueError(tr("empty_media"))
 
         def matches(mode: str) -> bool:
             rebuilt = work / mode / sample.name
@@ -130,7 +130,7 @@ def probe_asset(local: Path, exe: Path, source: Path) -> str:
             save_json(exported, data)
             if matches("empty-table"):
                 return "empty-table"
-        raise ValueError("Round trip differs from the original. Keep this asset read-only.")
+        raise ValueError(tr("media_changed"))
 
 
 def probe(local: Path, game: Path, all_media: bool = False) -> bool:
@@ -139,7 +139,7 @@ def probe(local: Path, game: Path, all_media: bool = False) -> bool:
     if all_media:
         paths = [p for p in files_under(game / CONTENT / "Movies") if p.suffix == ".uasset"]
     if not paths:
-        raise ValueError("No loose media assets found.")
+        raise ValueError(tr("no_media"))
     results = {}
     for index, path in enumerate(paths, start=1):
         key = path.relative_to(game).as_posix()
@@ -149,13 +149,10 @@ def probe(local: Path, game: Path, all_media: bool = False) -> bool:
             results[key] = "failed"
             print(f"{key}: {error}", file=sys.stderr)
         if index % 25 == 0:
-            print(f"Inspected {index}/{len(paths)} media files ...", flush=True)
+            print(tr("media_progress", index, len(paths)), flush=True)
     counts = Counter(results.values())
     report = "all-media.json" if all_media else "sample.json"
     save_json(local / "reports" / report, {"UAssetGUI": UASSET.version, "results": results})
-    print(
-        f"Media round trips ({len(paths)}): direct {counts['direct']}, "
-        f"empty table {counts['empty-table']}, failed {counts['failed']}."
-    )
-    print("These results apply only to the specific loose media files tested.")
+    print(tr("media_counts", len(paths), counts["direct"], counts["empty-table"], counts["failed"]))
+    print(tr("media_only"))
     return not counts["failed"]

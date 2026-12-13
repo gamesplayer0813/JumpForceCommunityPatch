@@ -5,6 +5,7 @@ from pathlib import Path
 
 from .files import save_json
 from .game import files_under
+from .i18n import tr
 
 # Container hints only. A marker does not establish format validity or gameplay behavior.
 MEMBERS = (".prm", ".prmdef", ".frmd", ".asb", ".apb")
@@ -61,9 +62,15 @@ def survey(root: Path, report: Path) -> dict:
             entries[path.relative_to(root).as_posix()] = details
     counts = dict(sorted(Counter(item["kind"] for item in entries.values()).items()))
     save_json(report, {"counts": counts, "entries": entries})
-    print(f"Loose files classified: {len(entries)}")
+    print(tr("loose_count", len(entries)))
+    labels = {
+        "MP4 reference": tr("mp4"),
+        "media texture marker": tr("texture"),
+        "media player marker": tr("player"),
+        "BNDFLL marker": tr("binder_marker"),
+    }
     for kind, count in counts.items():
-        print(f"  {kind}: {count}")
-    print(f"Hint report: {report}")
-    print("No archives opened. Markers alone do not identify a combat parameter.")
+        print(f"  {labels.get(kind, kind)}: {count}")
+    print(tr("survey_report", report))
+    print(tr("survey_limit"))
     return counts

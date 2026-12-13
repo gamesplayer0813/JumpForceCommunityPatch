@@ -8,11 +8,14 @@
   --teal: #00655f;
   --tint: #e0f5f1;
   --rust: #994514;
-  font: 15px/1.5 "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
   color: var(--ink);
   background: #f1f5f6;
 }
 body, p, h1, h2 { margin: 0 }
+html:lang(ja) { font-family: "Yu Gothic UI", Meiryo, sans-serif; line-break: strict }
+html:lang(zh-TW) { font-family: "Microsoft JhengHei UI", system-ui, sans-serif }
+html:lang(zh-CN) { font-family: "Microsoft YaHei UI", system-ui, sans-serif }
 .wrap { width: min(1240px, 94%); margin: auto }
 header { background: var(--ink); color: white; border-bottom: 3px solid #4dc9b1 }
 .toolbar, .actions, .brand, .row, .progress, .nav { display: flex; align-items: center }
@@ -32,6 +35,9 @@ button:disabled { opacity: .46; cursor: default }
 :focus-visible { outline: 3px solid #169dca; outline-offset: 2px }
 .actions button { background: transparent; border-color: #52606b; color: #f1f6f7 }
 .actions .primary { color: var(--ink); background: #66e1c5; border-color: transparent }
+#language { width: auto; margin: 0; color: #fff; background: #304350; border-color: #63737e; font-weight: 600; cursor: pointer }
+#language option { color: var(--ink); background: white }
+.scope { margin-top: 13px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px }
 .context {
   margin-block: 22px; display: grid; grid-template-columns: .65fr 1fr 1fr 1.6fr;
   gap: 12px;
@@ -89,7 +95,7 @@ h1 { font-size: clamp(26px, 2.5vw, 36px); line-height: 1.2; letter-spacing: -.02
 @media (max-width: 720px) {
   .context { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-block: 14px }
   .boards { grid-template-columns: 1fr }
-  .actions button { padding: 7px 9px; font-size: 12px }
+  .actions button, #language { padding: 7px 9px; font-size: 12px }
   .case { padding: 16px }
   .expect { flex-direction: column; gap: 5px }
   .scores strong { font-size: 24px }

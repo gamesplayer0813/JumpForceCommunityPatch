@@ -1,0 +1,74 @@
+"use strict";
+
+// One order for the label columns. Saved trials never depend on a column.
+const I18n = (() => {
+  const languages = ["en", "zh-CN", "zh-TW", "ja"];
+  const labels = {
+    log: ["Playtest log","对战测试记录","對戰測試紀錄","対戦テスト記録"],
+    language: ["Display language","显示语言","顯示語言","表示言語"],
+    new: ["New","新建","新增","新規"],
+    load: ["Import","导入","匯入","読み込む"],
+    save: ["Save JSON","保存 JSON","儲存 JSON","JSON 保存"],
+    report: ["Export report ↓","导出报告 ↓","匯出報告 ↓","レポート出力 ↓"],
+    build: ["Steam build","Steam 构建号","Steam 組建編號","Steam ビルド"],
+    reference: ["Reference · A","参考版本 · A","參考版本 · A","基準版 · A"],
+    candidate: ["Candidate · B","候选版本 · B","候選版本 · B","候補版 · B"],
+    setup: ["Match setup","对局条件","對戰條件","対戦条件"],
+    referenceHint: ["Starting setup + mods","初始环境及已有模组","初始環境及現有模組","初期環境と既存 MOD"],
+    candidateHint: ["Patch ID or hash","补丁编号或哈希","修補程式編號或雜湊值","パッチ ID またはハッシュ"],
+    setupHint: ["Teams · stage · FPS · side","双方阵容、地图、帧率、站位","雙方陣容、場地、幀率、站位","チーム、ステージ、FPS、立ち位置"],
+    coverage: ["Cases with valid trials","已有有效记录的场景","已有有效紀錄的情境","有効な記録がある項目"],
+    expect: ["Target","预期","預期","期待する結果"],
+    notes: ["Evidence & notes","证据和备注","佐證與備註","確認資料とメモ"],
+    noteHint: ["Inputs, spacing, timestamp, last locked frame, first actionable frame, uncertainties…","输入顺序、距离、录像时间点、硬直末帧、可行动首帧、存疑原因…","輸入順序、距離、影片時間點、硬直末幀、可行動首幀、存疑原因…","入力、間合い、動画の時刻、硬直の最終フレーム、行動可能な最初のフレーム、不明な点…"],
+    guidance: ["Each click records one trial. Use Unclear for uncertain timing or invalid setups. Compare like-for-like runs only.","每次点击记一次尝试。时序不明或条件不符时记为存疑，不计入有效样本。只比较条件一致的两组。","每次點選記錄一次嘗試。時機不明或條件不符時記為存疑，不列入有效樣本。只比較條件一致的兩組。","クリックごとに 1 回記録します。タイミングが不明な場合や条件が違う場合は「不明」とし、有効回数に含めません。同じ条件で比較してください。"],
+    locked: ["Guard holds during pre-existing guard stun, regardless of the attacker.","只要命中前仍被防御硬直锁住，无论攻击来自谁都不能破防。","命中前若仍處於防禦硬直，無論攻擊來自誰都不能破防。","攻撃したキャラに関係なく、直前のガード硬直が残っている間はガードが崩れないこと。"],
+    break: ["A normally valid charged guard break still works.","原本有效的蓄力破防仍应生效。","原本有效的蓄力破防仍應生效。","通常ならガードを崩せるため攻撃が引き続き有効であること。"],
+    hit: ["Check that a vulnerable target in range is hit consistently. Rule out recovery or invulnerability first.","确认射程内、可受击的目标是否稳定被击中。判定问题前先排除无敌、受身等因素。","確認射程內可受擊的目標能否穩定被擊中。先排除無敵和受身等因素。","無敵や受け身の影響を除き、射程内で攻撃を受ける状態の相手に安定して当たること。"],
+    miss: ["Preserve a reliable miss from the reference setup.","参考版本中稳定打空的情况应继续打空。","參考版本中穩定落空的情況應繼續落空。","基準版で確実に外れる条件では引き続き外れること。"],
+    validCount: ["{n} valid","{n} 次有效","{n} 次有效","有効 {n} 回"],
+    undo: ["Undo","撤销一次","復原上一次","1 回戻す"],
+    local: ["Saved in this browser · Export JSON to keep a backup.","已存于当前浏览器。保存 JSON 可另留备份。","已儲存於目前瀏覽器。匯出 JSON 可另存備份。","このブラウザーに保存済みです。JSON でバックアップできます。"],
+    memory: ["Browser storage unavailable. Save JSON before closing.","浏览器本地存储不可用。关闭前请保存 JSON。","瀏覽器無法儲存資料。關閉前請儲存 JSON。","ブラウザーに保存できません。閉じる前に JSON を保存してください。"],
+    replace: ["Replace this log? Save JSON first if you want to keep it.","要替换当前记录吗？需要保留时请先保存 JSON。","要取代目前的紀錄嗎？如要保留，請先儲存 JSON。","現在の記録を置き換えますか？残す場合は先に JSON を保存してください。"],
+    invalid: ["Invalid session file. Current log unchanged.","记录文件无效，当前内容未更改。","紀錄檔無效，目前內容未更改。","記録ファイルが無効です。現在の記録は変更されていません。"],
+    gbc: ["Guard Break Cheese","强制破防 · GBC","強制破防 · GBC","硬直中のガード崩し · GBC"],
+    asta: ["Asta · Black Meteorite","阿斯塔 · Black Meteorite","亞斯塔 · Black Meteorite","アスタ · ブラックメテオライト"],
+    session: ["Test session","测试场次","測試場次","テストセッション"],
+    cases: ["Test cases","测试场景","測試情境","テスト項目"],
+    previous: ["Previous case","上一个场景","上一個情境","前の項目"],
+    next: ["Next case","下一个场景","下一個情境","次の項目"],
+    held: ["Held","防住","防住","ガード維持"],
+    broken: ["Broken","破防","破防","崩れた"],
+    landed: ["Hit","命中","命中","ヒット"],
+    whiff: ["Miss","打空","落空","空振り"],
+    unclear: ["Unclear","存疑","存疑","不明"],
+    version: ["Build","版本","版本","バージョン"],
+    valid: ["Valid","有效","有效","有効"],
+    ref: ["Reference","参考版本","參考版本","基準版"],
+    cand: ["Candidate","候选版本","候選版本","候補版"],
+    manual: ["Manual observations. Unclear trials are excluded from valid counts.","手工测试记录。存疑次数不计入有效样本。","手動測試紀錄。存疑次數不列入有效樣本。","手動で記録した結果です。不明な試行は有効回数に含めていません。"],
+    scope: ["Windows 11 x64 · Steam only · You must own JUMP FORCE. No game files, DLC or unlockers.","仅限 Windows 11 x64 Steam 版，需已拥有 JUMP FORCE。不提供游戏文件、DLC 或解锁器。","僅限 Windows 11 x64 Steam 版，須已擁有 JUMP FORCE。不提供遊戲檔案、DLC 或解鎖工具。","Windows 11 x64 の Steam 版専用です。JUMP FORCE の所有が必要です。ゲームファイル、DLC、解放ツールは提供しません。"],
+  };
+
+  function normalize(code) {
+    const tag = String(code ?? "").toLowerCase().replaceAll("_", "-");
+    if (/^zh-(hant|tw|hk|mo|cht)(-|$)/.test(tag)) return "zh-TW";
+    if (/^zh(-|$)/.test(tag)) return "zh-CN"; // Includes the v1 preference "zh".
+    if (/^ja(-|$)/.test(tag)) return "ja";
+    if (/^en(-|$)/.test(tag)) return "en";
+    return null;
+  }
+
+  function select(saved, preferences) {
+    return normalize(saved) || preferences.map(normalize).find(Boolean) || "en";
+  }
+
+  function t(code, key) {
+    return labels[key][languages.indexOf(code)];
+  }
+
+  return { languages, labels, select, t };
+})();
+
+if (typeof module !== "undefined") module.exports = I18n;

@@ -3,4 +3,6 @@
 import sys
 
 if sys.version_info < (3, 11):
-    raise SystemExit("Use Python 3.11 or newer.")
+    raise SystemExit(
+        "Python 3.11+ required · 需要 Python 3.11 或更新版本 · Python 3.11 以降が必要です。"
+    )
