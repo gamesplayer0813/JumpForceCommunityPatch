@@ -15,6 +15,7 @@ const Log = (() => {
   const i18n = typeof module !== "undefined" ? require("./i18n.js") : I18n;
   const timing = typeof module !== "undefined" ? require("./timing.js") : Timing;
   const names = (test, language) => (isMenu(test) ? ["pass", "fail", "unclear"] :
+    test.type === "recovery" ? ["responded", "noResponse", "unclear"] :
     isGuard(test) ? ["held", "broken", "unclear"] : ["landed", "whiff", "unclear"])
     .map(key => i18n.t(language, key));
 
@@ -33,7 +34,9 @@ const Log = (() => {
             row[side].every(value => outcomes.includes(value)))) throw new Error("Invalid case");
       data.rows[id] = { notes: row.notes, reference: row.reference, candidate: row.candidate };
       if (Object.hasOwn(row, "timings")) {
-        if (!id.startsWith("GBC-")) throw new Error("Invalid case");
+        // Older versions offered timing on the neutral control. Keep such
+        // observations visible, but never score them as a neutral trial.
+        if (!timing.canMeasure(id) && id !== "GBC-06") throw new Error("Invalid case");
         data.rows[id].timings = timing.restore(row, id);
       }
     }
@@ -55,7 +58,7 @@ const Log = (() => {
       if (!row || (!row.notes && !row.reference.length && !row.candidate.length)) continue;
       const columns = names(test, language).join(" | ");
       lines.push("## " + test.id + " · " + test.title[language], "");
-      if (isMenu(test)) lines.push(test.setup[language], "", t(test.type), "");
+      if (isMenu(test) || isGuard(test)) lines.push(test.setup[language], "", t(test.type), "");
       lines.push("| " + t("version") + " | " + columns + " | " + t("valid") + " |",
         "| --- | ---: | ---: | ---: | ---: |");
       sides.forEach((side, i) => {

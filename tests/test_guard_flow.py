@@ -7,6 +7,8 @@ from jfcp.guard_flow import (
     CONDITION,
     EXPERIMENT,
     NODE,
+    OUTLET,
+    OUTLET_CONDITION,
     PORT,
     STOCK,
     Graph,
@@ -29,12 +31,15 @@ def fixture():
     NODE.pack_into(data, 60 + 11 * NODE.size, 0, 12345, 0, 46, 1, 47, 3, 5, 1)
     cursor = 0
     for i in range(np):
-        dest = {5: 12345, 47: 71234, 48: 71234}.get(i, 0)
+        dest = {5: 12345, 47: 71234, 48: 71234, 49: OUTLET}.get(i, 0)
         count = {8: 66, 47: 6, 48: 3, 49: 1, 95: 29}.get(i, 0)
-        PORT.pack_into(data, ports + i * PORT.size, dest, 0, 0, 0, cursor, count, 0, 0)
+        action = 5 if 47 <= i <= 49 else 0
+        PORT.pack_into(data, ports + i * PORT.size, dest, 0, 0, 0, cursor, count, action, 0)
         cursor += count
     for i in range(nc):
         opcode, flag, params = (STOCK[0] + STOCK[1])[i - 66] if 66 <= i < 75 else (42, 0, ())
+        if i == 75:
+            opcode = OUTLET_CONDITION
         fmt = "<" + "i" * len(params)
         kind = (0, 1, 5)[len(params)]
         CONDITION.pack_into(
@@ -72,6 +77,7 @@ class GuardFlowTests(unittest.TestCase):
         self.assertEqual(len(raw), len(patched))
         self.assertEqual(report["model_cases"], 48)
         self.assertEqual(report["model_changed"], 3)
+        self.assertEqual(report["matching_conditional_exit_ports"], [49])
         self.assertEqual(report["changed_bytes"], 26)
         old, new = Graph(raw), Graph(patched)
         self.assertEqual(old.guard_routes(), STOCK)
@@ -96,6 +102,27 @@ class GuardFlowTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Unknown source"):
             patch_binder(raw)
 
+    def test_conditional_exit_does_not_imply_immediate_recovery(self):
+        audit = model_check(STOCK, EXPERIMENT)["ordered_edge_model"]
+        self.assertTrue(audit["hypothetical_only"])
+        self.assertEqual(audit["cases"], 96)
+        self.assertEqual(
+            audit["transitions"],
+            {
+                "47_to_47": 2,
+                "48_to_47": 2,
+                "48_to_48": 2,
+                "48_to_49": 3,
+                "48_to_none": 3,
+                "49_to_49": 42,
+                "none_to_none": 42,
+            },
+        )
+        self.assertEqual(
+            audit["redirected_breaks_before_exit_split"],
+            [{"opponent_action": 96, "previous_guard_flow": False, "before": 48, "after": 47}],
+        )
+
     def test_rejects_repeat_application_and_schema_drift(self):
         raw = fixture()
         graph = Graph(raw)
@@ -105,6 +132,12 @@ class GuardFlowTests(unittest.TestCase):
             graph.ports + 5 * 20,
             graph.ports + 47 * 20,
             graph.ports + 48 * 20 + 12,
+            graph.ports + 48 * 20 + 18,
+            graph.ports + 49 * 20,
+            graph.ports + 49 * 20 + 4,
+            graph.ports + 49 * 20 + 16,
+            graph.conditions + 75 * 12,
+            graph.conditions + 75 * 12 + 4,
             graph.conditions + 67 * 12,
             graph.conditions + 69 * 12 + 8,
             graph.condition(67)[-1],

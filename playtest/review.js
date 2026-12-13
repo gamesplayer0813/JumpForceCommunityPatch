@@ -245,7 +245,7 @@ function makeReview({ getRow, onRecord, t }) {
     selected(test) {
       if (caseId !== test.id) reset();
       caseId = test.id;
-      $("review").hidden = !Log.isGuard(test) || caseId === "GBC-06";
+      $("review").hidden = !Timing.canMeasure(caseId);
       $("overlap").hidden = caseId !== "GBC-07";
       for (const clip of clips) clip.update();
       refresh();

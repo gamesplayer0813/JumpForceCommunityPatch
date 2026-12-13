@@ -2,6 +2,7 @@
 
 import itertools
 import struct
+from collections import Counter
 from dataclasses import dataclass
 
 from .combat import EXPORTS, members, require, sha
@@ -22,6 +23,10 @@ TIME = 0x358E459F
 PREVIOUS = 0x27C34673
 OPPONENT = 0xAE17972C
 PARTNER = 0xD45AAEAB
+# Shared by several reaction nodes. Neither the time at which this condition
+# becomes true nor the native behavior when no edge matches is known.
+OUTLET = 0xE018CFFE
+OUTLET_CONDITION = 0xF492ACEC
 LOWER = (TIME, 2, (1, 0))
 UPPER = (TIME, 2, (2, 3))
 PRIOR = (PREVIOUS, 129, (2,))
@@ -93,18 +98,32 @@ class Graph:
         require(self.payload <= pos and pos + length <= len(self.raw), tr("condition_payload"))
         return opcode, flags, struct.unpack_from(f"<{length // 4}i", self.raw, pos)
 
+    def matching_exits(self) -> list[int]:
+        """Find ports with the exact same destination and lone condition as port 49."""
+        result = []
+        for i in range(self.counts[1]):
+            dest, socket, flags, mode, start, size, _, actions = self.port(i)
+            if (dest, socket, flags, mode, size, actions) != (OUTLET, 0, 0, 0, 1, 0):
+                continue
+            if self.condition(start)[:5] == (OUTLET_CONDITION, 0, 0, 0, 0):
+                result.append(i)
+        return result
+
     def guard_routes(self):
         """Confirm connectivity and return the predicates on both edges to flow 123."""
         require(self.counts == (19, 96, 105, 9), tr("graph_counts"))
         route, target = self.node(11), self.node(1)
-        require(self.port(5)[0] == route[1] and route[5:7] == (47, 3), tr("guard_entry"))
+        require(self.port(5)[0] == route[1] and route[5:] == (47, 3, 5, 1), tr("guard_entry"))
         require(target[0] == 2 and target[2] == 123, tr("guard_dest"))
         require(
-            self.port(47)[:4] == self.port(48)[:4] == (target[1], 0, 0, 0),
+            self.port(47)[:4] == self.port(48)[:4] == (target[1], 0, 0, 0)
+            and self.port(47)[6:] == self.port(48)[6:] == (5, 0),
             tr("guard_routes"),
         )
         require(
-            self.port(49)[0] != target[1] and self.port(49)[4:6] == (75, 1),
+            self.port(49)[0] != target[1]
+            and self.port(49)[4:] == (75, 1, 5, 0)
+            and 49 in self.matching_exits(),
             tr("guard_exit"),
         )
         cursor = 0
@@ -131,14 +150,18 @@ def guard_break_allowed(normal_break: bool, preexisting_guard_lock: bool) -> boo
 
 
 def model_check(before, after) -> dict:
-    """Test the parsed predicates as two independent AND paths to the same result."""
+    """Compare break eligibility, then examine edge order under a separate assumption."""
 
-    def reaches(routes, facts):
-        return any(all(facts[test] for test in route) for route in routes)
+    def first_break(routes, facts):
+        return next(
+            (i for i, route in enumerate(routes, 47) if all(facts[test] for test in route)), None
+        )
 
     cases = changes = 0
     missed_protection = []
     false_protection = []
+    transitions = Counter()
+    redirected = []
     for low, high, partner, previous in itertools.product((False, True), repeat=4):
         for opponent in (46, 96, None):
             facts = {
@@ -149,11 +172,26 @@ def model_check(before, after) -> dict:
                 NOT_SMASH: opponent != 46,
                 NOT_JUMP_SMASH: opponent != 96,
             }
-            old, new = reaches(before, facts), reaches(after, facts)
+            old_edge, new_edge = first_break(before, facts), first_break(after, facts)
+            old, new = old_edge is not None, new_edge is not None
             require(old == (low and high and not partner), tr("model_baseline"))
             require(new == (old and not previous), tr("model_control"))
             cases += 1
             changes += old != new
+            if old and new and old_edge != new_edge:
+                redirected.append(
+                    {
+                        "opponent_action": opponent,
+                        "previous_guard_flow": previous,
+                        "before": old_edge,
+                        "after": new_edge,
+                    }
+                )
+            # Port 49 is conditional. No matching edge at this evaluation
+            # does not tell us whether the engine waits, retries or returns.
+            for fallback in ("49", "none"):
+                src, dst = old_edge or fallback, new_edge or fallback
+                transitions[f"{src}_to_{dst}"] += 1
             # No observation yet proves that previous flow 2 and the lock
             # flag coincide. Keep both possibilities for each input.
             for locked in (False, True):
@@ -172,6 +210,12 @@ def model_check(before, after) -> dict:
         "model_cases": cases,
         "model_changed": changes,
         "model_unchanged": cases - changes,
+        "ordered_edge_model": {
+            "hypothetical_only": True,
+            "cases": sum(transitions.values()),
+            "transitions": dict(sorted(transitions.items())),
+            "redirected_breaks_before_exit_split": redirected,
+        },
         "independent_lock_model": {
             "hypothetical_only": True,
             "cases": 2 * cases,
@@ -210,9 +254,13 @@ def rewrite_flow(raw: bytes) -> tuple[bytes, dict]:
         cursor == original.condition(72)[-1] and len(output) == len(raw),
         tr("arg_size_changed"),
     )
-    after = Graph(output).guard_routes()
+    revised = Graph(output)
+    after = revised.guard_routes()
     require(after == EXPERIMENT, tr("graph_readback"))
     report = model_check(before, after)
+    exits = original.matching_exits()
+    require(exits == revised.matching_exits(), tr("guard_exit"))
+    report["matching_conditional_exit_ports"] = exits
     report["changed_bytes"] = sum(a != b for a, b in zip(raw, output, strict=True))
     return bytes(output), report
 

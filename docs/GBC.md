@@ -78,6 +78,10 @@ The second edge already admits opponent action 96 (jump smash) when the shared c
 
 The [graph check](../jfcp/guard_flow.py) evaluates both parsed graphs across both timing predicates, the partner predicate, prior-flow equality and three opponent classes (46, 96, other). These 48 **modeled combinations** are independent of the count of 48 **attack rows**. No trial outcomes are inferred from the model.
 
+Port 49 also has a condition. Its outlet and single zero-argument predicate match eight other ports in the same reaction graph. No per-edge action is listed for 47, 48 or 49. The meaning and timing of that predicate remain unknown.
+
+The report's `ordered_edge_model` tries the first satisfied edge in port order, evaluating the exit condition both ways for each of 48 inputs. Of the three newly suppressed breaks, each can reach 49 or have no matching edge on that evaluation. The engine might wait, retry or return. [GBC-08](../playtest/index.html#GBC-08) checks responsiveness after the new hit's own reaction ends. One retained jump smash (opponent action 96) changes from 48 to 47 before splitting on the exit condition. [GBC-09](../playtest/index.html#GBC-09) checks the normal jump smash separately. These 96 modeled cases are independent of the 96 lock-state cases. Neither is a failure rate.
+
 ## Offline acceptance
 
 1. Start with `GBC-06`. Verify fully charged ground, heavy and jumping smashes against held guard from neutral. Record normal damage and resource changes.

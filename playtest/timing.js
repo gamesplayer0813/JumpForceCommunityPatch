@@ -6,6 +6,7 @@ const Timing = (() => {
   const markers = ["controlBlock", "firstFree", "trialBlock", "contact"];
   const overlap = ["secondBlockAfter", "singleFreeAfter"];
   const outcomes = ["first", "second", "unclear"];
+  const canMeasure = id => /^GBC-0[1-57]$/.test(id);
   const frame = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000000;
 
   function analysis(m) {
@@ -126,6 +127,6 @@ const Timing = (() => {
       return {side, index, sample};
     });
   }
-  return {markers, overlap, analysis, evaluate, scores, point, seek, record, undo, restore};
+  return {markers, overlap, canMeasure, analysis, evaluate, scores, point, seek, record, undo, restore};
 })();
 if (typeof module !== "undefined") module.exports = Timing;

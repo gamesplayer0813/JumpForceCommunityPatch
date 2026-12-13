@@ -113,6 +113,38 @@ const cases = [
     }
   },
   {
+    "id": "GBC-08",
+    "type": "recovery",
+    "title": {
+      "en": "Control after a protected hit",
+      "zh-CN": "防住后恢复操作",
+      "zh-TW": "防住後恢復操作",
+      "ja": "ガード維持後の操作復帰"
+    },
+    "setup": {
+      "en": "Only after a confirmed locked impact that did not break guard. Stop attacking. Match the inputs against a normal block, allow for hit stop and any new block stun, then try moving and guarding again. Note the first response or how long you observed no response. If guard broke or timing was uncertain, mark unclear.",
+      "zh-CN": "只测硬直期间防住蓄力破防的情况。进攻方停手。对照普通防御，等命中停顿和新一击造成的硬直都结束，再尝试移动和重新防御。记录首次响应时刻，或没有响应的观察时长。已经破防或时机不确定时记为存疑。",
+      "zh-TW": "只測硬直期間防住蓄力破防的情況。進攻方停手。對照一般防禦，等命中停頓和新一擊造成的硬直都結束，再嘗試移動和重新防禦。記錄首次回應時刻，或沒有回應的觀察時長。已破防或時機不確定時列為存疑。",
+      "ja": "硬直中にため攻撃を防げた場合だけ試します。攻撃を止め、通常のガードと比べます。ヒットストップと新しいガード硬直が終わったら移動と再ガードを試し、最初の反応または反応がなかった観察時間を記録します。ガードが崩れた場合や時機が曖昧な場合は不明にします。"
+    }
+  },
+  {
+    "id": "GBC-09",
+    "type": "break",
+    "title": {
+      "en": "Normal jumping smash",
+      "zh-CN": "正常跳跃蓄力破防",
+      "zh-TW": "正常跳躍蓄力破防",
+      "ja": "通常のジャンプスマッシュ"
+    },
+    "setup": {
+      "en": "Start from neutral with the defender guarding. Confirm a charged jumping smash that normally breaks guard with no prior contact. Repeat from the same jump height and distance. Compare guard loss, recovery and resource changes. A miss or unproven charge is unclear.",
+      "zh-CN": "从自由状态持续防御。先在没有前置攻击时确认能正常破防的跳跃蓄力攻击，再保持起跳高度和距离复测。比较实际破防、恢复和资源变化。打空或无法确认蓄力时记为存疑。",
+      "zh-TW": "從自由狀態持續防禦。先在沒有先前攻擊時確認能正常破防的跳躍蓄力攻擊，再保持起跳高度與距離重測。比較實際破防、恢復與資源變化。落空或無法確認蓄力時列為存疑。",
+      "ja": "直前の攻撃がない状態でガードを続けます。まず通常ならガードを崩せるジャンプスマッシュを確認し、同じ高さと間合いで再試行します。ガードの崩れ、復帰、ゲージの変化を比較します。空振りやためが不明確な場合は不明にします。"
+    }
+  },
+  {
     "id": "AST-01",
     "type": "hit",
     "title": {

@@ -40,6 +40,8 @@ Evaluate the defender immediately **before** the incoming guard-break decision. 
 | `GBC-05` | First actionable frame, guard still held | A normally eligible charged break succeeds immediately. |
 | `GBC-06` | Neutral, holding guard, valid charged contact | Normal break succeeds. |
 | `GBC-07` | One source expired, another block still locks the defender | Guard holds until the remaining lock ends. |
+| [`GBC-08`](../playtest/index.html#GBC-08) | Stop attacking after a protected impact | After hit stop and any new guard stun, record the first action or observation period without a response. |
+| [`GBC-09`](../playtest/index.html#GBC-09) | Charged jumping smash from neutral | Preserve a verified break at the same jump height and distance. Compare recovery and resources. |
 
 **How to establish the boundary.** Pair the held-guard trial with a timing-matched trial that attempts an otherwise legal action. Record the last blocked hit, the break contact and the first observable defensive response. Count recorded video frames as video frames. Input buffering, hit stop, camera effects and capture rate can obscure the actual simulation frame. If the distinction cannot be made, mark the trial unclear. A break animation without an actual loss of guard is insufficient evidence.
 

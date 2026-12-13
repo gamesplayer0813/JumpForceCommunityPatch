@@ -6,7 +6,7 @@ const Log = require("../playtest/log.js");
 const I18n = require("../playtest/i18n.js");
 
 test("case IDs are unique, stable and translated in every language", () => {
-  assert.equal(cases.length, 16);
+  assert.equal(cases.length, 18);
   assert.equal(new Set(cases.map(c => c.id)).size, cases.length);
   for (const item of cases) {
     assert.match(item.id, /^(GBC|AST)-\d\d$/);
@@ -14,11 +14,33 @@ test("case IDs are unique, stable and translated in every language", () => {
       assert.deepEqual(Object.keys(field), I18n.languages);
       assert.ok(Object.values(field).every(s => s.trim() && !s.includes("�")));
     }
-    assert.ok((Log.isGuard(item) ? ["locked", "break"] : ["hit", "miss"]).includes(item.type));
+    assert.ok((Log.isGuard(item) ? ["locked", "break", "recovery"] : ["hit", "miss"]).includes(item.type));
   }
   assert.equal(cases.find(c => c.id === "GBC-04").type, "locked");
   assert.equal(cases.find(c => c.id === "GBC-05").type, "break");
   assert.equal(cases.find(c => c.id === "GBC-06").type, "break");
+  assert.equal(cases.find(c => c.id === "GBC-08").type, "recovery");
+  assert.equal(cases.find(c => c.id === "GBC-09").type, "break");
+});
+
+test("recovery after guard and jumping smash controls cannot inherit paired block timings", () => {
+  const Timing = require("../playtest/timing.js");
+  assert.deepEqual(cases.filter(c => Timing.canMeasure(c.id)).map(c => c.id),
+    ["GBC-01","GBC-02","GBC-03","GBC-04","GBC-05","GBC-07"]);
+  for (const id of ["GBC-08","GBC-09"]) {
+    const data = Log.empty();
+    const row = data.rows[id] = Log.newRow();
+    row.reference.push("first","unclear","second");
+    for (const lang of I18n.languages) {
+      const report = Log.report(data,cases,lang);
+      const label = id === "GBC-08" ? "responded" : "held";
+      assert.ok(report.includes(I18n.t(lang,label)));
+      assert.ok(report.includes(cases.find(c => c.id === id).setup[lang]));
+      assert.match(report,/1 \| 1 \| 1 \| 2/);
+    }
+    row.timings = [];
+    assert.throws(() => Log.restore(JSON.stringify(data),cases));
+  }
 });
 
 test("logs preserve undo order, notes and independent A/B trials", () => {
