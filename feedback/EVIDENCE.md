@@ -4,11 +4,20 @@
 
 **2026-12-13 · JUMP FORCE · Windows 11 x64 · Steam 816020 · build 8523149**
 
-**简体中文**：清单按建议核查优先级排序。每条都是待评审的反馈或需求。按评价编号去重并用多语言关键词筛查，再人工选读具体例子。主题命中可为好评或反例，不能当投票。静态核查只验证文字、文件与条件，未启动游戏。未复现不等于已修复。
+**简体中文**：清单按建议核查优先级排序。每条都是待评审的反馈或需求。按评价编号去重并用多语言关键词筛查，再人工选读具体例子。主题命中可为好评或反例，不能当投票。初次静态核查只验证文字、文件与条件。后续实测确认不同角色的大厅起点不同，未测量实际绕路时间。未复现不等于已修复。
 
-**繁體中文**：清單依建議查證順序排列。每筆都是待審查的回饋或需求。以評論編號去重，先按多語關鍵字篩查，再選讀具體案例。提及主題也可能是好評或反例，不能當成票數。靜態查證只核對文字、檔案與條件，未啟動遊戲。未重現不代表已修正。
+**繁體中文**：清單依建議查證順序排列。每筆都是待審查的回饋或需求。以評論編號去重，先按多語關鍵字篩查，再選讀具體案例。提及主題也可能是好評或反例，不能當成票數。初次靜態查證只核對文字、檔案與條件。後續實測確認不同角色的大廳起點不同，未測量路程時間。未重現不代表已修正。
 
-**日本語**：確認優先度の提案です。レビュー ID で重複を除き、多言語のキーワードで候補を探して個別の事例を読みました。言及には好意的な意見や反例も含まれ、投票数ではありません。確認したのはテキスト、ファイル、分岐条件です。ゲームは起動していません。再現しないことは修正済みの証明にはなりません。
+**日本語**：確認優先度の提案です。レビュー ID で重複を除き、多言語のキーワードで候補を探して個別の事例を読みました。言及には好意的な意見や反例も含まれ、投票数ではありません。最初はテキスト、ファイル、分岐条件を調べました。その後の検証でロビーの開始位置に差がありました。所要時間は未測定です。再現しないことは修正済みの証明にはなりません。
+
+## Follow-up on Steam 3.02
+
+- **U01** · Two existing avatars entered the 3D hub facing different facilities, missions in one case and battle counters in the other. Menu shortcuts did not appear in the loose-file test. This confirms the navigation step on this installation. It does not measure confusion, travel time, frame rate or the experience of a new save.
+- **P01 and P03** · The game reached the title in the baseline and after cleanup. A separate unsigned experimental archive stopped the process before the title. The engine identified a missing signature. Neither an unmodified startup fault nor a version mismatch was reproduced here.
+- **U04** · The optional short opening affected only the title movie. No end-credit behavior was tested.
+- **G01** · The [timing review](../playtest/index.html#GBC-04) and [independent lock model](../docs/GBC.md) distinguish the first actionable frame from the previous action ID. No guard-break fix has been confirmed in play.
+
+The installation already used a custom launcher. All starts went through Steam. The test sessions left that launcher in place. These observations did not change anyone's saved triage decisions. See the [test notes](../docs/MENU.md).
 
 ## What a row represents
 
@@ -39,6 +48,7 @@ The order is a proposal based on project goals, impact and actionability. No vot
 
 | Evidence label | Interpretation |
 | --- | --- |
+| Observed in part | A documented session confirmed part of the report. Read the per-item limit before drawing conclusions. |
 | Local data only | Current files or the project’s analysis reveal a relevant condition. This does not demonstrate runtime behavior. |
 | Reported since 2023 | At least one relevant report was made from 2023 onward. A retrospective post can describe earlier play. |
 | Older, unconfirmed | Older or insufficiently specific evidence. Age alone never proves a fix. |

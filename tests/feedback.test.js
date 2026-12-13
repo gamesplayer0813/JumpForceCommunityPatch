@@ -33,6 +33,26 @@ test("every issue has stable IDs, four language variants and traceable evidence"
   assert.equal(links.size, Object.keys(db.sources).length);
 });
 
+test("partial Steam observations remain separate from personal decisions and unrelated launch issues", () => {
+  const observations = Review.filter({}, {state:"observed"});
+  assert.ok(observations.some(row => row.id === "U01"));
+  for (const row of observations) {
+    assert.ok(row.refs.includes("local"));
+    assert.equal(row.result, "todo");
+    assert.equal(row.decision, "pending");
+  }
+  for (const id of ["P01", "P03", "U04"]) {
+    const row = Review.byId.get(id);
+    assert.ok(row.refs.includes("local"));
+    assert.equal(row.state, "recent");
+  }
+  const custom = {U01:{...Review.baseline(Review.byId.get("U01")), result:"yes", note:"录像待核对"}};
+  const restored = Review.restore(Review.serialize(custom));
+  const [row] = Review.filter(restored, {state:"observed", result:"yes"}, "录像");
+  assert.equal(row.id, "U01");
+  assert.equal(row.note, "录像待核对");
+});
+
 test("proposals leave decisions and playtest results independent", () => {
   const all = Review.filter({});
   assert.ok(all.every(item => item.decision === "pending" && item.result === "todo"));

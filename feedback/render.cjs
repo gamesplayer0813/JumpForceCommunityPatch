@@ -21,10 +21,10 @@ const copy = {
     "リポジトリをダウンロードして feedback/index.html をローカルで開きます。絞り込みや優先度・順番の変更ができます。テスト結果と採否を別々に保存し、JSON でバックアップしてください。ログインやゲームの変更は不要です。個人の記録は公開しないでください。"
   ],
   scope: [
-    "Read 22,490 unique Steam review records from 2019-02-14 to 2026-12-12. The API summary listed 22,492. Keyword screening across 29 language tags was followed by targeted reading of reviews, Steam discussions, Reddit, press and patch notes. Coverage is incomplete. The game was not launched.",
-    "读取了 2019-02-14 至 2026-12-12 的 22,490 条不同 Steam 评价记录，接口汇总为 22,492 条。对 29 种语言标签的记录做关键词筛查，再选读评价、Steam 讨论、Reddit、媒体和官方补丁说明。覆盖并不穷尽，本次没有启动游戏。",
-    "讀取了 2019-02-14 至 2026-12-12 的 22,490 筆不同 Steam 評論，介面彙總為 22,492 筆。先對 29 種語言標籤的紀錄做關鍵字篩查，再選讀評論、Steam 討論、Reddit、媒體及官方更新說明。未涵蓋所有意見，本次未啟動遊戲。",
-    "2019-02-14～2026-12-12 の Steam レビュー 22,490 件を取得しました。API 集計は 22,492 件です。29 言語タグをキーワードで調べ、レビュー、Steam 掲示板、Reddit、メディア、公式更新を選んで確認しました。網羅的ではなく、ゲームは起動していません。"
+    "Read 22,490 unique Steam review records from 2019-02-14 to 2026-12-12. The API summary listed 22,492. Keyword screening across 29 language tags was followed by targeted reading of reviews, Steam discussions, Reddit, press and patch notes. Coverage is incomplete. Subsequent offline checks of the hub and startup are marked separately.",
+    "读取了 2019-02-14 至 2026-12-12 的 22,490 条不同 Steam 评价记录，接口汇总为 22,492 条。对 29 种语言标签的记录做关键词筛查，再选读评价、Steam 讨论、Reddit、媒体和官方补丁说明。覆盖并不穷尽，另标出后续离线实测的大厅与启动情况。",
+    "讀取了 2019-02-14 至 2026-12-12 的 22,490 筆不同 Steam 評論，介面彙總為 22,492 筆。先對 29 種語言標籤的紀錄做關鍵字篩查，再選讀評論、Steam 討論、Reddit、媒體及官方更新說明。未涵蓋所有意見，另列後續離線實測的大廳與啟動狀況。",
+    "2019-02-14～2026-12-12 の Steam レビュー 22,490 件を取得しました。API 集計は 22,492 件です。29 言語タグをキーワードで調べ、レビュー、Steam 掲示板、Reddit、メディア、公式更新を選んで確認しました。すべてを網羅したものではありません。ロビーと起動の追加検証は別に記載しました。"
   ],
   caution: [
     "Recent means a relevant player report from 2023 onward, not a verified Windows 11 bug. Old reports still need testing. A patch can change a move without fixing every complaint. Label evidence does not prove a working menu. P4 is parked even if the underlying impact was severe.",

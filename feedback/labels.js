@@ -31,6 +31,7 @@ const FeedbackLabels = {
     history: ["Historical & platform", "旧说法与其他平台", "舊說法與其他平台", "過去の報告・他機種"]
   },
   states: {
+    observed: ["Observed in part", "已部分实测", "已部分實測", "一部を実機確認"],
     trace: ["Local data only", "有本机数据线索", "有本機資料線索", "ローカル資料あり"],
     recent: ["Reported since 2023", "2023 年起有报告", "2023 年起有回報", "2023 年以降の報告"],
     old: ["Older, unconfirmed", "旧报告待复测", "舊回報待重測", "古い報告・要再現"],
