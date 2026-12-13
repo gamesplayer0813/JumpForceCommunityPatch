@@ -36,6 +36,11 @@ test("every issue has stable IDs, four language variants and traceable evidence"
 test("partial Steam observations remain separate from personal decisions and unrelated launch issues", () => {
   const observations = Review.filter({}, {state:"observed"});
   assert.ok(observations.some(row => row.id === "U01"));
+  for (const id of ["G01", "A01"]) {
+    const trace = Review.byId.get(id);
+    assert.equal(trace.state, "trace");
+    assert.ok(trace.refs.includes("local"));
+  }
   for (const row of observations) {
     assert.ok(row.refs.includes("local"));
     assert.equal(row.result, "todo");

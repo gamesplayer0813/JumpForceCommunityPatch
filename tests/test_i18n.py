@@ -98,6 +98,7 @@ class LanguageTests(unittest.TestCase):
         ):
             for command in (
                 "gbc",
+                "asta",
                 "menu",
                 "intro",
                 "setup",

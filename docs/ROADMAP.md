@@ -51,6 +51,12 @@ Evaluate the defender immediately **before** the incoming guard-break decision. 
 
 ## Asta investigation
 
+[Read-only comparison](../jfcp/asta.py) · `python -m jfcp asta inspect` writes numeric findings to `.local/reports/asta-inspect.json`. It does not build or apply a patch. All four local lobby tables use ID 20420 for Asta. Nine numbered labels in each table follow a 20000 offset. This suggests actor `chr0420` and fourth-slot flow 341. The association still needs confirmation in play.
+
+Of 60 fourth-slot flows, 32 include both animation IDs 5202000 and 5203000. Fourteen, including 341, have matching TURN records at both stages. Flow 341 goes from node 12 through port 31 to node 11. The branch condition `0x7DC24A04` occurs on two outputs of node 11 and none of node 12. It appears during the first stage in 17 of the 32 flows and during the loop in all 32. Flow 345 has five outputs at the first stage, including two with this condition. The code does not establish what triggers the condition or whether the shared timing argument 47 counts video frames.
+
+For AST-01 and AST-02, compare the first overlap of the two fighters with the start of the repeated rush motion. Keep the target vulnerable. Record whether contact, damage and the cinematic happen separately. Compare AST-07 at the same angle. The extra branches in 345 are a comparison point. Do not transplant them or change a shared turn rate on this evidence.
+
 | Case | Change one variable | Watch for |
 | --- | --- | --- |
 | `AST-01` and `02` | Centered contact and slight lateral offsets, mirrored | Late turning, passing through the target, camera-only misalignment |

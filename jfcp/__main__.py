@@ -65,6 +65,7 @@ def parser() -> argparse.ArgumentParser:
     experiment = sub("gbc")
     experiment.add_argument("action", choices=("inspect", "actors", "build", "install", "remove"))
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
+    sub("asta").add_argument("action", choices=("inspect",))
     menu = sub("menu")
     menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play", "backup"))
     menu.add_argument("--start", choices=tuple(STARTS), default="home", help=tr("menu_start"))
@@ -137,6 +138,10 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         game_text.execute(local, game.locate(local), args.action, args.language)
     elif args.command == "gbc":
         gbc.execute(local, game.locate(local), args.action, args.load_check)
+    elif args.command == "asta":
+        from . import asta
+
+        asta.execute(local, game.locate(local))
     elif args.command == "menu":
         from . import menu
 

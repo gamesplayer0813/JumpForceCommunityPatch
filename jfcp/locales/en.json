@@ -1,4 +1,7 @@
 {
+  "help_asta": "Compare Black Meteorite's candidate rush stages without changing any files in the game.",
+  "asta_layout": "Unrecognized special-move flow or lobby label layout.",
+  "asta_summary": "Of {0} fourth-slot flows, {1} use both rush stage IDs. {2} match the candidate's turn records at both stages, including flow 341. The cause of the miss is unverified.",
   "steam_build_required": "Requires Steam app 816020 build {0}.",
   "steam_exe": "Unrecognized Steam shipping binary.",
   "steam_pak": "Unexpected Steam package.",
