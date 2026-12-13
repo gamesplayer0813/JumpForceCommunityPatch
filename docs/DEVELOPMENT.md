@@ -29,6 +29,7 @@ Run `python -m jfcp` followed by a command below. The toolkit never installs a m
 | `doctor` | Verify the tool hashes, report the Steam build, check six V4 footers and look for corresponding nonempty .sig files. Report extra PAKs and a known alternate-launcher layout. This is not signature verification. |
 | `tools` | Install or repair just the pinned tools. No game needed. |
 | `smoke` | Create a temporary V4 package and read it back. No game needed. |
+| `survey [--exports]` | Classify loose assets under the game’s Content folder or `.local/exports/`. Write a private inventory to `.local/reports/`. |
 | `probe [--all]` | Export and rebuild a copy of one loose media asset or all loose media assets. Compare SHA-256 and record results under `.local/reports/`. |
 | `snapshot [name]` | Read every file under the game root and save relative paths and SHA-256 hashes under `.local/snapshots/`. Defaults to `initial` and refuses to replace a snapshot. |
 | `verify [name]` | Rehash the installation and compare with a snapshot. A changed build, file addition, removal or edit causes a nonzero exit. |
@@ -43,6 +44,14 @@ The reference installation reports Steam app `816020`, build `8523149` and a UE 
 On that build all 191 standalone `Movies/*.uasset` files including subfolders were tested locally. UAssetGUI 1.1.0 exported a zero-length text table as `null`. A direct no-edit round trip changed the file. The probe retries with `GatherableTextData` set to `[]` only when the direct result differs and the exported field is null. All 191 copies then matched the original hashes. See [UAssetAPI’s reader and writer](https://github.com/atenfyr/UAssetAPI/blob/v1.1.0/UAssetAPI/UAsset.cs) and the [local check](../jfcp/toolchain.py).
 
 This result applies only to the tested media samples. It does not establish safe editing for split assets, character data or a modified asset. A mismatch is a failed test. The next technical step is to identify a usable, authorized source of combat data and prove a reversible offline loading path with original test content.
+
+## Find candidates without mistaking movies for combat data
+
+Run `python -m jfcp survey` to look at loose files. On the reference installation, the 191 assets split into 187 MP4 references, three with media player markers and one with media texture markers. All 170 files in `Movies/SkillAsset` referenced MP4 media. No loose `.uexp` files were present. This survey does not read inside PAKs.
+
+To examine separate assets you have permission to use, keep copies of related files together in `.local/exports/`. Run `python -m jfcp survey --exports` and review `.local/reports/exports.json`. The report uses relative paths, presence of a companion `.uasset`, and literal markers. It includes no payloads.
+
+[Olganix’s jumpforceTool](https://github.com/Olganix/jumpforceTool) documents a subset of `.uexp` files tagged `BNDFLL`. The survey flags that marker and hints for `.prm`, `.prmdef`, `.frmd`, `.asb` and `.apb`. These are search leads only. A string can occur incidentally, and absence of a marker cannot rule out gameplay data. Verify a candidate against a matched behavior change before attributing a function to it.
 
 ## Package an experiment
 

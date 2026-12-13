@@ -6,7 +6,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from . import game, packing, toolchain
+from . import game, packing, survey, toolchain
 from .files import LOCAL, save_json, slug
 
 
@@ -21,6 +21,8 @@ def parser() -> argparse.ArgumentParser:
     commands.add_parser("doctor", help="check the configured installation and tool hashes offline")
     commands.add_parser("tools", help="install or repair the portable Windows tools only")
     commands.add_parser("smoke", help="pack and verify a synthetic V4 archive without the game")
+    scan = commands.add_parser("survey", help="classify loose game files without opening PAKs")
+    scan.add_argument("--exports", action="store_true", help="inspect .local/exports instead")
     probe = commands.add_parser("probe", help="round-trip a loose media asset on a temporary copy")
     probe.add_argument("--all", action="store_true", help="check all loose media assets")
     for action, desc in (("snapshot", "record"), ("verify", "compare against")):
@@ -49,7 +51,15 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         local,
         *(
             local / name
-            for name in ("tools", "reports", "snapshots", "stage", "builds", "config.json")
+            for name in (
+                "tools",
+                "reports",
+                "snapshots",
+                "stage",
+                "builds",
+                "exports",
+                "config.json",
+            )
         ),
     ]
     for tool in toolchain.TOOLS:
@@ -64,6 +74,10 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         packing.smoke(local)
     elif args.command == "pack":
         print(f"Local archive only: {packing.pack(local, args.name)}")
+    elif args.command == "survey":
+        source = local / "exports" if args.exports else game.locate(local) / game.CONTENT
+        report = "exports.json" if args.exports else "loose-content.json"
+        survey.survey(source, local / "reports" / report)
     else:
         root = game.locate(local, getattr(args, "game", None))
         if args.command in ("snapshot", "verify"):
@@ -77,7 +91,7 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
             info = game.inspect_game(root)
             show_installation(root, info)
             if args.command == "setup":
-                for folder in ("stage", "builds", "reports", "snapshots"):
+                for folder in ("stage", "builds", "reports", "snapshots", "exports"):
                     (local / folder).mkdir(exist_ok=True, parents=True)
                 toolchain.install_tools(local)
                 packing.smoke(local)

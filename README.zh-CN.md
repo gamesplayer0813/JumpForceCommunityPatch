@@ -30,11 +30,14 @@ Windows x64 需要 Python 3.11 或更新版本，资源检查另需 .NET 8 桌�
 ```powershell
 python -m jfcp setup
 python -m jfcp doctor
+python -m jfcp survey
 python -m jfcp probe
 python -m jfcp snapshot
 ```
 
 自动识别失败时可用 `python -m jfcp setup --game "D:\SteamLibrary\steamapps\common\JUMP FORCE"` 指定实际路径。首次快照会读取整个游戏安装目录，之后用 `python -m jfcp verify` 核对文件变化。快照记录当前状态，不能代替备份，也不能证明安装是原版。
+
+`survey` 只筛查散装文件。参考版本的 `Movies/SkillAsset` 中 170 个资源都引用了 MP4，不能把它们当成技能参数。如果有获准使用的独立资源，可将副本按原有相对路径放进 `.local/exports/`，再用 `python -m jfcp survey --exports` 检查类型和配套文件。报告位于 `.local/reports/exports.json`，类型标记只提供调查线索。
 
 工具、路径配置、快照和本地打包结果都放在 Git 忽略的 `.local/`。工具不会启动游戏、改动游戏文件或操作反作弊组件。V4 打包和媒体资源验证通过，也只代表这些步骤可用。战斗资源定位、实际加载和游戏内验证还要分别完成。
 

@@ -23,6 +23,12 @@ jfcp-report-*.md
 *.uexp
 *.ubulk
 *.umap
+*.prm
+*.prmdef
+*.frmd
+*.asb
+*.apb
+appmanifest_*.acf
 *.ushaderbytecode
 *.locres
 *.awb

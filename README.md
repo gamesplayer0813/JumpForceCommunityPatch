@@ -33,6 +33,7 @@ On Windows x64 with Python 3.11+ and .NET Desktop Runtime 8 x64, run these comma
 ```powershell
 python -m jfcp setup
 python -m jfcp doctor
+python -m jfcp survey
 python -m jfcp probe
 python -m jfcp snapshot
 ```
