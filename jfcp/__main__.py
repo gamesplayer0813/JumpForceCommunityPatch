@@ -6,7 +6,7 @@ import sys
 import zipfile
 from pathlib import Path
 
-from . import game, packing, survey, toolchain
+from . import game, gbc, packing, survey, toolchain
 from .files import LOCAL, save_json, slug
 
 
@@ -16,6 +16,13 @@ def parser() -> argparse.ArgumentParser:
         description="Prepare and test a local Jump Force Community Patch workspace.",
     )
     commands = cli.add_subparsers(dest="command", required=True)
+    experiment = commands.add_parser("gbc", help="Steam-only guard break experiment")
+    experiment.add_argument("action", choices=("inspect", "build", "install", "remove"))
+    experiment.add_argument(
+        "--load-check",
+        action="store_true",
+        help="build or install an isolated idle-pose diagnostic instead of the GBC candidate",
+    )
     setup = commands.add_parser("setup", help="detect Steam, install pinned tools and test packing")
     setup.add_argument("--game", type=Path, help="explicit path to the JUMP FORCE install root")
     commands.add_parser("doctor", help="check the configured installation and tool hashes offline")
@@ -68,7 +75,9 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
     for path in private_paths:
         if path.is_symlink() or (path.exists() and game.is_link(path)):
             raise ValueError(f"Refusing a linked workspace path: {path}")
-    if args.command == "tools":
+    if args.command == "gbc":
+        gbc.execute(local, game.locate(local), args.action, args.load_check)
+    elif args.command == "tools":
         toolchain.install_tools(local)
     elif args.command == "smoke":
         packing.smoke(local)

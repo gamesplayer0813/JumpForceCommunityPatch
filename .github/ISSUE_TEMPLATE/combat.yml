@@ -5,6 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
+        Windows Steam only. You must already own and install JUMP FORCE. We provide no game files, DLC or DLC character unlocker.
         Please file one issue per behavior. English and Chinese are welcome.
         Use the offline playtest log if applicable. Never attach retail assets, saves, keys or personal data.
   - type: dropdown

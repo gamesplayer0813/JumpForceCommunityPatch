@@ -4,6 +4,8 @@
 
 ## Windows x64
 
+Only the Windows Steam version of **JUMP FORCE** is supported. You must already own and install it through Steam. This project provides no game files, DLC, or DLC character unlocker. Your Steam account must own any DLC you use.
+
 Use Git and Python 3.11 or later. The Python toolkit uses only the standard library. UAssetGUI also needs [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). The playtest page runs without Python or Node.js.
 
 ```powershell
@@ -21,7 +23,7 @@ Setup downloads [repak 0.2.3](https://github.com/trumank/repak/releases/tag/v0.2
 
 ## Commands
 
-Run `python -m jfcp` followed by a command below. The toolkit never installs a mod or launches the game.
+Run `python -m jfcp` followed by a command below. Only `gbc install` and `gbc remove` change the contents of the game directory. The toolkit never launches the game.
 
 | Command | Purpose |
 | --- | --- |
@@ -34,6 +36,10 @@ Run `python -m jfcp` followed by a command below. The toolkit never installs a m
 | `snapshot [name]` | Read every file under the game root and save relative paths and SHA-256 hashes under `.local/snapshots/`. Defaults to `initial` and refuses to replace a snapshot. |
 | `verify [name]` | Rehash the installation and compare with a snapshot. A changed build, file addition, removal or edit causes a nonzero exit. |
 | `pack NAME` | Pack prepared local content and verify its internal paths and hashes. No game needed. |
+| `gbc inspect` | Check the pinned local Steam combat exports and examine both break routes. |
+| `gbc build` | Check the source archive hash and build a private, local-only experiment. |
+| `gbc build --load-check` | Build a separate idle-pose diagnostic to check the override path before testing the GBC candidate. |
+| `gbc install` / `gbc remove` | Explicitly deploy or undo just the [GBC experiment](GBC.md) with the game closed. |
 
 Close the game and let Steam finish updates before taking or comparing snapshots. A snapshot records the starting state, including existing mods. It cannot restore lost data. Back up anything irreplaceable separately before manual experiments. Use `snapshot after-update` for a new reference after an intentional update.
 
@@ -43,7 +49,7 @@ The reference installation reports Steam app `816020`, build `8523149` and a UE 
 
 On that build all 191 standalone `Movies/*.uasset` files including subfolders were tested locally. UAssetGUI 1.1.0 exported a zero-length text table as `null`. A direct no-edit round trip changed the file. The probe retries with `GatherableTextData` set to `[]` only when the direct result differs and the exported field is null. All 191 copies then matched the original hashes. See [UAssetAPI’s reader and writer](https://github.com/atenfyr/UAssetAPI/blob/v1.1.0/UAssetAPI/UAsset.cs) and the [local check](../jfcp/toolchain.py).
 
-This result applies only to the tested media samples. It does not establish safe editing for split assets, character data or a modified asset. A mismatch is a failed test. The next technical step is to identify a usable, authorized source of combat data and prove a reversible offline loading path with original test content.
+This result applies only to the tested media samples. A mismatch is a failed test. The [GBC builder](GBC.md) uses a separate fixed-size edit to the installed shared flow export. It does not reserialize combat data with UAssetGUI.
 
 ## Find candidates without mistaking movies for combat data
 
@@ -72,7 +78,7 @@ python -m jfcp pack gbc-01
 
 A standalone `.uasset` is allowed. A `.uexp` or `.ubulk` needs its sibling `.uasset`. Include every required sidecar for the specific asset. The packer cannot infer missing dependencies or validate cooked asset semantics. It rejects unrelated files, empty files and linked entries.
 
-The output under `.local/builds/` includes a V4 archive with mount point `../../../` and a JSON record of each file hash. The filename includes the archive hash. Changed inputs produce a separate build. No signing, deployment or automatic loading is attempted. To discard an unused experiment, remove only its local staging folder and corresponding build outputs. The game has nothing to uninstall.
+The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. Only the GBC builder accepts the known matching single-export override, and only after checking the installed source package.
 
 ## Contributor checks
 
@@ -83,5 +89,7 @@ node --test tests/playtest.test.js
 ```
 
 The Node.js tests use its built-in test runner. Use Node 22+ for these checks. On Windows, run `python -m jfcp tools` first to enable the real packaging integration test. CI uses synthetic fixtures and needs no installed game.
+
+To verify both Steam-specific packages on a supported local installation, run `python -m unittest discover -s tests -p steam_check.py -v`. This opt-in test reads the installed archive, builds both variants, deploys each to a temporary test directory, compares every shared action and checks rollback. It never launches the game or deploys to your Steam directory.
 
 Keep private data, local exports, recordings, Steam manifests and generated packages outside Git. Check `git diff --cached --stat` before publishing. Share trimmed observations with timestamps instead of raw files. Include any AI contribution in the pull request description so the project history stays clear.

@@ -1,0 +1,100 @@
+"""Original synthetic fixtures only. No game data is checked in."""
+
+import struct
+import unittest
+
+from jfcp.guard_flow import (
+    CONDITION,
+    EXPERIMENT,
+    NODE,
+    PORT,
+    STOCK,
+    Graph,
+    model_check,
+    patch_binder,
+    rewrite_flow,
+)
+
+
+def fixture():
+    """A sparse test graph with different IDs and dummy predicates outside the two test edges."""
+    nn, np, nc, na = 19, 96, 105, 9
+    ports = 60 + nn * NODE.size
+    conditions = ports + np * PORT.size
+    prefix = conditions + (nc + na) * CONDITION.size
+    data = bytearray(prefix)
+    struct.pack_into("<8s10I", data, 0, b"FLW\0LL\x01\0", 48, 12, 24, 20, 12, 12, nn, np, nc, na)
+    NODE.pack_into(data, 60 + NODE.size, 2, 71234, 123, 54, 1, 55, 1, 6, 0)
+    NODE.pack_into(data, 60 + 11 * NODE.size, 0, 12345, 0, 46, 1, 47, 3, 5, 1)
+    cursor = 0
+    for i in range(np):
+        dest = {5: 12345, 47: 71234, 48: 71234}.get(i, 0)
+        count = {8: 66, 47: 6, 48: 3, 49: 1, 95: 29}.get(i, 0)
+        PORT.pack_into(data, ports + i * PORT.size, dest, 0, 0, 0, cursor, count, 0, 0)
+        cursor += count
+    for i in range(nc):
+        opcode, flag, params = (STOCK[0] + STOCK[1])[i - 66] if 66 <= i < 75 else (42, 0, ())
+        fmt = "<" + "i" * len(params)
+        kind = (0, 1, 5)[len(params)]
+        CONDITION.pack_into(
+            data, conditions + i * 12, opcode, flag, struct.calcsize(fmt), kind, 0, len(data)
+        )
+        data.extend(struct.pack(fmt, *params))
+    return bytes(data)
+
+
+class GuardFlowTests(unittest.TestCase):
+    def test_preserves_all_nodes_entry_exit_and_non_target_records(self):
+        raw = fixture()
+        patched, report = rewrite_flow(raw)
+        self.assertEqual(len(raw), len(patched))
+        self.assertEqual(report["model_cases"], 48)
+        self.assertEqual(report["model_changed"], 3)
+        self.assertEqual(report["changed_bytes"], 26)
+        old, new = Graph(raw), Graph(patched)
+        self.assertEqual(old.guard_routes(), STOCK)
+        self.assertEqual(new.guard_routes(), EXPERIMENT)
+        self.assertEqual(raw[: old.ports], patched[: old.ports])
+        for i in range(96):
+            if i not in (47, 48):
+                self.assertEqual(old.port(i), new.port(i))
+            else:
+                self.assertEqual(old.port(i)[:4], new.port(i)[:4])
+                self.assertEqual(old.port(i)[6:], new.port(i)[6:])
+        for i in range(105):
+            if i not in (69, 70, 71):
+                self.assertEqual(old.condition(i), new.condition(i))
+        self.assertEqual(raw[old.condition(72)[-1] :], patched[old.condition(72)[-1] :])
+
+    def test_rejects_invalid_headers_and_truncated_payloads(self):
+        raw = fixture()
+        for bad in (b"", b"NOPE" + raw[4:], raw[:280], raw[:-1]):
+            with self.subTest(length=len(bad)), self.assertRaises(ValueError):
+                rewrite_flow(bad)
+        with self.assertRaisesRegex(ValueError, "Unknown source"):
+            patch_binder(raw)
+
+    def test_rejects_repeat_application_and_schema_drift(self):
+        raw = fixture()
+        graph = Graph(raw)
+        with self.assertRaises(ValueError):
+            rewrite_flow(rewrite_flow(raw)[0])
+        for location in (
+            graph.ports + 5 * 20,
+            graph.ports + 47 * 20,
+            graph.ports + 48 * 20 + 12,
+            graph.conditions + 67 * 12,
+            graph.conditions + 69 * 12 + 8,
+            graph.condition(67)[-1],
+        ):
+            data = bytearray(raw)
+            data[location] ^= 1
+            with self.subTest(location=location), self.assertRaises(ValueError):
+                rewrite_flow(bytes(data))
+
+    def test_model_rejects_both_a_leaking_fallback_and_a_blanket_nerf(self):
+        with self.assertRaises(ValueError):
+            model_check(STOCK, STOCK)
+        with self.assertRaises(ValueError):
+            model_check(STOCK, (STOCK[0],))
+        self.assertEqual(model_check(STOCK, EXPERIMENT)["model_unchanged"], 45)

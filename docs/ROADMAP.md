@@ -2,16 +2,16 @@
 
 [Home](../README.md) · [Playtest log](../playtest/index.html) · [Technical setup](DEVELOPMENT.md)
 
-**Next deliverable** — a short, repeatable GBC example with a matched ordinary guard break. The first gameplay change should be small enough to test and remove on its own. No in-game findings have been recorded yet.
+**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). We have a local experiment for the Windows Steam build. We still need to show that the game loads it and to compare a repeatable locked break with an ordinary charged break.
 
 | Order | Work | Exit condition |
 | --- | --- | --- |
 | 0 | Local development environment | The Steam layout, package checks, file comparison, synthetic V4 archive and a media round trip work. This stage is ready for testing. |
-| 1 | Reproduce the two reports | Capture one GBC route and one Asta whiff, each with a matched control. Record inconclusive cases as such. |
-| 2 | Prove a reversible mod workflow | Identify a supported local data source and loading method. Show an original, harmless change in an offline session, remove it and verify the starting state. |
-| 3 | Guard Break Cheese | Address the shared guard-break decision. Pass the locked and free-action controls below. |
-| 4 | Asta’s Black Meteorite | Fix only the confirmed cause of missed contacts. Pass the spacing, height, range and evasion cases. |
-| 5 | Other reproducible issues | Triage open reports, fix confirmed bugs individually, repeat earlier checks and publish known limitations. |
+| 1 | Locate combat data and prototype GBC | Shared flows identified. Build, install and rollback tested. Confirm offline loading and reproduce a GBC route with a matched control. |
+| 2 | Validate the GBC fix | Pass the locked and free-action controls below. Replace the previous-flow approximation if it fails a boundary case. |
+| 3 | Asta’s Black Meteorite | Reproduce the whiff, then address the confirmed cause. Pass spacing, height, range and evasion controls. |
+| 4 | Other reproducible issues | Triage open reports, fix confirmed bugs individually, repeat earlier checks and publish known limitations. |
+| 5 | Release checks | Retest combined changes and rollback. Publish only project-authored tools, instructions and patch rules. |
 | 6 | New characters | Begin only after the existing confirmed combat issues are resolved, fixes are stable and the project lead signs off. |
 
 ## First playtest
@@ -39,7 +39,7 @@ Evaluate the defender immediately **before** the incoming guard-break decision. 
 
 **How to establish the boundary.** Pair the held-guard trial with a timing-matched trial that attempts an otherwise legal action. Record the last blocked hit, the break contact and the first observable defensive response. Count recorded video frames as video frames. Input buffering, hit stop, camera effects and capture rate can obscure the actual simulation frame. If the distinction cannot be made, mark the trial unclear. A break animation without an actual loss of guard is insufficient evidence.
 
-**Implementation investigation.** Locate the shared guard-break eligibility check or data controlling it. Compare the locked state across incoming, outgoing and assisting characters. Test whether protection ends incorrectly on a switch or on the first of several overlapping effects. Resist adding a fixed grace period or changing every character’s charge time. If only balance parameters are available, document the missing state access before proposing a workaround.
+**Implementation investigation.** The [candidate](GBC.md) uses the prior guard-hit flow as an approximation. Compare the locked state across incoming, outgoing and assisting characters. Test whether protection ends incorrectly on a switch or on the first of several overlapping effects. Reject any fixed grace period that interferes with the first actionable frame.
 
 **Acceptance.** No confirmed locked break may survive. A normal charged break must remain possible on the first actionable frame and from neutral. Check ordinary blocked strings, unguarded damage, throws, stamina, chip damage and combo recovery separately for unrelated changes.
 
@@ -59,7 +59,7 @@ Fix only the confirmed failing step. Prefer a move-specific change. A candidate 
 
 ## Release and expansion
 
-Each fix needs a build ID, steps to reproduce, reference and candidate observations, a small reviewable change, an installation test, a rollback test and any known conflicts. Retest both suites together before packaging. A local archive is never proof that a fix loaded. Keep redistribution limited to original material or material with explicit distribution rights.
+Each fix needs a build ID, steps to reproduce, reference and candidate observations, a small reviewable change, an installation test, a rollback test and any known conflicts. Retest both suites together before packaging. A local archive is never proof that a fix loaded. Players must own and install the Windows Steam version. Never publish game files, locally generated game archives, DLC or unlockers.
 
 Report other issues with the [combat form](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml). Prioritize crashes and loss of control, then wrong move behavior, then visual problems. Track balance requests separately from defects. Retire a case only after someone else can repeat the result.
 

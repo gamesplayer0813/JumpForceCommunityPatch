@@ -8,7 +8,7 @@ Give the build, setup and before/after counts. For tooling, list the commands an
 
 ## Compatibility and rollback
 
-Describe conflicts, unaffected controls and how to undo the change. Keep retail assets, keys, local snapshots and downloaded binaries out of Git.
+Describe conflicts, unaffected controls and how to undo the change on the Windows Steam version. Keep game files, keys, local snapshots and downloaded binaries out of Git. DLC unlockers and entitlement changes are out of scope.
 
 ## Contributors
 

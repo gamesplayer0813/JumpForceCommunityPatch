@@ -2,13 +2,17 @@
 
 [简体中文](README.zh-CN.md) · [Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Report a combat issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
 
-An unofficial PC community project to fix reproducible combat problems in **JUMP FORCE**. Fixes come first. New characters come after the current combat issues are resolved and the fixes pass regression testing.
+> **Steam version only · Existing game required**
+>
+> You must already own and install **JUMP FORCE on Steam for Windows**. We do not provide the game, any game files, DLC, or a DLC character unlocker. DLC characters require your own Steam entitlements.
+
+This unofficial community project tackles reproducible combat problems in **JUMP FORCE**, starting with Guard Break Cheese. New characters come after the current combat issues are resolved and the fixes pass regression testing.
 
 **Project lead** — [gamesplayer0813](https://github.com/gamesplayer0813) sets the priorities and makes gameplay decisions. **OpenAI Codex is currently doing the development work**, including the tooling, tests and documentation. Other AI assistants may contribute in the future.
 
-> **Development stage**
+> **Phase 1 · Experimental GBC candidate**
 >
-> The repository contains a working local toolkit and a bilingual playtest log. No gameplay patch is available yet. Neither issue below has been confirmed fixed in-game.
+> The shared guard-break routes have been located on Steam build `8523149`. The [local builder and test plan](docs/GBC.md) are ready. Package read-back and rollback passed. The in-game effect and the first actionable frame still need confirmation. No release is available.
 
 ## What we are fixing first
 
@@ -20,9 +24,9 @@ An unofficial PC community project to fix reproducible combat problems in **JUMP
 
 ## Help test
 
-1. Download or clone the repository. Open [playtest/index.html](playtest/index.html) from the downloaded folder in a browser. Keep the adjacent files together. No installation or account is needed.
+1. Download or clone the repository. Open [playtest/index.html](playtest/index.html) from the downloaded folder in a browser. Keep the adjacent files together. The log runs offline without additional software.
 2. Enter the Steam build, team, stage and existing mods. Begin with `GBC-06` for an ordinary charged break, then try `GBC-01` with a switch. For Asta, start at `AST-07` before testing the wall or a height difference.
-3. Record the starting setup in **A**. Leave **B** empty until a candidate patch exists. Mark uncertain timing as **Unclear**. Save the JSON to resume later, or export a Markdown report and review it before sharing.
+3. Record the starting setup in **A**. Use **B** only for a separately identified candidate. Mark uncertain timing as **Unclear**. Save the JSON to resume later, or export a Markdown report and review it before sharing.
 
 The log is local and manual. It records only what you enter. [How to collect useful evidence](docs/ROADMAP.md#first-playtest).
 
@@ -36,11 +40,13 @@ python -m jfcp doctor
 python -m jfcp survey
 python -m jfcp probe
 python -m jfcp snapshot
+python -m jfcp gbc inspect
+python -m jfcp gbc build
 ```
 
 Setup finds the Steam installation, verifies portable tool downloads and tests V4 packaging using synthetic data. The snapshot reads the entire installation once. A later `python -m jfcp verify` detects changed, missing or added files.
 
-All work stays in the ignored `.local/` directory. The toolkit does not launch the game, alter its files or interact with anti-cheat. See [installation, commands and limits](docs/DEVELOPMENT.md) for alternate paths, compatibility and test instructions.
+These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. Only the explicit `gbc install` and `gbc remove` commands manage a test file in the game directory. Nothing here launches the game, changes the original files or manages anti-cheat. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
 
 ## Credit and reuse
 
