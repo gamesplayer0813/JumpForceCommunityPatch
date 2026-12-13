@@ -79,17 +79,19 @@ python -m jfcp snapshot
 
 執行 `python -m jfcp pack gbc-01`。允許獨立的 `.uasset`，但 `.uexp`、`.ubulk` 必須有同名主檔案。請帶齊配套資源。工具無法推斷所有依賴關係或驗證資源內部功能，會拒絕無關檔案、空檔案和連結。
 
-`pack` 輸出到 `.local/builds/`，使用 V4 格式和 `../../../` 掛載點，附帶檔案雜湊清單。輸入變化會產生新的建置。它不會自動安裝。只有專用 GBC 建置器在驗證原包後才允許那一個已知的單檔案覆蓋。
+`pack` 輸出到 `.local/builds/`，使用 V4 格式和 `../../../` 掛載點，附帶檔案雜湊清單。輸入變化會產生新的建置。它不會自動安裝。GBC 專用建置器允許一個已核對的資源，[選單建置器](MENU.zh-TW.md)允許五個。兩者都會核對原始套件，分別記錄還原資訊。請一次只測試一種。
 
 ## 開發者檢查
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check playtest/app.js
-node --test tests/playtest.test.js
+node --check menu/app.js
+node feedback/render.cjs --check
+node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
 python -m unittest discover -s tests -p steam_check.py -v
 ```
 
-記錄表測試需要 Node.js 22 或更高版本。執行 `python -m jfcp tools` 可啟用真實打包測試。常規持續整合使用模擬資料。最後一條為可選的 Steam 本機整合測試，使用已安裝的資源，在臨時目錄生成、安裝、回讀和移除兩個變體，不會啟動遊戲或部署到真實安裝資料夾。
+先在測試環境執行 `python -m pip install -r requirements-menu.txt`。持續整合僅使用模擬資料。網頁測試需要 Node.js 22 或更新版本。Windows 11 x64 可執行 `python -m jfcp tools` 設定打包工具。最後一行為選用的本機整合測試，會讀取已安裝的 Steam 資源，核對角色目錄和 Lua 路徑，僅在暫存目錄建置、安裝與移除實驗包。不會啟動 Steam 或遊戲。
 
 私有匯出、錄影、Steam 清單、設定備份和本機 PAK 必須留在 Git 外。釋出前檢查 `git diff --cached --stat`。分享經過檢查的觀察結果和時間點，提交合並請求時註明 AI 貢獻。

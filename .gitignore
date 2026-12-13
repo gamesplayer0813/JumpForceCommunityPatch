@@ -14,6 +14,7 @@ jfcp-feedback-*.json
 *.local.json
 jfcp-session-*.json
 jfcp-report-*.md
+avatars.sqlite3*
 .env
 .env.*
 
@@ -35,6 +36,8 @@ jfcp-report-*.md
 *.msb
 *.san
 *.stx
+*.luac
+*.lua.bin
 *.srdp
 *.lip
 *.sad

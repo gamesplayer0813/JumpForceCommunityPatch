@@ -71,7 +71,7 @@ class DeployTests(unittest.TestCase):
         self.assertEqual(self.target.read_bytes(), b"changed")
 
     def test_incomplete_copy_and_receipt_failure_leave_no_package(self):
-        for target in ("jfcp.gbc.shutil.copyfileobj", "jfcp.gbc.save_json"):
+        for target in ("jfcp.deployment.shutil.copyfileobj", "jfcp.deployment.save_json"):
             with (
                 patch(target, side_effect=OSError("simulated I/O failure")),
                 self.assertRaises(OSError),

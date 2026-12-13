@@ -86,18 +86,19 @@ python -m jfcp pack gbc-01
 
 A standalone `.uasset` is allowed. A `.uexp` or `.ubulk` needs its sibling `.uasset`. Include every required sidecar for the specific asset. The packer cannot infer missing dependencies or validate cooked asset semantics. It rejects unrelated files, empty files and linked entries.
 
-The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. Only the GBC builder accepts the known matching single-export override, and only after checking the installed source package.
+The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. The GBC builder allows one pinned export and the [menu builder](MENU.md) allows five. Both validate the original package and use separate rollback receipts. Test them one at a time.
 
 ## Contributor checks
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check playtest/app.js
-node --test tests/playtest.test.js
+node --check menu/app.js
+node feedback/render.cjs --check
+node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
+python -m unittest discover -s tests -p steam_check.py -v
 ```
 
-The Node.js tests use its built-in test runner. Use Node 22+ for these checks. On Windows 11 x64, run `python -m jfcp tools` first to enable the real packaging integration test. CI uses synthetic fixtures and needs no installed game.
-
-To verify both Steam-specific packages on a supported local installation, run `python -m unittest discover -s tests -p steam_check.py -v`. This opt-in test reads the installed archive, builds both variants, deploys each to a temporary test directory, compares every shared action and checks rollback. It never launches the game or deploys to your Steam directory.
+Run `python -m pip install -r requirements-menu.txt` in the test environment first. CI uses synthetic fixtures. Use Node 22+ and run `python -m jfcp tools` for the pinned packer on Windows 11 x64. The last command is optional. It reads your installed Steam archive, checks the avatar catalog and Lua routes, and builds, installs and removes test packages in temporary folders only. It never launches Steam or the game.
 
 Keep private data, local exports, recordings, Steam manifests and generated packages outside Git. Check `git diff --cached --stat` before publishing. Share trimmed observations with timestamps instead of raw files. Include any AI contribution in the pull request description so the project history stays clear.

@@ -41,6 +41,8 @@ jobs:
         if: runner.os == 'Windows'
         run: |
           python -c "from jfcp.files import LOCAL; from jfcp.toolchain import install, REPAK; from jfcp.packing import smoke; install(LOCAL, REPAK); smoke(LOCAL)"
+      - name: Install the pinned Lua 5.3 compiler for the menu fixtures
+        run: python -m pip install -r requirements-menu.txt
       - name: Run fixture tests
         run: python -m unittest discover -s tests -v
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -54,5 +56,8 @@ jobs:
           node --check playtest/app.js
           node --check playtest/i18n.js
           node --check feedback/board.js
+          node --check menu/app.js
+          node --check menu/model.js
+          node --check menu/i18n.js
           node feedback/render.cjs --check
-          node --test tests/playtest.test.js tests/feedback.test.js
+          node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js

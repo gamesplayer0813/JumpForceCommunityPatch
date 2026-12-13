@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[プレイヤーの声](feedback/README.ja.md) · [ロードマップ](docs/ROADMAP.ja.md) · [開発環境](docs/DEVELOPMENT.ja.md) · [言語設定](docs/LANGUAGES.ja.md) · [不具合を報告](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-ja.yml)
+[起動メニュー](docs/MENU.ja.md) · [プレイヤーの声](feedback/README.ja.md) · [ロードマップ](docs/ROADMAP.ja.md) · [開発環境](docs/DEVELOPMENT.ja.md) · [言語設定](docs/LANGUAGES.ja.md) · [不具合を報告](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-ja.yml)
 
 > **Windows 11 x64 の Steam 版専用です。事前にゲームを所有し、インストールしておく必要があります。**
 >
@@ -15,6 +15,10 @@
 > **フェーズ 1 · GBC 実験版**
 >
 > Steam ビルド `8523149` で共通のガードブレイク経路を特定しました。[ローカルでの作成とテスト手順](docs/GBC.ja.md)を用意し、パッケージの読み戻しと取り外しを確認済みです。実戦での効果と行動可能な最初のフレームは未検証です。正式版はまだありません。
+
+## 起動メニューとアバターの記録
+
+[セットアップ](docs/MENU.ja.md)後、[Launch-JFCP.cmd](Launch-JFCP.cmd) をダブルクリックします。オフライン、オンライン、物語、ミッション、ショップ、強化、J スキル鑑賞、元の編集操作を選べます。アバター別に技と外見を手元で保存して切り替えられます。現在もタイトルとロビー処理を読み込みます。ゲーム内の即時切り替えと装備の自動適用は未実装です。メニューと GBC は別々に検証してください。
 
 ## 優先する修正
 

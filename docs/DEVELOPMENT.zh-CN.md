@@ -79,17 +79,19 @@ python -m jfcp snapshot
 
 运行 `python -m jfcp pack gbc-01`。允许独立的 `.uasset`，但 `.uexp`、`.ubulk` 必须有同名主文件。请带齐配套资源。工具无法推断所有依赖关系或验证资源内部功能，会拒绝无关文件、空文件和链接。
 
-`pack` 输出到 `.local/builds/`，使用 V4 格式和 `../../../` 挂载点，附带文件哈希清单。输入变化会产生新的构建。它不会自动安装。只有专用 GBC 构建器在验证原包后才允许那一个已知的单文件覆盖。
+`pack` 输出到 `.local/builds/`，使用 V4 格式和 `../../../` 挂载点，附带文件哈希清单。输入变化会产生新的构建。它不会自动安装。GBC 专用构建器允许一个已核对的资源，[菜单构建器](MENU.zh-CN.md)允许五个。两者都会核对原包，分别记录还原信息。请一次只测试一种。
 
 ## 开发者检查
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check playtest/app.js
-node --test tests/playtest.test.js
+node --check menu/app.js
+node feedback/render.cjs --check
+node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
 python -m unittest discover -s tests -p steam_check.py -v
 ```
 
-记录表测试需要 Node.js 22 或更高版本。运行 `python -m jfcp tools` 可启用真实打包测试。常规持续集成使用模拟数据。最后一条为可选的 Steam 本机集成测试，使用已安装的资源，在临时目录生成、安装、回读和移除两个变体，不会启动游戏或部署到真实安装目录。
+先在测试环境运行 `python -m pip install -r requirements-menu.txt`。常规持续集成只用模拟数据。网页测试需要 Node.js 22 或以上版本。Windows 11 x64 可运行 `python -m jfcp tools` 配置打包器。最后一条为可选的本机集成测试，会读取已安装的 Steam 资源，核对角色目录和 Lua 路径，仅在临时目录构建、安装和移除实验包。不会启动 Steam 或游戏。
 
 私有导出、录像、Steam 清单、配置备份和本地 PAK 必须留在 Git 外。发布前检查 `git diff --cached --stat`。分享经过检查的观察结果和时间点，提交合并请求时注明 AI 贡献。

@@ -28,6 +28,7 @@ class LanguageTests(unittest.TestCase):
                 "docs/DEVELOPMENT",
                 "docs/GBC",
                 "docs/LANGUAGES",
+                "docs/MENU",
                 "docs/ROADMAP",
             ):
                 path = ROOT / f"{name}{suffix}.md"
@@ -44,6 +45,17 @@ class LanguageTests(unittest.TestCase):
                 if name == "docs/LANGUAGES":
                     for token in ("text set ja", "text restore", "Language", "zh-Hans", "zh-Hant"):
                         self.assertIn(token, text)
+                if name == "docs/MENU":
+                    for token in (
+                        "Launch-JFCP.cmd",
+                        "8523149",
+                        "menu build",
+                        "menu remove",
+                        "avatars.sqlite3",
+                        "JFSaveData.dat",
+                        "requirements-menu.txt",
+                    ):
+                        self.assertIn(token, text, path)
                 for link in re.findall(r"\]\(([^)]+)\)", text):
                     if not link.startswith("https://"):
                         filename = link.partition("#")[0]
@@ -86,6 +98,7 @@ class LanguageTests(unittest.TestCase):
         ):
             for command in (
                 "gbc",
+                "menu",
                 "setup",
                 "doctor",
                 "tools",

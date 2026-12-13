@@ -79,17 +79,19 @@ Movies 以下の単独の `.uasset` 191 件を検証しました。UAssetGUI 1.1
 
 `python -m jfcp pack gbc-01` を実行します。単独の `.uasset` は利用できます。`.uexp` と `.ubulk` には同名の主ファイルが必要です。必要な関連ファイルをそろえてください。すべての依存関係や内容の妥当性までは判断できません。無関係なファイル、空ファイル、リンクは拒否します。
 
-V4 形式の出力先は `.local/builds/`、マウント先は `../../../` です。各ファイルのハッシュ一覧も作成します。入力が変わると別のビルドになります。自動導入は行いません。専用の GBC ビルダーだけが、元パッケージを検証したうえで既知の単独ファイルを上書き用に作れます。
+V4 形式の出力先は `.local/builds/`、マウント先は `../../../` です。各ファイルのハッシュ一覧も作成します。入力が変わると別のビルドになります。自動導入は行いません。GBC 専用ビルダーは照合済みの 1 ファイル、[メニュー用](MENU.ja.md)は 5 ファイルを扱います。どちらも元パッケージを確認し、個別の復元記録を作成します。同時に導入しないでください。
 
 ## 開発者向けテスト
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check playtest/app.js
-node --test tests/playtest.test.js
+node --check menu/app.js
+node feedback/render.cjs --check
+node --test tests/playtest.test.js tests/feedback.test.js tests/menu.test.js
 python -m unittest discover -s tests -p steam_check.py -v
 ```
 
-記録ページのテストには Node.js 22 以降を使います。`python -m jfcp tools` で実際のパッケージツールを使うテストを有効にします。CI は模擬データのみを使います。最後のコマンドは任意のローカルテストです。実際の Steam データを参照し、一時フォルダー内で両パッケージの作成、導入、照合、削除を行います。実際のインストール先には配置せず、ゲームも起動しません。
+テスト環境で先に `python -m pip install -r requirements-menu.txt` を実行します。CI は模擬データのみを使います。Web テストには Node.js 22 以降が必要です。Windows 11 x64 では `python -m jfcp tools` でパッケージツールを設定します。最後のコマンドは任意です。Steam のデータを読み取り、アバターの一覧と Lua の遷移を照合した後、一時フォルダーだけでパッケージを作成、導入、削除します。Steam やゲームは起動しません。
 
 書き出したデータ、録画、Steam マニフェスト、設定のバックアップ、生成した PAK は Git に含めないでください。公開前に `git diff --cached --stat` を確認し、必要な観察結果と時刻だけを共有します。プルリクエストに AI の担当内容を記載してください。

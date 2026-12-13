@@ -9,18 +9,137 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from jfcp import game_text, gbc
+from jfcp import deployment, game_text, gbc, menu, menu_data, menu_lua
+from jfcp.avatar_catalog import Catalog
 from jfcp.combat import EXPORTS, members, read_export, sha, steam_source
 from jfcp.files import LOCAL, digest
 from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
 from jfcp.load_check import STAND
 from jfcp.text_ini import Settings
-from jfcp.text_tables import PROFILES, audit, read_language
+from jfcp.text_tables import PROFILES, RECORDS, audit, read_language
 from jfcp.toolchain import REPAK
+from test_menu import exercise
 
 
 class SteamCheck(unittest.TestCase):
+    def test_local_avatar_catalog(self):
+        catalog = Catalog(steam_source(locate(LOCAL), full_hash=False))
+        self.assertEqual(len(catalog.rules), 51423)
+        expected = {"move": 134, "ultimate": 22, "modifier": 43, "jskill": 270}
+        for code in PROFILES:
+            lookup = catalog.localized(code)
+            for group, size in expected.items():
+                self.assertEqual(len(lookup[group]), size)
+                self.assertTrue(all(name for _, name in lookup[group]))
+        catalog.validate("moves", {"move1": 0, "ultimate": 3})
+        catalog.validate("looks", {"top": 8001, "bottom": 9001})
+        with self.assertRaises(ValueError):
+            catalog.validate("looks", {"top": 8017, "bottom": 9000})
+
+    def test_steam_shortcuts_with_no_game_or_network(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        original, scripts, report = menu.inspect(pak)
+        payloads = menu.candidate(pak, original, scripts, report)
+        expected = {
+            "offline": "offline",
+            "online": "login,ok,online",
+            "missions": "mission",
+            "shop": "shop",
+            "upgrade": "upgrade",
+            "viewer": "viewer",
+            "story": "",
+            "avatar": "94/95/96",
+        }
+        with tempfile.TemporaryDirectory(dir=LOCAL) as temp:
+            local = Path(temp)
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            for route, event in expected.items():
+                with self.subTest(route=route):
+                    data = menu_lua.patch_scripts(original, scripts, route)
+                    payloads[menu.entry(menu.SCRIPT)] = data
+                    built = menu.build(local, payloads, route)
+                    self.assertEqual(digest(built), menu.PACKAGES[route].sha256)
+                    directory = members(data)
+                    code = [
+                        directory[name].read(data)
+                        for name in (
+                            "0000_System.lua",
+                            "1000_ProxyApiWrapper.lua",
+                            "1006_Network.lua",
+                            "2000_LuaApi.lua",
+                            menu_lua.DESK,
+                        )
+                    ]
+                    lua = menu_lua.runtime()
+                    run = lua.execute(
+                        Path(__file__).with_name("menu_harness.lua").read_bytes(), *code
+                    )
+                    result = run(lua.table(), True, 200, False, 19).decode()
+                    sequence = ["registered", event]
+                    if route != "avatar":
+                        sequence.append("80/81/82/83")
+                    self.assertEqual(result, ",".join(filter(None, sequence)))
+
+    def test_menu_package_original_callbacks_and_private_rollback(self):
+        from jfcp.combat import Export
+
+        pak = steam_source(locate(LOCAL), full_hash=True)
+        original, scripts, report = menu.inspect(pak)
+        payloads = menu.candidate(pak, original, scripts, report)
+        self.assertEqual(len(payloads), 5)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as temp:
+            local = Path(temp) / "toolkit"
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            fake = Path(temp) / "模擬 Steam インストール"
+            (fake / PAKS).mkdir(parents=True)
+            built = menu.build(local, payloads)
+            self.assertEqual(menu.build(local, payloads), built)
+            deployment.install(local, fake, built, "home", menu.PACKAGE, menu.RECEIPT)
+            target = deployment.destination(fake, menu.PACKAGE)
+            self.assertEqual(digest(target), menu.PACKAGE.sha256)
+            for path, data in payloads.items():
+                self.assertEqual(
+                    subprocess.check_output([exe, "get", target, path], timeout=30), data
+                )
+
+            updated = payloads[menu.entry(menu.SCRIPT)]
+            before, after = members(original), members(updated)
+            changed = {k for k, v in before.items() if v.read(original) != after[k].read(updated)}
+            self.assertEqual(changed, {menu_lua.DESK, menu_lua.UNUSED})
+            # Only load these exact digest-pinned chunks inside the fixture environment.
+            code = [
+                after[name].read(updated)
+                for name in (
+                    "0000_System.lua",
+                    "1000_ProxyApiWrapper.lua",
+                    "1006_Network.lua",
+                    "2000_LuaApi.lua",
+                    menu_lua.DESK,
+                )
+            ]
+            exercise(self, menu_lua.runtime(), code)
+            for code, (tag, _) in PROFILES.items():
+                old = read_export(pak, Export(*RECORDS[tag]["lobbytext"]))
+                new = payloads[menu.entry("lobbytext_" + tag)]
+                directory = members(new)
+                for name, entry in members(old).items():
+                    expected = menu_data.messages(entry.read(old), tag)
+                    if name == menu_data.SHEET:
+                        expected.update(enumerate(menu.labels(code), menu_data.FIRST_ID))
+                    self.assertEqual(menu_data.messages(directory[name].read(new), tag), expected)
+                self.assertEqual(report["languages"][code]["preserved"], 6843)
+
+            with self.assertRaises(ValueError):
+                gbc.remove(local, fake)
+            deployment.remove(local, fake, menu.PACKAGES, menu.RECEIPT)
+            self.assertFalse((local / menu.RECEIPT).exists())
+            self.assertEqual(list((fake / PAKS).iterdir()), [])
+
     def test_feedback_evidence_labels(self):
         """Check text presence only. No display or gameplay conclusions follow."""
         pak = steam_source(locate(LOCAL), full_hash=False)

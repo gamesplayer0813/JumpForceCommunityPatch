@@ -10,6 +10,7 @@ from pathlib import Path
 from . import game, gbc, packing, survey, toolchain
 from .files import LOCAL, save_json, slug
 from .i18n import select_language, tr
+from .menu_lua import STARTS
 from .platforms import require_windows11
 
 
@@ -64,6 +65,9 @@ def parser() -> argparse.ArgumentParser:
     experiment = sub("gbc")
     experiment.add_argument("action", choices=("inspect", "build", "install", "remove"))
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
+    menu = sub("menu")
+    menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play"))
+    menu.add_argument("--start", choices=tuple(STARTS), default="home", help=tr("menu_start"))
     sub("setup").add_argument("--game", type=Path, metavar="PATH", help=tr("help_game"))
     sub("doctor")
     sub("tools")
@@ -125,6 +129,10 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         game_text.execute(local, game.locate(local), args.action, args.language)
     elif args.command == "gbc":
         gbc.execute(local, game.locate(local), args.action, args.load_check)
+    elif args.command == "menu":
+        from . import menu
+
+        menu.execute(local, game.locate(local), args.action, args.start)
     elif args.command == "tools":
         toolchain.install_tools(local)
     elif args.command == "smoke":

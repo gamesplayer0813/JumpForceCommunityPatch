@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[Community feedback](feedback/README.md) · [Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Languages](docs/LANGUAGES.md) · [Report an issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
+[Quick menu](docs/MENU.md) · [Community feedback](feedback/README.md) · [Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Languages](docs/LANGUAGES.md) · [Report an issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
 
 > **Windows 11 x64 · Steam only · Existing game required**
 >
@@ -15,6 +15,10 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 > **Phase 1 · Experimental GBC candidate**
 >
 > The shared guard-break routes have been located on Steam build `8523149`. The [local builder and test plan](docs/GBC.md) are ready. Package read-back and rollback passed. The in-game effect and the first actionable frame still need confirmation. No release is available.
+
+## Quick menu and CAC profiles
+
+Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setting up the menu](docs/MENU.md). Choose offline or online play, story, missions, shop, upgrades, the J-Skill viewer or the original customization flow. Save and switch per-avatar movesets and looks locally. The game still loads its title and lobby logic. Live avatar switching and automatic equipment changes are pending. Test the menu and GBC separately.
 
 ## What we are fixing first
 

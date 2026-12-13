@@ -1,6 +1,7 @@
 """Pinned portable tools. Only install() uses the network."""
 
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -86,9 +87,13 @@ def install_tools(local: Path) -> None:
 
 
 def run(exe: Path, *args: str | Path, cwd: Path, timeout: int = 120) -> str:
+    # repak 0.2.3 otherwise writes in worker completion order. Pin the order
+    # for multi-entry builds without changing the caller's environment.
+    packing = exe.name == "repak.exe" and args[:1] == ("pack",)
     result = subprocess.run(
         [exe, *args],
         cwd=cwd,
+        env={**os.environ, "RAYON_NUM_THREADS": "1"} if packing else None,
         capture_output=True,
         timeout=timeout,
         creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),

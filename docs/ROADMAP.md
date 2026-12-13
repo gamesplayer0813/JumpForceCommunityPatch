@@ -6,6 +6,8 @@
 
 **Current priority** — [Phase 1, Guard Break Cheese](GBC.md). We have a local experiment for the Windows 11 x64 Steam build. We still need to show that the game loads it and to compare a repeatable locked break with an ordinary charged break.
 
+The [menu overhaul](MENU.md) runs alongside combat work. Keep required story scenes, save handling, ownership checks and every available counter. Verify boot and return paths, then validate same-session CAC switching and independent movesets and looks against the original inventory. A local profile change alone does not pass this test.
+
 | Order | Work | Exit condition |
 | --- | --- | --- |
 | 0 | Local development environment | The Steam layout, package checks, file comparison, synthetic V4 archive and a media round trip work. This stage is ready for testing. |

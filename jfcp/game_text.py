@@ -8,14 +8,21 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .combat import require, sha, steam_source
+from .deployment import closed_game
 from .files import read_json, save_json
 from .game import APP_ID, is_link
-from .gbc import closed_game
 from .i18n import normalize, tr
 from .text_ini import Settings
 from .text_tables import PROFILES, audit, read_language
 
 CONFIG = Path("JUMP_FORCE/Saved/Config/WindowsNoEditor/GameUserSettings.ini")
+
+
+def preferences(game: Path) -> tuple[str | None, str | None]:
+    setting = Settings.read(file_data(config_path()) or b"").language
+    manifest = game.parent.parent / f"appmanifest_{APP_ID}.acf"
+    codes = re.findall(r'"language"\s*"([^"]+)"', manifest.read_text(encoding="utf-8"), re.I)
+    return codes[-1] if codes else None, setting
 
 
 def config_path() -> Path:
@@ -161,10 +168,8 @@ def execute(local: Path, game: Path, action: str, language: str | None) -> None:
         audit(pak, local)
     elif action == "status":
         cfg = config_path()
-        setting = Settings.read(file_data(cfg) or b"").language
-        manifest = game.parent.parent / f"appmanifest_{APP_ID}.acf"
-        codes = re.findall(r'"language"\s*"([^"]+)"', manifest.read_text(encoding="utf-8"), re.I)
-        print(tr("text_status", codes[-1] if codes else tr("unknown"), setting or tr("not_set")))
+        preferred, setting = preferences(game)
+        print(tr("text_status", preferred or tr("unknown"), setting or tr("not_set")))
         print(tr("ini_location", cfg))
         print(
             tr("ini_backup_yes")

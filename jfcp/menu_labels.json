@@ -1,0 +1,116 @@
+{
+  "play": {
+    "en": "JFCP  /  Play",
+    "zh-CN": "JFCP 对战",
+    "zh-TW": "JFCP 對戰",
+    "ja": "JFCP 対戦"
+  },
+  "offline": {
+    "en": "Offline battle",
+    "zh-CN": "离线对战",
+    "zh-TW": "離線對戰",
+    "ja": "オフライン対戦"
+  },
+  "online": {
+    "en": "Online battle",
+    "zh-CN": "在线对战",
+    "zh-TW": "線上對戰",
+    "ja": "オンライン対戦"
+  },
+  "more": {
+    "en": "More",
+    "zh-CN": "更多",
+    "zh-TW": "更多",
+    "ja": "次へ"
+  },
+  "missions": {
+    "en": "Missions",
+    "zh-CN": "任务",
+    "zh-TW": "任務",
+    "ja": "ミッション"
+  },
+  "story": {
+    "en": "Continue story",
+    "zh-CN": "继续剧情",
+    "zh-TW": "繼續劇情",
+    "ja": "物語を続ける"
+  },
+  "shop": {
+    "en": "Shop",
+    "zh-CN": "商店",
+    "zh-TW": "商店",
+    "ja": "ショップ"
+  },
+  "upgrade": {
+    "en": "Upgrade",
+    "zh-CN": "强化",
+    "zh-TW": "強化",
+    "ja": "強化"
+  },
+  "avatar": {
+    "en": "Avatar & settings",
+    "zh-CN": "角色与设置",
+    "zh-TW": "角色與設定",
+    "ja": "アバターと設定"
+  },
+  "viewer": {
+    "en": "J-Skill viewer",
+    "zh-CN": "J 技能鉴赏",
+    "zh-TW": "J 技能鑑賞",
+    "ja": "Jスキル鑑賞"
+  },
+  "home": {
+    "en": "Home",
+    "zh-CN": "首页",
+    "zh-TW": "首頁",
+    "ja": "ホーム"
+  },
+  "quests": {
+    "en": "Story & missions",
+    "zh-CN": "任务与剧情",
+    "zh-TW": "任務與劇情",
+    "ja": "任務と物語"
+  },
+  "equipment": {
+    "en": "Equipment",
+    "zh-CN": "装备",
+    "zh-TW": "裝備",
+    "ja": "装備"
+  },
+  "profile": {
+    "en": "Profile",
+    "zh-CN": "个人",
+    "zh-TW": "個人",
+    "ja": "プロフィール"
+  },
+  "use_menu": {
+    "en": "Open the game menu for Avatar or System.",
+    "zh-CN": "请打开游戏菜单，选择角色或系统。",
+    "zh-TW": "請開啟遊戲選單，選擇角色或系統。",
+    "ja": "ゲームメニューからアバターか設定を選択"
+  },
+  "resume": {
+    "en": "Resume",
+    "zh-CN": "继续",
+    "zh-TW": "繼續",
+    "ja": "続行"
+  },
+  "back": {
+    "en": "Back",
+    "zh-CN": "返回",
+    "zh-TW": "返回",
+    "ja": "戻る"
+  },
+  "sign_in": {
+    "en": "Sign in through the game first.",
+    "zh-CN": "请先在游戏内登录。",
+    "zh-TW": "請先在遊戲內登入。",
+    "ja": "要ログイン"
+  },
+  "gate": {
+    "en": "Progress in the story first.",
+    "zh-CN": "请先推进剧情。",
+    "zh-TW": "請先推進劇情。",
+    "ja": "先に物語を進めてください"
+  }
+}

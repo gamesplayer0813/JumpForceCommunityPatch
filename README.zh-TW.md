@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[玩家回饋清單](feedback/README.zh-TW.md) · [路線圖](docs/ROADMAP.zh-TW.md) · [開發環境](docs/DEVELOPMENT.zh-TW.md) · [語言設定](docs/LANGUAGES.zh-TW.md) · [回報問題](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-zh-TW.yml)
+[快捷選單](docs/MENU.zh-TW.md) · [玩家回饋清單](feedback/README.zh-TW.md) · [路線圖](docs/ROADMAP.zh-TW.md) · [開發環境](docs/DEVELOPMENT.zh-TW.md) · [語言設定](docs/LANGUAGES.zh-TW.md) · [回報問題](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-zh-TW.yml)
 
 > **僅支援 Windows 11 x64 的 Steam 版，必須已擁有並安裝遊戲。**
 >
@@ -15,6 +15,10 @@
 > **第一階段已定位 GBC 判定分支，提供本機實驗建置。**
 >
 > 僅適用於 Steam 組建編號 `8523149`。已驗證本機打包、回讀和復原，尚未確認遊戲內效果和恢復行動首幀。目前沒有正式版修補程式。
+
+## 快捷選單與 CAC 預設
+
+依[選單說明](docs/MENU.zh-TW.md)設定後，按兩下 [Launch-JFCP.cmd](Launch-JFCP.cmd)。可選擇離線、線上、劇情、任務、商店、強化、J 技能鑑賞和原版角色編輯流程。不同角色的配招與外觀可以分開儲存在本機並切換。標題和背景大廳邏輯仍會載入，遊戲內即時換角與自動裝備尚未實作。選單與 GBC 請分開測試。
 
 ## 修復順序
 
