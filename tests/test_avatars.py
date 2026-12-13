@@ -84,6 +84,47 @@ class AvatarTests(unittest.TestCase):
             other.undo(record["revision"])
         self.assertEqual(other.read(), current)
 
+    def test_loadout_and_selected_presets_persist_and_undo_together(self):
+        legacy = sample()
+        self.library.save(0, legacy)
+        state = copy.deepcopy(legacy)
+        slot = state["slots"][0]
+        for group, name, items in (("moves", "训练", {"move1": 11}), ("looks", "Blue", {"top": 8})):
+            slot[group]["presets"].append({"name": name, "items": items, "notes": ""})
+            slot[group]["selected"] = name
+        slot["loadouts"] = [
+            {"name": "配套", "moves": "训练", "looks": "Blue"},
+            {"name": "旧", "moves": "コンボ", "looks": "練習"},
+        ]
+        self.library.save(1, state)
+        reopened = Library(self.local, self.catalog)
+        self.assertEqual(reopened.read()["state"], state)
+        self.assertEqual(reopened.undo(2)["state"], legacy)
+        self.assertEqual(reopened.undo(3)["state"], state)
+        self.assertEqual(reopened.read()["state"]["slots"][1], legacy["slots"][1])
+
+    def test_loadouts_validate_every_reference_within_their_own_slot(self):
+        state = sample()
+        state["slots"][0]["looks"] = collection("Other", {"top": 8})
+        before = self.library.save(0, state)
+        pair = {"name": "A", "moves": "コンボ", "looks": "練習"}
+        for bad in (
+            None,
+            {},
+            [None],
+            [pair, pair],
+            [pair, {**pair, "name": "B"}],
+            [{**pair, "looks": "Other"}],
+            [{**pair, "moves": ["コンボ"]}],
+            [{**pair, "name": " "}],
+            [{**pair, "items": {}}],
+            [{"moves": "コンボ", "name": "Missing"}],
+        ):
+            state["slots"][1]["loadouts"] = bad
+            with self.subTest(loadouts=bad), self.assertRaises(ValueError):
+                self.library.save(1, state)
+        self.assertEqual(self.library.read(), before)
+
     def test_bad_slot_ownership_mapping_cannot_cross_profiles(self):
         for key, value in (
             ("active", 5),

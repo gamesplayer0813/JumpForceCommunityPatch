@@ -106,3 +106,56 @@ test("controller shortcuts cycle profiles and each independent preset group", ()
   assert.equal(state.active, 6);
   assert.equal(menu.cycle(state, 0), null);
 });
+
+function loadoutState() {
+  return [
+    profile(1), preset("A"), preset("B"), preset("Red","looks"), preset("Blue","looks"),
+    {type:"addLoadout",name:"First",moves:"A",looks:"Red"},
+    {type:"addLoadout",name:"Second",moves:"B",looks:"Blue"},
+  ].reduce(menu.change,empty());
+}
+
+test("switching a loadout selects both groups in one action and remains local to its profile", () => {
+  let state = loadoutState();
+  const before = structuredClone(state);
+  assert.equal(menu.activeLoadout(menu.current(state)).name,"Second");
+  state = menu.change(state,menu.cycle(state,7));
+  assert.equal(menu.current(state).moves.selected,"A");
+  assert.equal(menu.current(state).looks.selected,"Red");
+  state = menu.change(state,menu.cycle(state,2));
+  assert.equal(menu.activeLoadout(menu.current(state)),undefined);
+  assert.equal(menu.cycle(state,7).name,"First");
+  assert.equal(menu.cycle(state,6).name,"Second");
+  state = menu.change(state,menu.cycle(state,6));
+  assert.deepEqual(state,before);
+  state = menu.change(state,profile(6));
+  assert.equal(menu.cycle(state,7),null);
+  assert.throws(() => menu.change(state,{type:"selectLoadout",name:"First"}));
+  state = menu.change(state,{type:"switchSlot",number:1});
+  assert.deepEqual(menu.current(state),menu.current(before));
+});
+
+test("loadout references follow renames, reject duplicates and require confirmed unlink", () => {
+  let state = loadoutState();
+  const update = {type:"editLoadout",previous:"First",name:"Renamed",moves:"B",looks:"Red"};
+  assert.throws(() => menu.change(state,{...update,looks:"Blue"}),/duplicatePair/);
+  assert.throws(() => menu.change(state,{...update,name:"Second"}),/duplicate/);
+  assert.throws(() => menu.change(state,{...update,moves:"Missing"}),/invalid/);
+  const old = state;
+  state = menu.change(state,update);
+  state = menu.change(state,{...preset("New"),type:"edit"});
+  assert.deepEqual(menu.current(state).loadouts.map(p => p.moves),["New","New"]);
+  assert.equal(menu.activeLoadout(menu.current(state)).name,"Renamed");
+  assert.deepEqual(old,loadoutState());
+  assert.throws(() => menu.change(state,{type:"drop",group:"moves"}),/invalid/);
+  const drop = menu.change(state,{type:"drop",group:"moves",unlink:true});
+  assert.equal(menu.current(drop).loadouts,undefined);
+  assert.deepEqual(menu.current(drop).looks,menu.current(state).looks);
+  state = menu.change(state,{type:"dropLoadout",name:"Renamed"});
+  assert.equal(menu.current(state).moves.selected,"New");
+  assert.equal(menu.current(state).looks.selected,"Red");
+  assert.equal(menu.current(state).looks.presets.length,2);
+  state = menu.change(state,menu.cycle(state,7));
+  assert.equal(menu.activeLoadout(menu.current(state)).name,"Second");
+  assert.equal(menu.cycle(state,7),null);
+});

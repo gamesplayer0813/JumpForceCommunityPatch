@@ -26,17 +26,35 @@ def text(value: str, length: int, *, optional=False):
     check(value.strip() == value and (optional or bool(value)))
 
 
+def validate_loadouts(loadouts, available: dict[str, set[str]]) -> None:
+    """Each loadout refers to two presets in the same slot, never to item data."""
+    check(isinstance(loadouts, list))
+    names = set()
+    pairs = set()
+    for loadout in loadouts:
+        check(isinstance(loadout, dict) and set(loadout) == {"name", *FIELDS})
+        text(loadout["name"], 40)
+        for group in FIELDS:
+            text(loadout[group], 40)
+            check(loadout[group] in available[group])
+        pair = (loadout["moves"], loadout["looks"])
+        check(loadout["name"] not in names and pair not in pairs)
+        pairs.add(pair)
+        names.add(loadout["name"])
+
+
 def validate(state: dict, catalog: Catalog) -> None:
     check(isinstance(state, dict) and set(state) == {"active", "slots"})
     slots = state["slots"]
     check(isinstance(slots, list) and len(slots) <= len(SLOT_NUMBERS))
     numbers = set()
     for slot in slots:
-        check(isinstance(slot, dict) and set(slot) == {"number", "name", *FIELDS})
+        check(isinstance(slot, dict) and set(slot) - {"loadouts"} == {"number", "name", *FIELDS})
         n = slot["number"]
         check(type(n) is int and n in SLOT_NUMBERS and n not in numbers)
         numbers.add(n)
         text(slot["name"], 40)
+        available = {}
         for group in FIELDS:
             collection = slot[group]
             check(isinstance(collection, dict) and set(collection) == {"selected", "presets"})
@@ -54,6 +72,8 @@ def validate(state: dict, catalog: Catalog) -> None:
                 check(isinstance(selected, str) and selected in names)
             else:
                 check(selected is None)
+            available[group] = names
+        validate_loadouts(slot.get("loadouts", []), available)
     active = state["active"]
     check((type(active) is int and active in numbers) if numbers else active is None)
 

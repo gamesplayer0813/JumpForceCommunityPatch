@@ -57,8 +57,10 @@ The [publisher's service notice](https://en.bandainamcoent.eu/jump-force/news/ju
 
 1. Select **Add profile** and record the number and name of an existing avatar. The launcher does not discover your save slots. It has six local slots. Each has separate movesets and looks.
 2. Set three abilities and one awakened ability, optional modifiers and J-Skills. Save the appearance separately. Search by name or ID. Use notes for colors and details that do not have editable fields. Missing names show a numeric ID.
-3. Select a saved preset or use **Save as new** with a fresh name. LB/RB switch profiles. X cycles movesets and Y cycles looks. Supported browsers offer a floating preset picker. Check it in windowed mode. Exclusive fullscreen can cover it.
-4. Changes persist in `.local/avatars.sqlite3` with one undo step. Another tab must reload if its revision is stale. Close the launcher before backing up that file.
+3. Select saved presets independently, or rename one and choose **Save as new**. Once this profile has both a moveset and a look, **Pair moves and look** lets you name a combination. Select it on the main or floating panel to switch both parts in one step. Exclusive fullscreen can hide the panel.
+4. With the launcher focused, LB/RB switch profiles, X cycles movesets, Y cycles looks and LT/RT cycle saved loadouts. A combination you have not named still keeps your two individual choices.
+5. Editing a preset updates every loadout that uses it in the same profile. Removing a loadout keeps both presets. Removing an individual preset lists any linked loadouts that will be removed with it before confirmation.
+6. Changes persist in `.local/avatars.sqlite3` with one undo step. Another tab must reload if its revision is stale. Close the launcher before backing up that file.
 
 **These choices update the local reference only.** Switching the live CAC, capturing equipped items and applying a build without returning to the title remain open work. The catalog checks avatar-eligible moves, the awakened slot and known appearance conflicts. It cannot establish ownership, body compatibility or every skill restriction. The tool never writes `JFSaveData.dat`. Do not use story equipment grants to replace an inventory-aware editor.
 

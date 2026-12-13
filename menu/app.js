@@ -47,7 +47,7 @@
     $("notice").hidden = !text;
   }
   function failure(error) {
-    const text = ["invalid", "duplicate"].includes(error.message) ? t(error.message) : error.message || t("invalid");
+    const text = ["invalid", "duplicate", "duplicatePair"].includes(error.message) ? t(error.message) : error.message || t("invalid");
     if (modal.open) {
       $("error").textContent = text;
       $("error").hidden = false;
@@ -109,10 +109,11 @@
     $("buttons").replaceChildren(button(t("cancel"), () => modal.close(), "quiet"), save);
     submit = () => task(action, pending);
   }
-  function destroy(label, action) {
+  function destroy(label, action, warning = "") {
     $("buttons").prepend(button(t("remove"), () => {
       open(t("remove"), t("remove"), () => commit(action));
       fields.append(item("strong", label), item("p", t("deleteText")));
+      if (warning) fields.append(item("p", warning));
       modal.showModal();
       $("cancel").focus();
     }, "danger"));
@@ -275,7 +276,10 @@
         if (form.reportValidity()) task(() => save("create"));
       });
       $("buttons").insertBefore(copy, $("buttons").lastElementChild);
-      destroy(preset.name, {type:"drop", group});
+      const links = (slot.loadouts || []).filter(p => p[group] === preset.name);
+      const warning = links.length ? t("unlink").replace("{n}", String(links.length)) +
+        " " + links.map(p => p.name).join(" · ") : "";
+      destroy(preset.name, {type:"drop", group, unlink:links.length > 0}, warning);
     }
     modal.showModal();
     name.focus();
@@ -310,6 +314,52 @@
     if (preset.notes) block.append(item("p", preset.notes, "details"));
     return block;
   }
+  function loadoutForm(slot, existing) {
+    const name = input(existing?.name || "");
+    const picks = {};
+    open(t(existing ? "editLoadout" : "newLoadout"), t("save"), () => commit({
+      type:existing ? "editLoadout" : "addLoadout", previous:existing?.name,
+      name:name.value, moves:picks.moves.value, looks:picks.looks.value,
+    }));
+    field(t("name"), name);
+    for (const group of ["moves","looks"]) {
+      picks[group] = field(t(group), select(slot[group].presets.map(p => [p.name,p.name]),
+        existing?.[group] ?? slot[group].selected, t(group)), true);
+    }
+    fields.append(item("p", t("loadoutInfo")), item("p", t("scope")));
+    if (existing) destroy(existing.name, {type:"dropLoadout", name:existing.name}, t("keepPresets"));
+    modal.showModal();
+    name.focus();
+  }
+  function loadoutOptions(slot) {
+    const options = slot.loadouts.map(p => [p.name, p.name]);
+    const value = model.activeLoadout(slot)?.name || "";
+    if (!value) options.unshift(["", t("customPair")]);
+    const control = select(options, value, t("loadouts"));
+    if (!value) control.options[0].disabled = true;
+    control.addEventListener("change", () => {
+      if (modal.open) { control.value = value; return; }
+      task(() => commit({type:"selectLoadout", name:control.value}));
+    });
+    return control;
+  }
+  function loadouts(slot) {
+    const block = item("div", undefined, "preset loadouts");
+    if (!slot.loadouts?.length) {
+      block.append(button(t("newLoadout"), () => loadoutForm(slot), "quiet", "plus"));
+      return block;
+    }
+    const row = item("div", undefined, "row");
+    const label = item("div", undefined, "preset-title");
+    label.append(icon("layers"), item("span", t("loadouts")));
+    const actions = item("div", undefined, "actions");
+    actions.append(button(t("newLoadout"), () => loadoutForm(slot), "square", "plus"));
+    const active = model.activeLoadout(slot);
+    if (active) actions.append(button(t("editLoadout"), () => loadoutForm(slot,active), "square", "edit"));
+    row.append(label, actions);
+    block.append(row, loadoutOptions(slot));
+    return block;
+  }
   function profiles() {
     const node = $("profiles");
     const state = stored.state;
@@ -335,7 +385,9 @@
     picker.addEventListener("change", () => task(() => commit({type:"switchSlot", number:Number(picker.value)})));
     tools.append(picker, button(t("editSlot"), () => profileForm(true), "square", "edit"));
     if (more) tools.append(button(t("addSlot"), () => profileForm(false), "square", "plus"));
-    node.append(tools, presets(slot,"moves"), presets(slot,"looks"));
+    node.append(tools);
+    if (slot.moves.selected && slot.looks.selected) node.append(loadouts(slot));
+    node.append(presets(slot,"moves"), presets(slot,"looks"));
   }
   function renderFloating() {
     if (!floating || floating.closed) return;
@@ -348,11 +400,15 @@
     body.replaceChildren(item("h2", "JFCP  /  " + t("avatars")));
     const picker = (heading, options, value, action) => {
       const control = select(options, value, heading);
-      control.addEventListener("change", () => task(() => commit(action(control.value))));
+      control.addEventListener("change", () => {
+        if (modal.open) { control.value = String(value); return; }
+        task(() => commit(action(control.value)));
+      });
       body.append(item("label", heading), control);
     };
     picker(t("slot"), stored.state.slots.map(s => [s.number, "#" + s.number + "  " + s.name]),
       slot.number, number => ({ type:"switchSlot", number:Number(number) }));
+    if (slot.loadouts?.length) body.append(item("label",t("loadouts")), loadoutOptions(slot));
     for (const group of ["moves", "looks"]) {
       const preset = model.selected(slot, group);
       if (!preset) continue;

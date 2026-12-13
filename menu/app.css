@@ -77,6 +77,8 @@ h2 { font-size:1.45rem; letter-spacing:-.02em; font-weight:750; line-height:1.22
 .preset .square { width:33px; height:33px; background:transparent; border-color:transparent }
 .preset .square:hover { border-color:#51647c }
 .preset .square svg { width:18px }
+.loadouts > .quiet { color:var(--aqua); padding:3px 0; text-align:left }
+.loadouts > select { border-color:#347467 }
 #pin { width:36px; height:36px; background:transparent }
 #pin[aria-pressed=true] { color:var(--acid) }
 .compact { padding:18px; display:block; background:#101b2b; font-size:15px }
