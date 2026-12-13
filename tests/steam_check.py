@@ -16,11 +16,32 @@ from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
 from jfcp.load_check import STAND
 from jfcp.text_ini import Settings
-from jfcp.text_tables import PROFILES, audit
+from jfcp.text_tables import PROFILES, audit, read_language
 from jfcp.toolchain import REPAK
 
 
 class SteamCheck(unittest.TestCase):
+    def test_feedback_evidence_labels(self):
+        """Check text presence only. No display or gameplay conclusions follow."""
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        ids = {
+            "E-SystemMenu": (3, 6, 8, 9, 16, 43, 48, 83, 84, 85, 86, 87, 95, 100, 101),
+            "F-BattleCounter": (6, 8, 13, 14, 15, 29, 49),
+            "P-Pause": (4, 7, 8, 14, 29, 46),
+            "D-Battle": (37, 39),
+            "R-ETC": (105, 127, 148, 151, 170),
+            "K-TipsInfo": (9, 19, 27, 28, 29, 30, 31, 45, 46),
+            "K-BattleTutorial": (1013, 1014, 2005, 3007, 3008),
+            "P-ActionInfo": (5,),
+        }
+        self.assertEqual(sum(map(len, ids.values())), 50)
+        for locale in PROFILES:
+            rows = read_language(pak, locale)
+            for table, keys in ids.items():
+                for key in keys:
+                    with self.subTest(locale=locale, table=table, key=key):
+                        self.assertTrue(rows["systemtext", table + ".stx", key])
+
     def test_installed_text_and_settings_copy_only(self):
         game = locate(LOCAL)
         pak = steam_source(game, full_hash=False)

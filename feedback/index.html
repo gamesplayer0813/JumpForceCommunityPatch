@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>JFCP · Community feedback</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="../playtest/i18n.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="labels.js"></script>
+  <script defer src="model.js"></script>
+  <script defer src="board.js"></script>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><i></i>JFCP <small data-label="heading"></small></div>
+      <div class="actions">
+        <select id="language">
+          <option value="en" lang="en">English</option>
+          <option value="zh-CN" lang="zh-CN">简体中文</option>
+          <option value="zh-TW" lang="zh-TW">繁體中文</option>
+          <option value="ja" lang="ja">日本語</option>
+        </select>
+        <a href="../playtest/index.html" data-ui="trial"></a>
+        <button id="load" data-ui="import"></button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+        <button id="save" class="primary" data-ui="export"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="intro">
+      <div><div id="build"></div><p data-ui="summary"></p></div>
+      <div class="totals" aria-live="polite">
+        <span><span data-ui="visible"></span> <b id="shown"></b></span>
+        <span><span data-ui="chosen"></span> <b id="accepted"></b></span>
+      </div>
+    </div>
+    <div class="layout">
+      <section class="panel list">
+        <div class="search"><input type="search" id="search"><button id="clear" data-ui="reset"></button></div>
+        <div id="filters"></div>
+        <div class="scroll" id="scroller">
+          <table>
+            <thead><tr><th data-col="tier"></th><th data-col="title"></th><th data-col="state"></th><th data-col="decision"></th></tr></thead>
+            <tbody id="items"></tbody>
+          </table>
+          <p id="empty" hidden data-ui="empty"></p>
+        </div>
+      </section>
+      <aside class="panel detail" id="detail">
+        <div class="heading"><span id="eyebrow"></span><div><button id="prev">←</button><button id="next">→</button></div></div>
+        <h1 id="subject"></h1>
+        <div id="context"></div>
+        <p id="reason"></p>
+        <div id="sources"></div>
+        <div class="review">
+          <h2 data-ui="team"></h2>
+          <div class="edit">
+            <label><span data-col="tier"></span><select id="tier"></select></label>
+            <label><span data-col="rank"></span><input type="number" id="rank" min="1" max="9999" step="1" required></label>
+            <label><span data-col="result"></span><select id="result"></select></label>
+            <label><span data-col="decision"></span><select id="decision"></select></label>
+          </div>
+          <label><span data-col="note"></span><textarea id="note" maxlength="4000" rows="3"></textarea></label>
+          <p class="minor" data-ui="hint"></p>
+          <button id="reset" data-ui="default"></button>
+        </div>
+      </aside>
+    </div>
+    <footer><span id="message" role="status"></span><a id="audit" data-ui="audit" href="https://github.com/gamesplayer0813/JumpForceCommunityPatch/blob/main/feedback/EVIDENCE.md" target="_blank" rel="noopener noreferrer"></a><span>JFCP · gamesplayer0813</span></footer>
+  </main>
+  <noscript>Enable JavaScript. 请启用 JavaScript。請啟用 JavaScript。JavaScript を有効にしてください。</noscript>
+</body>
+</html>

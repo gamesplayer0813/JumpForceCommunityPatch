@@ -1,0 +1,160 @@
+{
+  "counts": {
+    "input": [
+      763,
+      381,
+      22
+    ],
+    "combat": [
+      3136,
+      1248,
+      147
+    ],
+    "story": [
+      2913,
+      1120,
+      128
+    ],
+    "visual": [
+      2225,
+      760,
+      101
+    ],
+    "network": [
+      1946,
+      881,
+      103
+    ],
+    "addons": [
+      664,
+      227,
+      77
+    ],
+    "performance": [
+      517,
+      281,
+      13
+    ],
+    "roster": [
+      3718,
+      1284,
+      197
+    ],
+    "save": [
+      100,
+      62,
+      8
+    ],
+    "sound": [
+      416,
+      180,
+      16
+    ],
+    "startup": [
+      331,
+      205,
+      25
+    ],
+    "training": [
+      881,
+      441,
+      44
+    ],
+    "sale": [
+      2102,
+      986,
+      124
+    ],
+    "usability": [
+      1482,
+      748,
+      53
+    ]
+  },
+  "covered": 9061,
+  "coveredNeg": 3503,
+  "nonempty": 22439,
+  "langs": {
+    "english": 9707,
+    "schinese": 4310,
+    "spanish": 1403,
+    "german": 962,
+    "brazilian": 920,
+    "russian": 856,
+    "thai": 794,
+    "french": 769,
+    "koreana": 658,
+    "turkish": 425,
+    "tchinese": 396,
+    "italian": 283,
+    "polish": 249,
+    "latam": 188,
+    "portuguese": 116,
+    "swedish": 64,
+    "hungarian": 61,
+    "dutch": 61,
+    "czech": 47,
+    "romanian": 42,
+    "danish": 31,
+    "greek": 28,
+    "finnish": 25,
+    "norwegian": 24,
+    "vietnamese": 22,
+    "ukrainian": 16,
+    "japanese": 16,
+    "bulgarian": 16,
+    "indonesian": 1
+  },
+  "byYear": {
+    "2019": [
+      5491,
+      2081
+    ],
+    "2020": [
+      3879,
+      896
+    ],
+    "2021": [
+      8060,
+      1812
+    ],
+    "2022": [
+      3432,
+      744
+    ],
+    "2023": [
+      765,
+      186
+    ],
+    "2024": [
+      464,
+      157
+    ],
+    "2025": [
+      252,
+      80
+    ],
+    "2026": [
+      147,
+      40
+    ]
+  },
+  "dateMin": "2019-02-14",
+  "dateMax": "2026-12-12",
+  "regex": {
+    "input": "\\b(?:controller\\w*|gamepad\\w*|game pad|keyboar\\w*|keybind\\w*|key map\\w*|controlle?rs|manette\\w*|tastatur\\w*|clavier\\w*|teclado\\w*|mando|controle[rs]?|геймпад\\w*|клавиатур\\w*|klavye\\w*|padów|kontroler\\w*)\\b|手柄|手把|键位|鍵位|键盘|鍵盤|按鍵|按键|鼠标|滑鼠|キーボード|コントローラー|키보드|패드|จอย|คีย์บอร์ด",
+    "combat": "\\b(?:combat\\w*|combos?|pvp|balance\\w*|unbalanced|spam\\w*|hitbox\\w*|guardbreak\\w*|ultimates?|blockstun|counter\\w*|gameplay|mechanic\\w*|mechanik\\w*|kampf\\w*|боев\\w*|комбо\\w*|баланс\\w*|jogabilidade|jugabilidad|luta|lutas|dövüş\\w*|walka|combate)\\b|打斗|打鬥|战斗|戰鬥|格斗|格鬥|判定|反击|反擊|闪避|閃避|破防|连击|連擊|连招|連招|招式|奥义|奧義|技能|大招|平衡|戰鬪|战术|コンボ|バトル|밸런스|전투|콤보|ต่อสู้|คอมโบ",
+    "story": "\\b(?:stor(?:y|ies)\\w*|campaign\\w*|plot|mission\\w*|histoire\\w*|hist[oó]ria\\w*|campaña\\w*|trama|kampagne\\w*|storia|fabuł\\w*|hikaye\\w*|hikâye\\w*|сюжет\\w*|мисси\\w*)\\b|剧情|劇情|故事|任务|任務|主线|主線|支线|支線|ストーリー|剧情|스토리|เนื้อเรื่อง",
+    "visual": "\\b(?:graphic\\w*|grafi\\w*|gráfi\\w*|visua\\w*|animation\\w*|animaci\\w*|animação|animações|cutscene\\w*|cut scene\\w*|art style|график\\w*|анимаци\\w*)\\b|画面|畫面|动画|動畫|建模|特效|表情|画风|畫風|过场|過場|グラフィック|ムービー|그래픽|ภาพ",
+    "network": "\\b(?:online|matchmak\\w*|servers?|lag\\w*|netcode|connection\\w*|disconnect\\w*|multiplayer|connexion\\w*|multijugador|conex[aã]o|conexi[oó]n|servidor\\w*|serveur\\w*|онлайн\\w*|сервер\\w*|соединен\\w*)\\b|网络|網路|联机|聯機|连线|連線|联网|服务器|伺服器|匹配|延迟|延遲|掉线|掉線|排位|オンライン|서버|온라인|เซิร์ฟ",
+    "addons": "\\b(?:dlc\\w*|season pass|character pass|premium shop|microtransact\\w*|jf medal\\w*|pay.?to.?win|p2w|длс)\\b|季票|付费|付費|氪金|課金|角色包|パス|시즌패스",
+    "performance": "\\b(?:fps|frames?|framerate|stutter\\w*|crash\\w*|hangs?|freez\\w*|frozen|loading|load times?|slow.?mo\\w*|optimization|optimisation|optimiert\\w*|otimiza\\w*|optimiz\\w*|загруз\\w*|вылета\\w*|фпс|absturz\\w*|ladezeit\\w*|carregamento|crashea\\w*)\\b|帧率|幀率|锁帧|掉帧|掉幀|卡顿|卡頓|卡死|闪退|閃退|加载|加載|載入|读条|讀取|读取|优化|優化|慢动作|崩溃|崩潰|ロード|フリーズ|로딩|프레임|최적화|โหลด",
+    "roster": "\\b(?:character\\w*|roster|cast|fighters?|charakter\\w*|personag\\w*|personaje\\w*|personnage\\w*|personaggi\\w*|персонаж\\w*|karakter\\w*|avatar\\w*|customi[sz]\\w*|cac|postaci\\w*)\\b|角色|人物|自建|捏脸|捏臉|服装|服裝|キャラ|캐릭터|ตัวละคร",
+    "save": "\\b(?:saves?|saving|savegame\\w*|progression|cloud|savedata|save data|spielstand\\w*|sauvegard\\w*|запис\\w*|сохранени\\w*|partida guardada)\\b|存档|存檔|存盘|儲存|云同步|雲端|保存|セーブ|세이브",
+    "sound": "\\b(?:voice\\w*|sound\\w*|music\\w*|dub\\w*|subtitle\\w*|audio|language\\w*|dublagem|dublaj|tradu\\w*|subt[ií]tul\\w*|doublage|música|musique|тон|озвуч\\w*|перевод\\w*)\\b|配音|语音|語音|音效|音乐|音樂|声音|聲音|声优|聲優|字幕|翻译|翻譯|日文|日本語|音声|자막|음성",
+    "startup": "\\b(?:launch\\w*|boot\\w*|startup|starten|démarr\\w*|iniciar|start up|black screen|anti[ -]?cheat|easyanticheat|EAC|запуск\\w*|avvia\\w*|çalışm\\w*|erro(?:r|res)?|ошибк\\w*|fehler\\w*|blackscreen)\\b|启动|啟動|起動|开启|打不开|打不開|进不去|進不去|黑屏|报错|報錯|无法进入|無法進入|反作弊|실행|오류|เข้าเกม",
+    "training": "\\b(?:train(?:ing)?|tutorial\\w*|practice|unlock\\w*|grind\\w*|farm(?:ing)?|difficulty|achievements?|troph(?:y|ies)|difficulty|difficulté|dificul\\w*|level\\w*|boss\\w*|cpu|a\\.?i\\.?|ki|бот\\w*|обучен\\w*|уров\\w*)\\b|等级|等級|刷级|刷等|刷钱|教學|教程|新手|練習|练习|訓練|训练|难度|難度|解锁|解鎖|成就|奖杯|獎盃|レベル|ラスボス|레벨|난이도|튜토리얼|บอส",
+    "sale": "\\b(?:pric\\w*|refund\\w*|sale|sales|delist\\w*|removed|shutdown|shut down|relist\\w*|expensive|overpriced|costs?|waste|worth|comprar|precio\\w*|preço\\w*|dinheiro|argent|prix|teuer|kaufen|verka[uü]f\\w*|verkauf|geld|цена|денег|скидк\\w*|fiyat\\w*|paraya)\\b|售价|定价|价格|價格|價錢|退款|退钱|退錢|退費|下架|停售|停服|折扣|打折|浪费钱|高い|가격|환불|ราคา|คุ้ม",
+    "usability": "\\b(?:menu\\w*|lobby|hubs?|options?|settings?|configur\\w*|interface|ui|controls?|camera|cameras|cámara|caméra|kamera|accessibility|hintergrund|настро\\w*|камер\\w*|управлен\\w*|bug\\w*|glitch\\w*|broken|unplayable|errors?|problema\\w*|problem\\w*)\\b|菜单|選單|界面|介面|大厅|大廳|设置|設定|配置|镜头|鏡頭|视角|視角|操作|控制|玩不了|不响应|有问题|有問題|メニュー|カメラ|バグ|조작|버그|오류|ปัญหา"
+  }
+}

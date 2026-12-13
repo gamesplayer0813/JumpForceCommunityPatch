@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[ロードマップ](docs/ROADMAP.ja.md) · [開発環境](docs/DEVELOPMENT.ja.md) · [言語設定](docs/LANGUAGES.ja.md) · [不具合を報告](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-ja.yml)
+[プレイヤーの声](feedback/README.ja.md) · [ロードマップ](docs/ROADMAP.ja.md) · [開発環境](docs/DEVELOPMENT.ja.md) · [言語設定](docs/LANGUAGES.ja.md) · [不具合を報告](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-ja.yml)
 
 > **Windows 11 x64 の Steam 版専用です。事前にゲームを所有し、インストールしておく必要があります。**
 >
@@ -29,6 +29,8 @@
 ゲームのメニューと字幕は別の実験機能です。`python -m jfcp text audit` でローカルのテキスト表を確認し、`python -m jfcp text preview ja` で日本語の設定をプレビューします。ゲーム終了後に `python -m jfcp text set ja` で指定し、`python -m jfcp text restore` で戻せます。音声設定は変更しません。日本語のテキストは手元のファイルにありますが、Steam が日本語対応と表示しているのは音声のみです。[制限と確認手順](docs/LANGUAGES.ja.md)をご覧ください。
 
 ## テストへの参加
+
+まず[優先度順の報告と要望](feedback/README.ja.md)で出典、現状の見立て、次の確認事項をご覧ください。手元で [feedback/index.html](feedback/index.html) を開けば、絞り込み、並べ替え、判断の保存ができます。掲載は採用を意味しません。
 
 リポジトリをダウンロードし、同じフォルダーのファイルをそろえたまま [playtest/index.html](playtest/index.html) をブラウザーで開きます。
 

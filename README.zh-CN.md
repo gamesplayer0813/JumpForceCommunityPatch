@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[路线图](docs/ROADMAP.zh-CN.md) · [开发环境](docs/DEVELOPMENT.zh-CN.md) · [语言设置](docs/LANGUAGES.zh-CN.md) · [反馈问题](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-zh-CN.yml)
+[玩家反馈清单](feedback/README.zh-CN.md) · [路线图](docs/ROADMAP.zh-CN.md) · [开发环境](docs/DEVELOPMENT.zh-CN.md) · [语言设置](docs/LANGUAGES.zh-CN.md) · [反馈问题](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat-zh-CN.yml)
 
 > **仅支持 Windows 11 x64 的 Steam 版，必须已拥有并安装游戏。**
 >
@@ -29,6 +29,8 @@
 游戏菜单和字幕由单独的实验设置控制。运行 `python -m jfcp text audit` 核对本机文字表，用 `python -m jfcp text preview ja` 预览日文设置。退出游戏后运行 `python -m jfcp text set ja` 请求使用日文，再用 `python -m jfcp text restore` 还原。工具不修改配音设置。Steam 可能覆盖游戏的语言偏好，尤其是日文。安装包中有日文文字，但 Steam 没有把它列为可用的界面语言。详见[说明及验证步骤](docs/LANGUAGES.zh-CN.md)。
 
 ## 参与测试
+
+先查阅[按优先级整理的投诉和建议](feedback/README.zh-CN.md)。每项附证据、判断和下一步。在本机打开 [feedback/index.html](feedback/index.html) 可以筛选、重排并私下保存决定。收录不代表采纳。
 
 下载或克隆仓库后，在本机打开 [playtest/index.html](playtest/index.html)，保留同目录的脚本和样式。无需注册或安装依赖。
 

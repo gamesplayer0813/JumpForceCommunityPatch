@@ -2,7 +2,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md)
 
-[Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Languages](docs/LANGUAGES.md) · [Report an issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
+[Community feedback](feedback/README.md) · [Roadmap](docs/ROADMAP.md) · [Developer setup](docs/DEVELOPMENT.md) · [Languages](docs/LANGUAGES.md) · [Report an issue](https://github.com/gamesplayer0813/JumpForceCommunityPatch/issues/new?template=combat.yml)
 
 > **Windows 11 x64 · Steam only · Existing game required**
 >
@@ -31,6 +31,8 @@ The toolkit and [offline log](playtest/index.html) support English, Simplified C
 Game menus and subtitles have a separate experimental setting. Run `python -m jfcp text audit` to check the installed text tables, then `python -m jfcp text preview ja` to preview a Japanese setting. With the game closed, `python -m jfcp text set ja` requests Japanese text and `python -m jfcp text restore` undoes the change. The tool does not edit voice settings. Steam may override this preference. Japanese text is present locally but is not listed as a supported Steam interface. [Read the limitations and testing steps](docs/LANGUAGES.md).
 
 ## Help test
+
+Start with the [prioritized complaints and requests](feedback/README.md). Each entry has evidence, an assessment and a next check. Open [feedback/index.html](feedback/index.html) locally to filter, reorder and save private decisions. Reports are leads for testing. Inclusion does not commit the project to a change.
 
 1. Download or clone the repository. Open [playtest/index.html](playtest/index.html) from the downloaded folder in a browser. Keep the adjacent files together. The log runs offline without additional software.
 2. Enter the Steam build, team, stage and existing mods. Begin with `GBC-06` for an ordinary charged break, then try `GBC-01` with a switch. For Asta, start at `AST-07` before testing the wall or a height difference.

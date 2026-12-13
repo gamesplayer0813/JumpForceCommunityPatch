@@ -3,6 +3,9 @@
 /.venv/
 /build/
 /dist/
+/outputs/
+JFCP-Feedback*.xlsx
+jfcp-feedback-*.json
 /Saved/
 /Extracted/
 /Paks/
