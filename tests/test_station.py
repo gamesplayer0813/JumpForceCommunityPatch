@@ -103,12 +103,23 @@ class StationTests(unittest.TestCase):
         self.assertEqual(self.request("/api/close")[0], 200)
         self.assertTrue(self.app.stopping.is_set())
 
+    def test_backup_is_explicit_and_returns_no_files_or_account_information(self):
+        with patch.object(
+            station.save_copy, "capture", return_value={"sha256": "x", "bytes": 10}
+        ) as capture:
+            self.assertEqual(self.request("/api/backup", {})[0], 409)
+            capture.assert_not_called()
+            self.assertEqual(
+                self.request("/api/backup", {"confirmed": True}), (200, {"sha256": "x"})
+            )
+            capture.assert_called_once_with(self.app.local, self.app.game)
+
     def test_install_and_remove_require_confirmation_and_matching_state(self):
         for body in ({}, {"confirmed": True}, {"confirmed": 1, "installed": None}):
             self.assertEqual(self.request("/api/launch", body)[0], 409)
         self.launch.assert_not_called()
         payload = {"confirmed": True, "installed": None, "route": "offline"}
-        self.assertEqual(self.request("/api/launch", payload), (200, {"installed": "offline"}))
+        self.assertEqual(self.request("/api/launch", payload), (200, {"installed": None}))
         self.launch.assert_called_once_with(self.app.local, self.app.game, "offline", None)
         with patch.object(station.launch, "installed", return_value="offline"):
             self.assertEqual(self.request("/api/status"), (200, {"installed": "offline"}))

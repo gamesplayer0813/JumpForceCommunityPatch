@@ -4,6 +4,8 @@
 
 [首页](../README.zh-CN.md) · [测试计划](ROADMAP.zh-CN.md) · [语言设置](LANGUAGES.zh-CN.md)
 
+> **Steam 3.02 实测结果**。未签名的菜单 PAK 导致客户端在运行 Lua 前退出。散装文件测试仍显示原版选人页和 3D 大厅。工具已阻止安装未签名包，包括 GBC 和站姿检查。请勿手工复制生成的 PAK 到游戏目录。旧版用户请退出游戏后按实际安装项目运行 `python -m jfcp menu remove` 或 `python -m jfcp gbc remove`。
+
 ## Windows 11 x64
 
 仅支持 Windows 11 x64 客户端和已拥有、已安装的 Steam 版 JUMP FORCE。项目不提供游戏文件、DLC 或 DLC 角色解锁器。使用 DLC 需要对应的 Steam 权限。
@@ -29,7 +31,7 @@ python -m jfcp snapshot
 
 ## 命令
 
-以下命令均以 `python -m jfcp` 开头。只有 `gbc install` 和 `gbc remove` 改动游戏安装目录。`text set` 和 `text restore` 只管理用户文字偏好。工具不会启动游戏。
+只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。
 
 | 命令 | 功能 |
 | --- | --- |
@@ -47,7 +49,7 @@ python -m jfcp snapshot
 | `gbc inspect` | 检查固定版本的共享战斗数据和两条破防路径。 |
 | `gbc build` | 核对源包哈希并生成本机实验包。 |
 | `gbc build --load-check` | 单独生成待机姿势检查包。 |
-| `gbc install` / `gbc remove` | 关闭游戏后安装或移除 [GBC 实验包](GBC.zh-CN.md)。 |
+| `gbc remove` / `menu remove` | 只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。 |
 
 创建或对照快照前退出游戏并等 Steam 更新完毕。快照包含现有模组，不能替代备份。主动升级后可用 `snapshot after-update` 创建新基准。
 
@@ -79,7 +81,7 @@ python -m jfcp snapshot
 
 运行 `python -m jfcp pack gbc-01`。允许独立的 `.uasset`，但 `.uexp`、`.ubulk` 必须有同名主文件。请带齐配套资源。工具无法推断所有依赖关系或验证资源内部功能，会拒绝无关文件、空文件和链接。
 
-`pack` 输出到 `.local/builds/`，使用 V4 格式和 `../../../` 挂载点，附带文件哈希清单。输入变化会产生新的构建。它不会自动安装。GBC 专用构建器允许一个已核对的资源，[菜单构建器](MENU.zh-CN.md)允许五个。两者都会核对原包，分别记录还原信息。请一次只测试一种。
+`pack` 输出到 `.local/builds/`，使用 V4 格式和 `../../../` 挂载点，附带文件哈希清单。输入变化会产生新的构建。它不会自动安装。只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。
 
 ## 开发者检查
 

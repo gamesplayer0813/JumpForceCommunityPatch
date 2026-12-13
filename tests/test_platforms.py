@@ -61,6 +61,7 @@ class PlatformsTests(unittest.TestCase):
                 "gbc inspect",
                 "menu inspect",
                 "menu play",
+                "menu backup",
                 "menu build --start offline",
                 "menu install",
                 "menu remove",

@@ -121,6 +121,8 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
         closed_game()
         remove(local, game)
         return
+    if action == "install":
+        deployment.require_unsigned_support(game)
     pak = steam_source(game, full_hash=action != "inspect")
     kind = "load-check" if load_check else "gbc"
     candidate, report = inspect(pak, load_check)

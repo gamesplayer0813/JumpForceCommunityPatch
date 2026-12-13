@@ -12,13 +12,11 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 
 **Project lead** — [gamesplayer0813](https://github.com/gamesplayer0813) sets the priorities and makes gameplay decisions. **OpenAI Codex is currently doing the development work**, including the tooling, tests and documentation. Other AI assistants may contribute in the future.
 
-> **Phase 1 · Experimental GBC candidate**
->
-> The shared guard-break routes have been located on Steam build `8523149`. The [local builder and test plan](docs/GBC.md) are ready. Package read-back and rollback passed. The in-game effect and the first actionable frame still need confirmation. No release is available.
+> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
 
 ## Quick menu and CAC profiles
 
-Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setting up the menu](docs/MENU.md). Choose offline or online play, story, missions, shop, upgrades, the J-Skill viewer or the original customization flow. Save and switch per-avatar movesets and looks locally. The game still loads its title and lobby logic. Live avatar switching and automatic equipment changes are pending. Test the menu and GBC separately.
+Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setup](docs/MENU.md). Browse the modes, back up the last saved game and keep independent local movesets and looks per avatar. Steam starts the original game. You still select the avatar and visit counters inside the game. Live CAC swapping, automatic equipment and the guard-break fix are pending.
 
 ## What we are fixing first
 
@@ -60,7 +58,7 @@ python -m jfcp gbc build
 
 Setup finds the Steam installation, verifies portable tool downloads and tests V4 packaging using synthetic data. The snapshot reads the entire installation once. A later `python -m jfcp verify` detects changed, missing or added files.
 
-These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. The `gbc install` and `gbc remove` commands manage the GBC test package. GBC commands leave the game closed. The separate menu launcher requests a Steam start after confirmation. The tools leave the original files and anti-cheat configuration alone. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
+These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. Use `gbc remove` to remove a previously recorded GBC test package. GBC commands leave the game closed. The separate menu launcher requests a Steam start after confirmation. The tools leave the original files and anti-cheat configuration alone. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
 
 ## Credit and reuse
 

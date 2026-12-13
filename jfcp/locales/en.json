@@ -223,7 +223,7 @@
   "not_set": "not set",
   "text_caveat": "Text only. Voice settings stay unchanged. Steam may override this preference. In-game rendering, especially Japanese, needs testing.",
   "text_fonts": "System font references {0}/2.",
-  "help_menu": "Inspect, build or roll back the experimental Steam menu.",
+  "help_menu": "Launch, inspect, build or remove the Steam menu and back up the last local save.",
   "menu_layout": "Unexpected menu resources for this Steam build.",
   "menu_room": "The menu cannot fit the original export length.",
   "menu_labels": "Invalid or conflicting menu labels.",
@@ -249,5 +249,10 @@
   "menu_steam": "Steam could not be opened. The game has not been launched.",
   "menu_request": "Invalid request. Reopen the local launch menu.",
   "menu_language": "Lobby language {0} is missing the new menu labels. Choose English, Simplified Chinese, Traditional Chinese or Japanese before installing.",
-  "gbc_coverage": "{0} character tables, {1} rows. {2} break rows omit guard-stun selector 0 and {3} other rows use it."
+  "gbc_coverage": "{0} character tables, {1} rows. {2} break rows omit guard-stun selector 0 and {3} other rows use it.",
+  "save_missing": "No unique JUMP FORCE save for this installation's last Steam user was found.",
+  "save_unstable": "The save is changing or has an unexpected size. Retry after the save icon disappears.",
+  "save_storage": "Could not verify the local backup. Existing copies were left alone.",
+  "save_copied": "Verified the last on-disk game save in {0}. Changes still in memory are excluded.",
+  "signed_steam": "Steam 3.02 requires signed packages. An unsigned test package caused a startup crash. Installation is blocked. Remove old JFCP packages before playing."
 }

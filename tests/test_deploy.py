@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 from jfcp import gbc
 from jfcp.files import digest, read_json, save_json
-from jfcp.game import PAKS
+from jfcp.game import PACKAGES, PAKS, SHIPPING
 
 
 class DeployTests(unittest.TestCase):
@@ -41,6 +41,28 @@ class DeployTests(unittest.TestCase):
         self.assertFalse(self.target.exists())
         self.assertFalse(self.receipt.exists())
         self.assertEqual(unrelated.read_text(), "keep")
+
+    def test_signed_steam_install_rejects_unsigned_paks_without_writes(self):
+        for item in (
+            self.game / SHIPPING,
+            (self.game / PAKS / sorted(PACKAGES)[0]).with_suffix(".sig"),
+        ):
+            item.parent.mkdir(parents=True, exist_ok=True)
+            item.write_bytes(b"retail marker")
+            with self.assertRaisesRegex(ValueError, "signed"):
+                gbc.install(self.local, self.game, self.source)
+            self.assertFalse(self.target.parent.exists())
+            self.assertFalse(self.receipt.exists())
+            item.unlink()
+
+    def test_signed_build_can_still_roll_back_an_older_install(self):
+        gbc.install(self.local, self.game, self.source)
+        marker = self.game / SHIPPING
+        marker.parent.mkdir(parents=True)
+        marker.write_bytes(b"retail marker")
+        gbc.remove(self.local, self.game)
+        self.assertFalse(self.receipt.exists())
+        self.assertFalse(self.target.exists())
 
     def test_preserves_preexisting_directory(self):
         for preexisting in (False, True):

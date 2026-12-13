@@ -1,10 +1,7 @@
-"""User-initiated Steam launches. Only a known, receipt-backed menu can be exchanged."""
+"""Launch the installed game without installing an unsigned package."""
 
 import os
-import shutil
-from dataclasses import replace
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
 from . import deployment, gbc, menu
 from .combat import require, steam_source
@@ -54,38 +51,10 @@ def start_steam():
 
 
 def launch(local: Path, game: Path, route: str, expected: str | None):
-    """The client explicitly confirms both the current package and the new route."""
+    """A route selects a guide only. Never install an override on Steam 3.02."""
     require(isinstance(route, str) and route in menu.PACKAGES, tr("menu_request"))
+    require(expected is None and installed(local, game) is None, tr("menu_other"))
     deployment.closed_game()
-    before = installed(local, game)
-    require(before == expected, tr("wrong_receipt"))
-    check_isolated(local, game, before)
-    pak = steam_source(game, full_hash=True)
-    menu.check_language(game)
-    package = menu.PACKAGES[route]
-    if before != route or digest(deployment.destination(game, package)) != package.sha256:
-        original, ids, report = menu.inspect(pak)
-        source = menu.build(local, menu.candidate(pak, original, ids, report, route), route)
-        # A build can take several seconds. Check state again before changing files.
-        deployment.closed_game()
-        require(installed(local, game) == before, tr("wrong_receipt"))
-        check_isolated(local, game, before)
-        with TemporaryDirectory(dir=local) as temp:
-            if before:
-                old = menu.PACKAGES[before]
-                backup = Path(temp) / old.filename
-                shutil.copyfile(deployment.destination(game, old), backup)
-                checksum = digest(backup)
-                require(old.recognizes(checksum), tr("altered"))
-                old = replace(old, sha256=checksum)
-                deployment.remove(local, game, menu.PACKAGES, menu.RECEIPT)
-            try:
-                deployment.install(local, game, source, route, package, menu.RECEIPT)
-            except (OSError, ValueError):
-                if before:
-                    deployment.install(local, game, backup, before, old, menu.RECEIPT)
-                raise
-    require(installed(local, game) == route, tr("wrong_receipt"))
-    # Keep the recorded install if the Steam URL handler fails so it remains
-    # removable, even on a delayed or ambiguous handoff to the client.
+    steam_source(game, full_hash=False)
+    check_isolated(local, game, None)
     start_steam()

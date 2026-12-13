@@ -6,6 +6,8 @@
 
 **实验功能**。仅适用于已拥有并安装 Windows 11 x64 Steam 版 JUMP FORCE 的玩家，应用 ID `816020`，构建号 `8523149`。不提供游戏文件、DLC、角色解锁器、密钥或现成游戏包。请勿分享本机生成的 PAK。
 
+> **Steam 3.02 实测结果**。未签名的菜单 PAK 导致客户端在运行 Lua 前退出。散装文件测试仍显示原版选人页和 3D 大厅。工具已阻止安装未签名包，包括 GBC 和站姿检查。请勿手工复制生成的 PAK 到游戏目录。旧版用户请退出游戏后按实际安装项目运行 `python -m jfcp menu remove` 或 `python -m jfcp gbc remove`。
+
 ## 要验证的假设
 
 如果前一次防御仍限制行动，蓄力攻击不能破防。防守方刚恢复行动，正常破防应立即恢复。
@@ -38,37 +40,9 @@ python -m jfcp gbc inspect
 python -m jfcp gbc build
 ```
 
-`inspect` 核对 Steam 清单、主程序、包信息和78 个条目哈希，摘要写入 `.local/reports/gbc-inspect.json`。`build` 还会校验整个源包，生成 `.local/builds/JFCP_GBC_2_P.pak` 和 `.local/reports/gbc.json`，均不会改动游戏目录。
+`inspect` 核对 Steam 清单、主程序、包信息和 78 个条目哈希，摘要写入 `.local/reports/gbc-inspect.json`。`build` 还会校验整个源包，生成 `.local/builds/JFCP_GBC_2_P.pak` 和 `.local/reports/gbc.json`，均不会改动游戏目录。
 
-### 先验证加载
-
-在离线训练中观察无输入时的待机姿势，记下角色与站姿，退出游戏。
-
-```powershell
-python -m jfcp gbc build --load-check
-python -m jfcp gbc install --load-check
-```
-
-[加载检查包](../jfcp/load_check.py)采用相同的覆盖路径，只修改 `common_000_stand.flw` 中三个引用，让共享待机动作使用现有防御循环。**不包含 GBC 改动**。同一角色不按任何键观察，不记录战斗成绩。
-
-退出后执行 `python -m jfcp gbc remove`，重测原始站姿。如果仅在检查包下发生变化，就有证据支持覆盖包被加载。部分角色有独立的待机动作，请至少尝试两个基础角色。都不变时应记录「加载未确认」，不能直接断定 GBC 方案无效。
-
-### 验证候选包
-
-先在没有实验包的环境中记录 A 组。退出游戏，执行下列命令核对源文件、重新构建并在 `JUMP_FORCE/Content/Paks/~mods/` 下新增一个文件。
-
-```powershell
-python -m jfcp gbc install
-```
-
-保留 `.local/gbc-install.json` 直到移除。检测到其他 PAK、游戏仍在运行或目标已存在时会拒绝安装。工具不覆盖原始文件，不生成签名，不修改启动器、反作弊或 DLC 权限。**只做离线测试**。游戏拒绝加载时请退出并移除实验包。
-
-```powershell
-python -m jfcp gbc remove
-python -m jfcp verify
-```
-
-两种实验包互斥。移除前检查安装记录、包类型和哈希，拒绝处理未知或已改动的文件。记录丢失时，关闭游戏，按文末 SHA-256 核对 `JUMP_FORCE/Content/Paks/~mods/` 下的文件，只把已确认的实验文件移出游戏目录。不要替换或移除原版 `pakchunk` 或 `.sig` 文件。
+尚未确认可用的安装方式。本轮只在临时目录验证了站姿检查与 GBC 数据。不要把这两种包手动装到真实游戏里。旧版用户保留安装记录，可用 `python -m jfcp gbc remove` 移除。共享和角色攻击表检查均为只读。
 
 ## 数据位置
 

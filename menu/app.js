@@ -142,7 +142,8 @@
     $("remove").hidden = !installed;
     $("remove").title = t("restore");
     $("installState").textContent = installed ? t("installed") + " · " + t(installed) : t("uninstalled");
-    $("launch").disabled = !token;
+    $("launch").disabled = !token || !!installed;
+    $("backup").disabled = !token;
   }
   function choose(route, focus=false) {
     index = route;
@@ -167,15 +168,14 @@
     choose(index);
   }
   function launch() {
-    if (busy || !token || modal.open) return;
+    if (busy || !token || installed || modal.open) return;
     const route = routes[index];
     open(t("launch"), t("launch"), async () => {
       try {
         const data = await request("launch", {language, route, installed, confirmed: true});
         installed = data.installed;
       } catch (error) {
-        // The Steam handler can fail after a successful install. Keep Remove
-        // reachable without requiring a page refresh.
+        // An older JFCP install in another tab may need removal.
         const current = await request("status", {language}).catch(() => null);
         if (current) {
           installed = current.installed;
@@ -429,6 +429,15 @@
   $("language").addEventListener("change", event => task(() => initialize(event.target.value)));
   $("launch").addEventListener("click", launch);
   $("remove").addEventListener("click", removePatch);
+  $("backup").addEventListener("click", () => {
+    open(t("backup"), t("backup"), async () => {
+      const result = await request("backup", {language, confirmed:true});
+      modal.close();
+      notify(t("backupDone") + " · .local/save-backups/" + result.sha256.slice(0, 12) + "…");
+    }, "busy");
+    fields.append(item("p", t("backupInfo")));
+    modal.showModal();
+  });
   $("pin").addEventListener("click", togglePanel);
   $("undo").addEventListener("click", () => task(() => commit({type:"undo"})));
   $("cancel").addEventListener("click", () => modal.close());

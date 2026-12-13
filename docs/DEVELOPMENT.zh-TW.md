@@ -4,6 +4,8 @@
 
 [首頁](../README.zh-TW.md) · [測試計劃](ROADMAP.zh-TW.md) · [語言設定](LANGUAGES.zh-TW.md)
 
+> **Steam 3.02 實測結果**。未簽章的選單 PAK 導致用戶端在執行 Lua 前退出。獨立檔案測試仍顯示原版選角畫面和 3D 大廳。工具已阻止安裝未簽章套件，包括 GBC 和站姿檢查。請勿手動複製產生的 PAK 到遊戲目錄。舊版使用者請退出遊戲後依安裝項目執行 `python -m jfcp menu remove` 或 `python -m jfcp gbc remove`。
+
 ## Windows 11 x64
 
 僅支援 Windows 11 x64 客戶端和已擁有、已安裝的 Steam 版 JUMP FORCE。專案不提供遊戲檔案、DLC 或 DLC 角色解鎖器。使用 DLC 需要對應的 Steam 許可權。
@@ -29,7 +31,7 @@ python -m jfcp snapshot
 
 ## 命令
 
-以下命令均以 `python -m jfcp` 開頭。只有 `gbc install` 和 `gbc remove` 改動遊戲安裝資料夾。`text set` 和 `text restore` 只管理使用者文字偏好。工具不會啟動遊戲。
+唯讀檢查、本機研究建置和移除有記錄的舊套件。Steam 簽章版本已停用安裝。
 
 | 命令 | 功能 |
 | --- | --- |
@@ -47,7 +49,7 @@ python -m jfcp snapshot
 | `gbc inspect` | 檢查固定版本的共享戰鬥資料和兩條破防路徑。 |
 | `gbc build` | 核對源包雜湊並生成本機實驗包。 |
 | `gbc build --load-check` | 單獨生成待機姿勢檢查包。 |
-| `gbc install` / `gbc remove` | 關閉遊戲後安裝或移除 [GBC 實驗包](GBC.zh-TW.md)。 |
+| `gbc remove` / `menu remove` | 唯讀檢查、本機研究建置和移除有記錄的舊套件。Steam 簽章版本已停用安裝。 |
 
 建立或對照快照前關閉遊戲並等 Steam 更新完畢。快照包含現有模組，不能替代備份。主動升級後可用 `snapshot after-update` 建立新基準。
 
@@ -79,7 +81,7 @@ python -m jfcp snapshot
 
 執行 `python -m jfcp pack gbc-01`。允許獨立的 `.uasset`，但 `.uexp`、`.ubulk` 必須有同名主檔案。請帶齊配套資源。工具無法推斷所有依賴關係或驗證資源內部功能，會拒絕無關檔案、空檔案和連結。
 
-`pack` 輸出到 `.local/builds/`，使用 V4 格式和 `../../../` 掛載點，附帶檔案雜湊清單。輸入變化會產生新的建置。它不會自動安裝。GBC 專用建置器允許一個已核對的資源，[選單建置器](MENU.zh-TW.md)允許五個。兩者都會核對原始套件，分別記錄還原資訊。請一次只測試一種。
+`pack` 輸出到 `.local/builds/`，使用 V4 格式和 `../../../` 掛載點，附帶檔案雜湊清單。輸入變化會產生新的建置。它不會自動安裝。唯讀檢查、本機研究建置和移除有記錄的舊套件。Steam 簽章版本已停用安裝。
 
 ## 開發者檢查
 

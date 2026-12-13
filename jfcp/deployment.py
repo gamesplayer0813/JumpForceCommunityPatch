@@ -93,10 +93,19 @@ def closed_game() -> None:
     require(b"jump_force" not in tasks.stdout.lower(), tr("close_game"))
 
 
+def require_unsigned_support(game: Path) -> None:
+    """Block unsigned PAKs on the signed retail client, including missing companions."""
+    from .game import SHIPPING
+
+    signed = any((game / PAKS / name).with_suffix(".sig").exists() for name in PACKAGES)
+    require(not signed and not (game / SHIPPING).exists(), tr("signed_steam"))
+
+
 def install(
     local: Path, game: Path, source: Path, kind: str, package: Package, receipt_name: str
 ) -> None:
     """Never overwrite an existing package, even one with the same name."""
+    require_unsigned_support(game)
     target = destination(game, package)
     receipt = local / receipt_name
     require(not receipt.exists() and not receipt.is_symlink(), tr("already_installed"))

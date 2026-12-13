@@ -4,6 +4,8 @@
 
 [Home](../README.md) · [Test plan](ROADMAP.md)
 
+> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+
 ## Windows 11 x64
 
 Only the Windows 11 x64 Steam version of **JUMP FORCE** is supported. You must already own and install it through Steam. This project provides no game files, DLC, or DLC character unlocker. Your Steam account must own any DLC you use.
@@ -29,7 +31,7 @@ Use `--lang en`, `--lang zh-CN`, `--lang zh-TW` or `--lang ja` for the toolkit. 
 
 ## Commands
 
-Run `python -m jfcp` followed by a command below. Only `gbc install` and `gbc remove` change the contents of the game directory. The toolkit never launches the game.
+Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build.
 
 | Command | Purpose |
 | --- | --- |
@@ -47,7 +49,7 @@ Run `python -m jfcp` followed by a command below. Only `gbc install` and `gbc re
 | `gbc inspect` | Check the pinned local Steam combat exports and examine both break routes. |
 | `gbc build` | Check the source archive hash and build a private, local-only experiment. |
 | `gbc build --load-check` | Build a separate idle-pose diagnostic to check the override path before testing the GBC candidate. |
-| `gbc install` / `gbc remove` | Explicitly deploy or undo just the [GBC experiment](GBC.md) with the game closed. |
+| `gbc remove` / `menu remove` | Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build. |
 
 Close the game and let Steam finish updates before taking or comparing snapshots. A snapshot records the starting state, including existing mods. It cannot restore lost data. Back up anything irreplaceable separately before manual experiments. Use `snapshot after-update` for a new reference after an intentional update.
 
@@ -86,7 +88,7 @@ python -m jfcp pack gbc-01
 
 A standalone `.uasset` is allowed. A `.uexp` or `.ubulk` needs its sibling `.uasset`. Include every required sidecar for the specific asset. The packer cannot infer missing dependencies or validate cooked asset semantics. It rejects unrelated files, empty files and linked entries.
 
-The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. The GBC builder allows one pinned export and the [menu builder](MENU.md) allows five. Both validate the original package and use separate rollback receipts. Test them one at a time.
+The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build.
 
 ## Contributor checks
 

@@ -163,6 +163,13 @@ def build(local: Path, payloads: dict[str, bytes], start: str = "home") -> Path:
 
 def execute(local: Path, game: Path, action: str, start: str = "home") -> None:
     require(start == "home" or action in ("build", "install"), tr("menu_start_action"))
+    if action == "backup":
+        from . import save_copy
+
+        steam_source(game, full_hash=False)
+        result = save_copy.capture(local, game)
+        print(tr("save_copied", local / save_copy.FOLDER / result["sha256"]))
+        return
     if action == "play":
         from .station import play
 
@@ -173,6 +180,8 @@ def execute(local: Path, game: Path, action: str, start: str = "home") -> None:
         deployment.closed_game()
         deployment.remove(local, game, PACKAGES, RECEIPT)
         return
+    if action == "install":
+        deployment.require_unsigned_support(game)
     pak = steam_source(game, full_hash=action != "inspect")
     original, scripts, report = inspect(pak)
     print(

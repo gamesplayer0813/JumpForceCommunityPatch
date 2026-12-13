@@ -6,6 +6,8 @@
 
 **Experimental.** You must already own and install the Windows 11 x64 Steam version of JUMP FORCE. The current profile targets Steam app `816020`, build `8523149`. No game files, DLC, character unlockers, keys or prebuilt game packages are provided. Do not share the generated PAK.
 
+> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+
 ## What the experiment tests
 
 A charged attack should never break guard if an earlier block still prevents action. Once the defender can act, the ordinary guard-break decision should apply immediately.
@@ -40,37 +42,7 @@ python -m jfcp gbc build
 
 `inspect` checks the Steam manifest, shipping binary, package metadata and all 78 export hashes. It writes a summary to `.local/reports/gbc-inspect.json`. `build` also checks the entire source PAK and generates `.local/builds/JFCP_GBC_2_P.pak` with a private report in `.local/reports/gbc.json`. Both commands leave the game untouched.
 
-### Isolate package loading
-
-First observe a fighter standing still in offline training, with no guard input. Record the fighter and the normal idle pose. Exit the game. Use this separate diagnostic before attributing any result to the GBC candidate.
-
-```powershell
-python -m jfcp gbc build --load-check
-python -m jfcp gbc install --load-check
-```
-
-The [load check](../jfcp/load_check.py) uses the same export path but changes only three references in `common_000_stand.flw`. It selects the existing guard loop in place of the shared standing loop. It contains **no GBC edit**. Use the same fighter and watch without pressing anything. Do not score any combat trials with this package.
-
-Exit the game, run `python -m jfcp gbc remove`, and repeat the original idle observation. A change confined to the diagnostic run supports the loading hypothesis. A fighter with its own idle flow can give an inconclusive result. Try a second base-game fighter before investigating the package path. If neither changes, treat loading as unconfirmed. Do not assume a failed gameplay fix.
-
-### Test the GBC candidate
-
-For an **offline** A/B test, first collect a baseline with no experiment installed. Exit the game. The following command rebuilds and verifies the package before adding a single file to `JUMP_FORCE/Content/Paks/~mods/`.
-
-```powershell
-python -m jfcp gbc install
-```
-
-Keep `.local/gbc-install.json` until the experiment is removed. The installer refuses extra PAKs, a running game or an existing destination. It does not replace a retail file, create a signature, change the launcher, change anti-cheat or affect DLC entitlements. If the game refuses the package, exit and remove it. Do not use this experiment in online play.
-
-After testing, close the game and run
-
-```powershell
-python -m jfcp gbc remove
-python -m jfcp verify
-```
-
-The two packages are mutually exclusive. Removal checks the recorded installation, package type and archive hash. It refuses to remove unknown or modified files. If the receipt was lost, close the game, compare the file under `JUMP_FORCE/Content/Paks/~mods/` against the matching SHA-256 below, and move only that verified experimental file outside the game folder. Never replace or remove the retail `pakchunk` or `.sig` files.
+No supported deployment path has been confirmed. The locally generated loading diagnostic and GBC data were checked in disposable directories only during this run. Do not try to force these packages into a live installation. Retain the receipt and use `python -m jfcp gbc remove` if an old build was installed. The shared and character-specific action surveys are read-only.
 
 ## Data map
 

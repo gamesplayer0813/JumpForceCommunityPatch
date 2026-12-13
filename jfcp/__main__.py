@@ -66,7 +66,7 @@ def parser() -> argparse.ArgumentParser:
     experiment.add_argument("action", choices=("inspect", "build", "install", "remove"))
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
     menu = sub("menu")
-    menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play"))
+    menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play", "backup"))
     menu.add_argument("--start", choices=tuple(STARTS), default="home", help=tr("menu_start"))
     sub("setup").add_argument("--game", type=Path, metavar="PATH", help=tr("help_game"))
     sub("doctor")
