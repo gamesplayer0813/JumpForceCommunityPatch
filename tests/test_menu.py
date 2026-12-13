@@ -4,8 +4,9 @@ import importlib.util
 import struct
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
-from jfcp import menu, menu_data, menu_lua
+from jfcp import menu, menu_data, menu_lua, text_lookup
 from jfcp.combat import members
 from jfcp.text_tables import PROFILES
 
@@ -36,6 +37,65 @@ def binder(items):
     body = head + table + names + bodies + b"\xc1\x83\x2a\x9e"
     struct.pack_into("<I", body, 12, len(body) - 24)
     return bytes(body)
+
+
+class LookupTests(unittest.TestCase):
+    def setUp(self):
+        self.pak = Path("synthetic.pak")
+        self.lookup = text_lookup.TextLookup(self.pak)
+
+    def test_match_by_sheet_and_id_across_languages_with_blank_lines_and_wrapping(self):
+        labels = {"EN": "Test\nRoom", "CN": "测试空间", "TW": "", "JA": "テストルーム"}
+        versions = [
+            binder(
+                {
+                    "first.stx": (1, sheet({7: labels[tag], 8: ""}, tag)),
+                    "other.stx": (2, sheet({7: "testroom 2", 8: "A testroom"}, tag)),
+                }
+            )
+            for tag, _ in PROFILES.values()
+        ]
+        with (
+            patch.dict(text_lookup.GROUPS, systemtext=2),
+            patch.object(text_lookup, "read_export", side_effect=versions) as read,
+        ):
+            result = self.lookup.search("systemtext", "ＴＥＳＴ room")
+            self.assertEqual(result["count"], 3)
+            first = result["matches"][0]
+            self.assertEqual((first["sheet"], first["id"]), ("first", 7))
+            self.assertEqual(first["text"], dict(zip(PROFILES, labels.values(), strict=True)))
+            for term in ("テスト", "测试", "ﾃｽﾄﾙｰﾑ"):
+                self.assertEqual(self.lookup.search("systemtext", term)["matches"], [first])
+            self.assertEqual([m["id"] for m in result["matches"]], [7, 7, 8])
+            self.assertEqual(read.call_count, 4)
+
+    def test_group_change_rebuilds_the_index_and_mismatched_ids_do_not_replace_it(self):
+        def source(pak, code, group):
+            self.assertEqual(pak, self.pak)
+            if group == "voicetext" and code == "ja":
+                return {("missing.stx", 1): "unknown"}
+            return {("table.stx", n): group + str(n) for n in range(20)}
+
+        with patch.object(text_lookup, "read_group", side_effect=source) as read:
+            result = self.lookup.search("lobbytext", "lobby")
+            self.assertEqual(result["count"], 20)
+            self.assertEqual(len(result["matches"]), text_lookup.MAX_MATCHES)
+            with self.assertRaises(ValueError):
+                self.lookup.search("voicetext", "unknown")
+            self.assertEqual(self.lookup.search("lobbytext", "lobby"), result)
+            self.assertEqual(read.call_count, 8)
+            self.assertEqual(self.lookup.search("systemtext", "lobby")["matches"], [])
+            self.assertEqual(self.lookup.search("trial_voicetext", "missing")["count"], 0)
+
+    def test_invalid_query_or_category_cannot_trigger_a_read(self):
+        with patch.object(text_lookup, "read_export") as read:
+            for query in (None, 2, "   ", "", "\t", "ab\0c", "1" * 97, "\udcff"):
+                with self.subTest(query=query), self.assertRaises(ValueError):
+                    self.lookup.search("systemtext", query)
+            for group in ("unknown", "../files", [], 4, None):
+                with self.subTest(group=group), self.assertRaises(ValueError):
+                    self.lookup.search(group, "test")
+            read.assert_not_called()
 
 
 class MenuDataTests(unittest.TestCase):

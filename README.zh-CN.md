@@ -18,6 +18,8 @@
 
 按[说明](docs/MENU.zh-CN.md)配置后，双击 [Launch-JFCP.cmd](Launch-JFCP.cmd) 可查看模式指引、备份游戏存档、按角色保存和切换本机配招与外观。启动器通过 Steam 打开原版。游戏中仍要选人、前往柜台。游戏内直接换角、自动套用预设和 GBC 修复尚未生效。
 
+本机档案支持将配招和外观组合成一套，一次切换。「文字对照」可查阅已安装游戏中同一菜单或字幕的四种文字，包括日文。
+
 [缩短开场影片](docs/MENU.zh-CN.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
 ## 修复顺序

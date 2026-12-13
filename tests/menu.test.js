@@ -22,6 +22,7 @@ test("all four UI languages cover the routes, inputs, dialogs and hints", () => 
     ...Array.from(html.matchAll(/data-(?:t|hint)="([^"]+)"/g), m => m[1]),
     ...Array.from(app.matchAll(/\bt\("([^"]+)"\)/g), m => m[1]),
     ...Object.values(menu.fields).flatMap(fields => Object.values(fields)),
+    "systemtext", "lobbytext", "voicetext", "trial_voicetext",
     ...menu.routes, ...menu.routes.map(r => r + "Text"),
   ];
   for (const key of keys) assert.ok(Object.hasOwn(menuStrings, key), key);

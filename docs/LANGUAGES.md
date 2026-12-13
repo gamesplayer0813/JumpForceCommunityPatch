@@ -19,6 +19,14 @@ The CLI defaults to the Windows display language, with English as the fallback. 
 
 The offline log follows the browser language until you select another language. The choice is saved in the browser when storage is available. The interface and Markdown report change together. Session JSON keeps stable case IDs, results and your original notes. Import an existing log without translating or retyping it.
 
+## Compare text locally
+
+Open [Launch-JFCP.cmd](../Launch-JFCP.cmd) after [setup](MENU.md) and choose **Game text**. Select menus and items, lobby and story, character lines or trial lines. Search a word or phrase in any supported language. Story results may contain spoilers.
+
+The launcher reads one category on demand from the verified installation. It matches the table name and entry number across all four languages. Exact matches appear first. Refine a phrase if there are more than eight matches. Line wrapping, letter case and full-width forms are folded only for searching. Empty translations remain marked. The local service keeps the current category in memory, with no search history or text export.
+
+This manual comparison works independently of the game's display language and audio. It does not recognize the screen or switch live subtitles.
+
 ## Game menus and subtitles
 
 For game text, use **Steam Library → JUMP FORCE → Properties → General → Language** with the game closed. The Steam 3.02 title displayed English, Simplified Chinese and Traditional Chinese in local testing. Steam does not list Japanese as an interface choice.

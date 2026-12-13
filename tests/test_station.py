@@ -103,6 +103,23 @@ class StationTests(unittest.TestCase):
         self.assertEqual(self.request("/api/close")[0], 200)
         self.assertTrue(self.app.stopping.is_set())
 
+    def test_text_comparison_uses_the_session_without_saving_or_starting_the_game(self):
+        body = {"language": "zh-TW", "query": "質問", "group": "systemtext"}
+        expected = {"count": 1, "matches": [{"text": {"ja": "質問"}}]}
+        with (
+            patch.object(self.app.lookup, "search", return_value=expected) as search,
+            patch.object(self.app.library, "save") as save,
+        ):
+            self.assertEqual(
+                self.request("/api/lookup", body, Origin="https://bad.invalid")[0], 403
+            )
+            self.assertEqual(self.request("/api/lookup", method="GET")[0], 404)
+            search.assert_not_called()
+            self.assertEqual(self.request("/api/lookup", body), (200, expected))
+            search.assert_called_once_with("systemtext", "質問")
+            self.launch.assert_not_called()
+            save.assert_not_called()
+
     def test_intro_requires_an_explicit_action_and_confirmation(self):
         with patch.object(station.intro, "update", return_value="original") as update:
             self.assertEqual(self.request("/api/intro", {"action": "short"})[0], 409)

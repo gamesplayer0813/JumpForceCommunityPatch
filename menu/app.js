@@ -146,6 +146,7 @@
     $("launch").disabled = !token || !!installed;
     $("backup").disabled = !token;
     $("intro").disabled = !token;
+    $("lookup").disabled = !token;
   }
   function choose(route, focus=false) {
     index = route;
@@ -486,6 +487,61 @@
   $("language").addEventListener("change", event => task(() => initialize(event.target.value)));
   $("launch").addEventListener("click", launch);
   $("remove").addEventListener("click", removePatch);
+  function lookupDialog() {
+    const categories = ["systemtext","lobbytext","voicetext","trial_voicetext"];
+    const group = select(categories.map(key => [key,t(key)]), categories[0], t("lookupGroup"));
+    const query = input("",96);
+    query.type = "search";
+    query.spellcheck = false;
+    query.setAttribute("autocorrect","off");
+    const summary = item("p", "", "lookup-status");
+    summary.setAttribute("role","status");
+    const results = item("div", undefined, "lookup-results");
+    const clear = () => {
+      results.replaceChildren();
+      summary.textContent = "";
+    };
+    const languages = Array.from($("language").options).sort((a,b) =>
+      Number(b.value === language) - Number(a.value === language));
+    open(t("lookupTitle"), t("lookupSearch"), async () => {
+      clear();
+      if (!query.value.trim()) throw new Error(t("lookupEmpty"));
+      const reply = await request("lookup",{language, group:group.value, query:query.value});
+      $("error").hidden = true;
+      summary.textContent = reply.count ? t("lookupCount").replace("{n}",reply.matches.length)
+        .replace("{total}",reply.count) : t("lookupNone");
+      for (const [i,match] of reply.matches.entries()) {
+        const entry = item("details");
+        const heading = item("summary");
+        const preview = match.text[language] || Object.values(match.text).find(Boolean);
+        heading.append(item("b",match.sheet + " #" + match.id),item("span",preview));
+        entry.append(heading);
+        for (const lang of languages) {
+          const line = item("div");
+          const text = item("span",match.text[lang.value] || t("lookupBlank"));
+          if (!match.text[lang.value]) text.className = "missing";
+          else text.lang = lang.value;
+          line.append(item("b",lang.textContent),text);
+          entry.append(line);
+        }
+        entry.open = i === 0;
+        results.append(entry);
+      }
+      results.scrollTop = 0;
+    }, "lookupBusy");
+    field(t("lookupGroup"), group, true);
+    field(t("lookupQuery"), query, true);
+    fields.append(item("p",t("lookupInfo"),"details"), summary, results);
+    group.addEventListener("change",clear);
+    query.addEventListener("input",clear);
+    modal.addEventListener("close", () => {
+      query.value = "";
+      clear();
+    },{once:true});
+    modal.showModal();
+    query.focus();
+  }
+  $("lookup").addEventListener("click", lookupDialog);
   $("intro").addEventListener("click", () => task(async () => {
     const current = await request("intro", {language, action:"status"});
     const action = current.intro === "original" ? "short" : "restore";

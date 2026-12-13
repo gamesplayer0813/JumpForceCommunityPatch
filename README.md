@@ -18,6 +18,8 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 
 Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setup](docs/MENU.md). Browse the modes, back up the last saved game and keep independent local movesets and looks per avatar. Steam starts the original game. You still select the avatar and visit counters inside the game. Live CAC swapping, automatic equipment and the guard-break fix are pending.
 
+You can pair a moveset with a look for one-step local switching. **Game text** compares four versions of a menu or subtitle line from your installation, including Japanese.
+
 [Opening shortcut](docs/MENU.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
 ## What we are fixing first

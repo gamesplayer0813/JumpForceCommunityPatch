@@ -17,6 +17,7 @@ from .combat import require, steam_source
 from .files import ROOT
 from .game import REFERENCE_BUILD
 from .i18n import ACTIVE, LANGUAGES, tr
+from .text_lookup import TextLookup
 
 STATIC = {
     "/": ("index.html", "text/html"),
@@ -31,7 +32,9 @@ class Station:
     def __init__(self, local: Path, game: Path):
         self.local, self.game = local, game
         self.language = ACTIVE.get()
-        self.catalog = Catalog(steam_source(game, full_hash=False))
+        pak = steam_source(game, full_hash=False)
+        self.catalog = Catalog(pak)
+        self.lookup = TextLookup(pak)
         self.library = Library(local, self.catalog)
         self.stopping = threading.Event()
         self.lock = threading.Lock()
@@ -49,6 +52,8 @@ class Station:
             }
         if path == "/api/save":
             return self.library.save(body.get("revision"), body.get("state"))
+        if path == "/api/lookup":
+            return self.lookup.search(body.get("group"), body.get("query"))
         if path == "/api/backup":
             require(body.get("confirmed") is True, tr("menu_request"))
             record = save_copy.capture(self.local, self.game)

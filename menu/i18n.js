@@ -1,6 +1,21 @@
 "use strict";
 const menuLanguages = ["en", "zh-CN", "zh-TW", "ja"];
 const menuStrings = {
+  lookup: ["Game text","文字对照","文字對照","テキスト比較"],
+  lookupTitle: ["Compare menus and subtitles","菜单与字幕对照","選單與字幕對照","メニューと字幕の比較"],
+  lookupSearch: ["Find text","查找","搜尋","検索"],
+  lookupQuery: ["Word or phrase","词语或台词片段","詞語或台詞片段","単語や台詞の一部"],
+  lookupGroup: ["Category","文字类别","文字類別","分類"],
+  lookupInfo: ["Search any of the four languages in your installed game. Story results may contain spoilers. This lookup leaves the game's display language and voices unchanged.", "可用四种语言中的任一种查找已安装游戏的文字。剧情结果可能含剧透。对照功能不会切换游戏内语言或配音。", "可用四種語言中的任一種查詢已安裝遊戲的文字。劇情結果可能含有劇透。對照功能不會切換遊戲內語言或配音。", "手元のゲームに含まれる文章を 4 言語のどれからでも検索できます。物語のネタバレにご注意ください。ゲームの表示言語と音声は変更されません。"],
+  lookupCount: ["Showing {n} of {total} matches. Use a longer phrase to narrow the results.", "显示 {n} 条，共 {total} 条。可输入更长的片段缩小范围。", "顯示 {n} 筆，共 {total} 筆。可輸入較長的片段縮小範圍。", "{total} 件中 {n} 件を表示中。長い語句で絞り込めます。"],
+  lookupEmpty: ["Enter a word or phrase.", "请输入要查找的文字。", "請輸入要查詢的文字。", "検索する語句を入力してください。"],
+  lookupNone: ["No match in this category. Try a shorter phrase or a different category.", "此类别没有匹配项。可缩短片段或切换类别。", "此類別沒有相符項目。可縮短片段或切換類別。", "この分類には見つかりません。語句を短くするか、分類を変えてください。"],
+  lookupBlank: ["Empty entry","此项为空","此項空白","空欄"],
+  lookupBusy: ["Searching local text…","正在查找本机文字…","正在搜尋本機文字…","ローカルのテキストを検索中…"],
+  systemtext: ["Menus and items","菜单与物品","選單與物品","メニューとアイテム"],
+  lobbytext: ["Lobby and story","大厅与剧情","大廳與劇情","ロビーとストーリー"],
+  voicetext: ["Character lines","角色台词","角色台詞","キャラクターの台詞"],
+  trial_voicetext: ["Trial lines","试玩台词","試玩台詞","体験版の台詞"],
   intro: ["Opening","片头设置","片頭設定","オープニング"],
   introShort: ["Shorten opening","缩短片头","縮短片頭","短縮する"],
   introRestore: ["Restore opening","还原原片","還原原片","元に戻す"],

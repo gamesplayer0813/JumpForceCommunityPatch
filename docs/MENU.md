@@ -30,6 +30,7 @@ You can also run `.\.venv\Scripts\python.exe -m jfcp --lang en menu play`. Leave
 - Use arrow keys or the D-pad to select a destination. Enter or A opens a confirmation. Esc or B cancels. The standard gamepad shortcuts operate only while the launcher has focus.
 - Use **Back up save** or `python -m jfcp menu backup` after the save icon disappears. This copies the last on-disk `JFSaveData.dat` for all slots into `.local/save-backups/<sha256>/`. The same content is stored once. A copy taken in the lobby matched the save after exit. This cannot capture unsaved changes, force a save or restore an individual character. Keep the copies private.
 - The launcher's language changes local labels and catalog names. For the game itself, use [text settings](LANGUAGES.md). Test only English, Simplified Chinese, Traditional Chinese or Japanese. Voice settings stay unchanged.
+- **Game text** compares matching entries in all four installed text tables by name and ID. Use a short phrase from a menu or subtitle. Story matches can contain spoilers.
 - **Remove menu patch** removes the matching recorded package only. Profiles survive removal. The CLI works even if the game cannot reach the menu. Keep `.local/` until you have rolled back.
 
 ## Opening shortcut
