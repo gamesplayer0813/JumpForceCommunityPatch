@@ -1,6 +1,7 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const cases = require("../playtest/cases.js");
+const menuCases = require("../playtest/menu-cases.js");
 const Log = require("../playtest/log.js");
 const I18n = require("../playtest/i18n.js");
 
@@ -32,6 +33,32 @@ test("logs preserve undo order, notes and independent A/B trials", () => {
   row.reference.pop();
   assert.deepEqual(Log.totals(row.reference), [1, 1, 1]);
   assert.equal(Log.valid(row.candidate), 1);
+});
+
+test("menu observations stay separate from combat and distinguish native from local changes", () => {
+  assert.equal(menuCases.length, 14);
+  assert.equal(new Set(menuCases.map(test => test.id)).size, menuCases.length);
+  assert.equal(menuCases.filter(test => test.type === "liveGoal").length, 2);
+  const data = Log.empty();
+  for (const item of menuCases) {
+    assert.ok(Log.isMenu(item));
+    assert.match(item.id, /^(NAV|CAC)-\d\d$/);
+    for (const field of [item.title, item.setup]) {
+      assert.deepEqual(Object.keys(field), I18n.languages);
+      assert.ok(Object.values(field).every(value => value.trim() && !value.includes("�")));
+    }
+    data.rows[item.id] = { reference: [], candidate: ["unclear"], notes:"" };
+  }
+  for (const lang of I18n.languages) {
+    const report = Log.report(data, menuCases, lang);
+    assert.ok(report.includes(I18n.t(lang, "liveGoal")));
+    assert.ok(report.includes(I18n.t(lang, "localGoal")));
+    assert.ok(report.includes(I18n.t(lang, "pass")));
+    assert.ok(report.includes(I18n.t(lang, "fail")));
+    assert.doesNotMatch(report, /undefined|GBC-01|AST-01/);
+  }
+  assert.deepEqual(Log.restore(JSON.stringify(data), menuCases), data);
+  assert.throws(() => Log.restore(JSON.stringify(data), cases));
 });
 
 test("unknown cases, bad outcomes and malformed imports are rejected", () => {

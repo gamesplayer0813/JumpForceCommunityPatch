@@ -66,4 +66,6 @@ The builder validates the Steam executable and archive, all relevant records and
 
 Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -p steam_check.py -v` for read-back, disposable installation, rollback and coroutine tests. The harness uses local, digest-checked Lua callbacks and simulated UI and login responses. It never starts Steam or a match.
 
+Use the [menu test log](../playtest/index.html#NAV-01) for ten navigation checks and four avatar checks. It keeps a separate session from the combat log. Leave CAC-03 and CAC-04 blank until a native implementation is available. Never infer a game result from a launcher click.
+
 For the first live test, record the unmodified startup, close the game, then install `home` and select an avatar past the prologue. Confirm that the dialog appears without walking. Test cancel, reopen at the first offline desk, play training twice, and check input recovery. Test missions and results, a story target, shop cancellation, upgrades without spending, and the normal editor. A new save or ongoing scene must retain control. If a dialog fails to load, input sticks or the wrong slot appears, stop, exit and remove the menu patch. Record build, language, route and actual outcome. Do not upload the save, package or private catalog.

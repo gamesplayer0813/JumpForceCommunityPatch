@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles.css">
   <script defer src="i18n.js"></script>
   <script defer src="cases.js"></script>
+  <script defer src="menu-cases.js"></script>
   <script defer src="log.js"></script>
   <script defer src="app.js"></script>
 </head>
@@ -17,6 +18,10 @@
     <div class="wrap toolbar">
       <div class="brand"><span class="mark" aria-hidden="true"></span>JFCP <span data-i="log"></span></div>
       <div class="actions">
+        <select id="suite" data-aria="suite">
+          <option value="combat" data-i="combat"></option>
+          <option value="menu" data-i="menuChecks"></option>
+        </select>
         <select id="language" data-aria="language">
           <option lang="en" value="en">English</option>
           <option lang="zh-CN" value="zh-CN">简体中文</option>

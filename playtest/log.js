@@ -10,9 +10,11 @@ const Log = (() => {
   const totals = row => outcomes.map(outcome => row.filter(x => x === outcome).length);
   const valid = list => list.filter(x => x !== "unclear").length;
   const isGuard = test => test.id.startsWith("GBC");
+  const group = test => ({GBC:"gbc", AST:"asta", NAV:"navigation", CAC:"avatars"})[test.id.split("-")[0]];
+  const isMenu = test => ["navigation","avatars"].includes(group(test));
   const i18n = typeof module !== "undefined" ? require("./i18n.js") : I18n;
-  const names = (test, language) => (isGuard(test)
-    ? ["held", "broken", "unclear"] : ["landed", "whiff", "unclear"])
+  const names = (test, language) => (isMenu(test) ? ["pass", "fail", "unclear"] :
+    isGuard(test) ? ["held", "broken", "unclear"] : ["landed", "whiff", "unclear"])
     .map(key => i18n.t(language, key));
 
   function restore(text, tests) {
@@ -35,10 +37,11 @@ const Log = (() => {
 
   function report(data, tests, language) {
     const t = key => i18n.t(language, key);
+    const menu = tests.length && isMenu(tests[0]);
     const note = value => value.split(/\r\n?|\n/).map(line => "    " + line).join("\n");
-    const label = ["build", "ref", "cand", "setup"].map(t);
+    const label = ["build", "ref", "cand", menu ? "menuSetup" : "setup"].map(t);
     const lines = [
-      "# Jump Force Community Patch · " + t("log"), "", "Jump Force Community Patch by gamesplayer0813", "",
+      "# Jump Force Community Patch · " + t(menu ? "menuChecks" : "log"), "", "Jump Force Community Patch by gamesplayer0813", "",
       t("manual"), "", t("scope"), ""
     ];
     fields.forEach((field, index) => lines.push("## " + label[index], "", note(data[field] || "—"), ""));
@@ -46,8 +49,9 @@ const Log = (() => {
       const row = data.rows[test.id];
       if (!row || (!row.notes && !row.reference.length && !row.candidate.length)) continue;
       const columns = names(test, language).join(" | ");
-      lines.push("## " + test.id + " · " + test.title[language], "",
-        "| " + t("version") + " | " + columns + " | " + t("valid") + " |",
+      lines.push("## " + test.id + " · " + test.title[language], "");
+      if (isMenu(test)) lines.push(test.setup[language], "", t(test.type), "");
+      lines.push("| " + t("version") + " | " + columns + " | " + t("valid") + " |",
         "| --- | ---: | ---: | ---: | ---: |");
       sides.forEach((side, i) => {
         lines.push("| " + label[i+1] + " | " + totals(row[side]).join(" | ") +
@@ -58,7 +62,7 @@ const Log = (() => {
     }
     return lines.join("\n");
   }
-  return { sides, fields, outcomes, empty, newRow, totals, valid, isGuard, names, restore, report };
+  return { sides, fields, outcomes, empty, newRow, totals, valid, isGuard, group, isMenu, names, restore, report };
 })();
 
 if (typeof module !== "undefined") module.exports = Log;

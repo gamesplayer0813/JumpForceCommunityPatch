@@ -4,6 +4,19 @@
 const I18n = (() => {
   const languages = ["en", "zh-CN", "zh-TW", "ja"];
   const labels = {
+    suite: ["Test suite","测试类别","測試類別","テスト分類"],
+    combat: ["Combat","战斗","戰鬥","対戦"],
+    menuChecks: ["Menu & avatars","菜单与角色","選單與角色","メニューとアバター"],
+    navigation: ["Navigation","导航","導覽","画面遷移"],
+    avatars: ["Avatar profiles","角色档案","角色檔案","アバターの記録"],
+    menuSetup: ["Startup conditions","启动条件","啟動條件","起動条件"],
+    menuSetupHint: ["Route · language · story progress","入口、语言、剧情阶段","入口、語言、劇情進度","起動先、言語、進行状況"],
+    menuNoteHint: ["Screen, input recovery, wait time, slot number. Omit personal data.","记录画面、操作恢复、等待时间和槽位编号。请勿填写个人信息。","記錄畫面、操作恢復、等待時間與欄位編號。請勿填寫個人資訊。","画面、入力の復帰、待ち時間、枠番号。個人情報は含めないでください。"],
+    navGoal: ["Record the actual game result. Leave untested cases blank.","请记录游戏内实际表现。未测留空。","請記錄遊戲內實際表現。未測留空。","実際のゲーム画面で確認し、未実施の項目は空欄にします。"],
+    localGoal: ["Only the JFCP library changes. Verify persistence in the launcher.","仅改 JFCP 档案。用启动器验证保存结果。","只變更 JFCP 檔案。用啟動程式驗證儲存結果。","変更対象は JFCP 側の記録だけです。ランチャーで保存を確認します。"],
+    liveGoal: ["Pending native support. Leave blank until available. A launcher profile switch cannot pass this test.","游戏内功能待实现。可用前留空。启动器切换档案不能算通过。","遊戲內功能尚待實作。可用前留空。啟動程式切換檔案不能算通過。","ゲーム内の機能は未実装です。対応まで空欄にしてください。ランチャーの変更だけでは合格になりません。"],
+    pass: ["Pass","通过","通過","合格"],
+    fail: ["Fail","失败","失敗","不合格"],
     log: ["Playtest log","对战测试记录","對戰測試紀錄","対戦テスト記録"],
     language: ["Display language","显示语言","顯示語言","表示言語"],
     new: ["New","新建","新增","新規"],
