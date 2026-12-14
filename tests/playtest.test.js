@@ -5,6 +5,19 @@ const menuCases = require("../playtest/menu-cases.js");
 const Log = require("../playtest/log.js");
 const I18n = require("../playtest/i18n.js");
 
+test("practice templates land on the control and do not count as observations", () => {
+  for (const startCase of ["GBC-06", "AST-07"]) {
+    const data = {...Log.empty(), build:"8523149", reference:"A", candidate:"B", startCase};
+    const text = JSON.stringify(data);
+    assert.deepEqual(Log.restore(text, cases), data);
+    assert.throws(() => Log.restore(text, menuCases));
+    assert.doesNotMatch(Log.report(data, cases, "en"), /## (GBC|AST)-/);
+  }
+  for (const startCase of [null, [], "GBC-00", "__proto__"]) {
+    assert.throws(() => Log.restore(JSON.stringify({...Log.empty(), startCase}), cases));
+  }
+});
+
 test("case IDs are unique, stable and translated in every language", () => {
   assert.equal(cases.length, 18);
   assert.equal(new Set(cases.map(c => c.id)).size, cases.length);

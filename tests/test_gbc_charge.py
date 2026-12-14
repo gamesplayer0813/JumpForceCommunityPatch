@@ -49,6 +49,32 @@ def air_flow():
 
 
 class ChargeTests(unittest.TestCase):
+    def test_report_distinguishes_motion_windows_from_unique_rows(self):
+        ground = frame((200, 0, 0.1), (200, 0.1, 0.2), (201, 0.2, 0.4))
+        air = frame((450, 0, 0.2), (451, 0.2, 0.4))
+        actors = {
+            "chr0000_0300303_SMS_HT.frmd": (1, ground),
+            "chr0000_0305503_SMS_AIR_HT.frmd": (2, air),
+            "chr0000_0300313_SMS_HT.frmd": (3, ground),
+        }
+        windows = []
+        pairs, count = gbc_charge.inspect_timing(binder(actors), "chr0000", windows=windows)
+        self.assertEqual((len(pairs), count), (2, 3))
+        self.assertEqual([w["kind"] for w in windows], ["ground", "air", "ground"])
+        self.assertEqual(
+            windows[0]["pairs"], [{"opener": 200, "follow": 201, "ticks": [0, 12, 24]}]
+        )
+        self.assertEqual(windows[0]["duration_ticks"], 60)
+        for bad in (
+            frame(),
+            frame((201, 0, 0.4)),
+            frame((200, 0, 0.2), (201, 0.2, 1.1)),
+            frame((200, 0, 0.201), (201, 0.201, 0.4)),
+        ):
+            actors["chr0000_0300313_SMS_HT.frmd"] = (3, bad)
+            with self.assertRaises(ValueError):
+                gbc_charge.inspect_timing(binder(actors), "chr0000")
+
     def test_adjacent_artificial_contacts_required_and_just_release_skipped(self):
         actors = {
             "chr0000_0300303_SMS_HT.frmd": (1, frame((200, 0, 0.2), (201, 0.2, 0.4))),

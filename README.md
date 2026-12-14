@@ -22,6 +22,8 @@ The menu hides the hub during its own dialogs. The 3D map still loads. Missions,
 
 [Opening shortcut](docs/MENU.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
+**Fixed practice matches** are available under **Offline battle → Offline mode**. Compare switches and assists in a 3v1 GBC drill or test Asta’s tracking in a 1v1. Run A and B in separate sessions. **Prepare A/B log** verifies both builds and creates a blank log without starting the game. [Practice guide](docs/MENU.md#practice). Both new setups still need in-game verification.
+
 ## What we are fixing first
 
 | Priority | Problem | What a good fix looks like |

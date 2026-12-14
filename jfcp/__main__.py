@@ -70,7 +70,7 @@ def parser() -> argparse.ArgumentParser:
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
     sub("asta").add_argument("action", choices=("inspect",))
     offline = sub("offline")
-    offline.add_argument("action", choices=("play", "build", "status", "restore"))
+    offline.add_argument("action", choices=("play", "build", "pair", "status", "restore"))
     offline.add_argument("--start", choices=ROUTES, default="home", help=tr("offline_start"))
     offline.add_argument("--text", choices=TEXT_CHOICES, default="steam", help=tr("offline_text"))
     offline.add_argument("--guard", action="store_true", help=tr("offline_guard"))

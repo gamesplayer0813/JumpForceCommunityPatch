@@ -208,13 +208,15 @@
     const stock = original === true || route === "online";
     const label = t(stock ? "stock" : "launch");
     const options = {text:"steam", guard:false, tracking:false, short:false};
+    let mode = "counter";
     open(label, label, async () => {
       try {
         if (stock) {
           const data = await request("launch", {language, route, installed, confirmed: true});
           installed = data.installed;
         } else {
-          updateSession(await request("offline", {language,route,options,confirmed:true}));
+          const sessionPlan = model.offlineRequest(route, mode, options);
+          updateSession(await request("offline", {language,...sessionPlan,confirmed:true}));
         }
       } catch (error) {
         const current = await request("status", {language}).catch(() => null);
@@ -233,7 +235,43 @@
       fields.append(item("p",t("stockInfo")),item("p", t("caution")));
       if (route === "online") fields.append(item("strong",t("onlineWarning")));
     } else {
-      fields.append(item("strong",t(route)),item("p",t("confirmLaunch")));
+      const hint = item("p",t("confirmLaunch"));
+      const switches = [];
+      const stockButton = button(t("stock"), () => { modal.close(); launch(true); }, "quiet");
+      $("buttons").prepend(stockButton);
+      const result = item("p", undefined, "details");
+      result.setAttribute("role","status");
+      result.hidden = true;
+      if (route === "offline") {
+        const modes = ["counter", ...Object.keys(model.drills)].map(id => [id, t(id)]);
+        const practice = field(t("battleMode"), select(modes,mode,t("battleMode")));
+        const pair = button(t("pair"), () => task(async () => {
+          const reply = await request("pair", {
+            language, route:model.drills[mode].route, confirmed:true,
+            options:{text:options.text, short:options.short},
+          });
+          $("error").hidden = true;
+          result.textContent = t("pairDone").replace("{file}", ".local/reports/" + reply.file);
+          result.hidden = false;
+        }, "pairBusy"), "quiet", "save-icon");
+        pair.disabled = pair.hidden = true;
+        $("buttons").prepend(pair);
+        hint.setAttribute("aria-live","polite");
+        practice.onchange = () => {
+          mode = practice.value;
+          const drill = model.drills[mode];
+          hint.textContent = t(drill?.hint || "confirmLaunch");
+          result.hidden = true;
+          pair.disabled = pair.hidden = !drill;
+          stockButton.disabled = stockButton.hidden = Boolean(drill);
+          for (const toggle of switches) {
+            toggle.disabled = toggle.parentElement.hidden = Boolean(drill);
+          }
+        };
+      } else {
+        fields.append(item("strong",t(route)));
+      }
+      fields.append(hint);
       const languages = [["steam",t("followSteam")]];
       if (baseLanguage === "en") {
         for (const option of $("language").options) {
@@ -242,19 +280,19 @@
       }
       const choice = field(t("gameText"),select(languages,"steam",t("gameText")));
       choice.disabled = languages.length === 1;
-      choice.onchange = () => { options.text = choice.value; };
+      choice.onchange = () => { options.text = choice.value; result.hidden = true; };
       fields.append(item("p", t(baseLanguage === "en" ? "overlayHint" : "baseHint"),"details"));
       const group = item("div",undefined,"offline-options");
       for (const [key,title] of [["short","sessionIntro"],["guard","guardExperiment"],["tracking","trackingExperiment"]]) {
         const row = item("label");
         const toggle = item("input");
         toggle.type = "checkbox";
-        toggle.onchange = () => { options[key] = toggle.checked; };
+        if (key !== "short") switches.push(toggle);
+        toggle.onchange = () => { options[key] = toggle.checked; result.hidden = true; };
         row.append(toggle,item("span",t(title)));
         group.append(row);
       }
-      fields.append(group,item("p",t("offlineWarning"),"details"));
-      $("buttons").prepend(button(t("stock"), () => { modal.close(); launch(true); }, "quiet"));
+      fields.append(group,item("p",t("offlineWarning"),"details"),result);
     }
     modal.showModal();
     $("buttons").lastElementChild.focus();

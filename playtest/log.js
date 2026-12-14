@@ -28,6 +28,10 @@ const Log = (() => {
       throw new Error("Invalid session");
     }
     for (const field of fields) data[field] = input[field];
+    if (Object.hasOwn(input, "startCase")) {
+      if (!tests.some(test => test.id === input.startCase)) throw new Error("Invalid case");
+      data.startCase = input.startCase;
+    }
     for (const [id, row] of Object.entries(input.rows)) {
       if (!tests.some(test => test.id === id) || !isText(row?.notes) ||
           !sides.every(side => Array.isArray(row[side]) &&

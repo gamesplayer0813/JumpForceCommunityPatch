@@ -12,7 +12,7 @@ import threading
 import time
 from pathlib import Path
 
-from . import deployment, intro, launch, offline, save_copy
+from . import battle_lab, deployment, intro, launch, offline, save_copy
 from .combat import require
 from .files import digest, read_json
 from .game import CONTENT, PAKS, REFERENCE_BUILD, is_link
@@ -301,6 +301,12 @@ def execute(local: Path, game: Path, args):
     options = offline.Options(
         args.start, args.text, args.guard, args.tracking, args.pose, args.short_intro
     )
+    if args.action == "pair":
+        print(tr("lab_saved", offline.pair(local, game, options)))
+        return
+    if drill := battle_lab.DRILLS.get(options.start):
+        group = "B" if options.guard or options.tracking else "A"
+        print(tr(drill.prompt, group), flush=True)
     if args.action == "build":
         result = offline.build(local, game, options)
         print(tr("private_pak", result.path))

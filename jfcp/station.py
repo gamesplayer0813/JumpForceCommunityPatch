@@ -80,6 +80,14 @@ class Station:
             return {"installed": launch.installed(self.local, self.game)}
         if path == "/api/session":
             return self.session.status()
+        if path == "/api/pair":
+            require(body.get("confirmed") is True, tr("menu_request"))
+            require(
+                self.session.status()["state"] in ("idle", "finished", "failed"),
+                tr("offline_pending"),
+            )
+            options = offline.Options.from_request(body.get("route"), body.get("options"))
+            return {"file": offline.pair(self.local, self.game, options).name}
         if path == "/api/offline":
             require(body.get("confirmed") is True, tr("menu_request"))
             options = offline.Options.from_request(body.get("route"), body.get("options"))

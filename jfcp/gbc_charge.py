@@ -5,11 +5,13 @@ Checking only the latter confuses the move's own opener with existing pressure.
 Keep both original timelines, and take the stock recovery branch on a block.
 """
 
+import math
 import re
 import struct
 from pathlib import Path
 
 from . import gbc, gbc_actors, gbc_coverage
+from .avatar_catalog import RESIDENT, rows
 from .combat import Export, members, read_export, require, sha
 from .frame_data import FRAMES, contacts
 from .guard_flow import CANDIDATE_BINDER, CONDITION, OUTLET_CONDITION, Graph
@@ -38,24 +40,47 @@ SPECIAL_PAIRS = {
     "chr1030": {**STANDARD, 202: 203},
     "chr1150": {200: 202, 201: 203, 450: 451},
 }
-NO_PAIR = {"chr0480", "chr1180", "chr2400"}
+# All 73 attack tables have a frame binder. Two lack these motions altogether.
+# Other binders include MAX motions with no direct opener/finisher contact pair.
+NO_MAX = {"chr2120", "chr2350"}
+NO_PAIR = {"chr0480", "chr1180", "chr2400"} | NO_MAX
+UNPAIRED_ALTERNATES = {
+    ("chr0080", 300313),
+    ("chr0080", 305513),
+    ("chr0150", 300313),
+    ("chr0160", 300313),
+}
 MANIFEST_SHA256 = "9e7e0da4659203fa3ff81b43e4648b48311e3089034ac6a72f0d2382746c3323"
 
 
-def inspect_timing(data: bytes, owner: str) -> tuple[dict, int]:
+def tick(seconds: float) -> int:
+    """The release assets use a 60 Hz time base. These are not simulation frames."""
+    value = seconds * 60
+    require(math.isfinite(value) and abs(value - round(value)) < 0.001, tr("charge_layout"))
+    return round(value)
+
+
+def inspect_timing(data: bytes, owner: str, *, windows: list | None = None) -> tuple[dict, int]:
     """Require adjacent segments and reject references outside the reviewed motions."""
     error = tr("charge_layout")
     expected = {} if owner in NO_PAIR else SPECIAL_PAIRS.get(owner, STANDARD)
     seen = {}
-    total = 0
+    motions = set()
     for name, member in members(data).items():
         require(name.startswith(owner + "_") and name.endswith(".frmd"), error)
-        spans = list(contacts(member.read(data)))
+        timeline = member.read(data)
+        spans = list(contacts(timeline))
         ids = {key for key, _, _ in spans}
-        if not MAX.fullmatch(name[len(owner) + 1 :]):
+        suffix = name[len(owner) + 1 :]
+        if not MAX.fullmatch(suffix):
             require(not ids.intersection(expected), error)
             continue
-        total += 1
+        animation = int(suffix[:7])
+        motions.add(animation)
+        duration = struct.unpack_from("<f", timeline, 20)[0]
+        require(math.isfinite(duration) and duration > 0, error)
+        require(all(0 <= start < end <= duration for _, start, end in spans), error)
+        intervals = []
         for first, last in expected.items():
             if first not in ids:
                 continue
@@ -63,14 +88,62 @@ def inspect_timing(data: bytes, owner: str) -> tuple[dict, int]:
             opening = [(s, e) for key, s, e in spans if key == first]
             follow = [(s, e) for key, s, e in spans if key == last]
             times = opening + follow
-            require(
-                all(0 <= s < e for s, e in times)
-                and all(a[1] == b[0] for a, b in zip(times, times[1:])),
-                error,
-            )
+            require(all(a[1] == b[0] for a, b in zip(times, times[1:])), error)
+            start, split, end = tick(opening[0][0]), tick(follow[0][0]), tick(follow[-1][1])
+            require(0 <= start < split < end <= tick(duration), error)
+            intervals.append({"opener": first, "follow": last, "ticks": [start, split, end]})
             seen[first] = last
-    require(seen == expected and total in (2, 3, 4), error)
-    return seen, total
+        # One valid variant must not conceal an unreviewed gap on another variant.
+        gap = owner in NO_PAIR or (owner, animation) in UNPAIRED_ALTERNATES
+        require(bool(intervals) != gap, error)
+        require(ids.intersection(expected.values()) == {p["follow"] for p in intervals}, error)
+        if windows is not None:
+            windows.append(
+                {
+                    "owner": owner,
+                    "motion": animation,
+                    "kind": "air" if "_AIR_" in suffix else "ground",
+                    "duration_ticks": tick(duration),
+                    "pairs": intervals,
+                    "other_contact_ids": sorted(ids - expected.keys() - set(expected.values())),
+                }
+            )
+    require(
+        seen == expected and (not motions if owner in NO_MAX else {300303, 305503} <= motions),
+        error,
+    )
+    return seen, len(motions)
+
+
+def release_coverage(pak: Path, windows: list[dict], actors: dict) -> dict:
+    """Keep asset observations, attack-table changes and roster IDs separate."""
+    resident = read_export(pak, RESIDENT)
+    directory = members(resident)
+    initial = directory["ResidentInitialPossessedCharacter.prm"].read(resident)
+    base_ids = {f"chr{r[4]:04d}" for r in rows(initial, 24) if r[1] == r[4]}
+    paired = [w for w in windows if w["pairs"]]
+    gaps = [w for w in windows if not w["pairs"]]
+    ground = sum(w["kind"] == "ground" for w in paired)
+    require(
+        len(base_ids) == 43
+        and base_ids <= actors.keys()
+        and (ground, len(paired) - ground, len(gaps)) == (73, 72, 10)
+        and {(w["owner"], w["motion"]) for w in gaps if w["owner"] in actors}
+        == UNPAIRED_ALTERNATES,
+        tr("charge_layout"),
+    )
+    return {
+        "static_only": True,
+        "time_base_hz": 60,
+        "frame_binders": len(FRAMES),
+        "initial_roster_ids_with_pairs": len(base_ids),
+        "paired_timelines": len(paired),
+        "ground_paired": ground,
+        "air_paired": len(paired) - ground,
+        "without_max_timeline": sorted(NO_MAX),
+        "unpaired_timelines": [[w["owner"], w["motion"]] for w in gaps],
+        "windows": windows,
+    }
 
 
 def move_contact(data: bytes, pairs: dict[int, int]) -> bytes:
@@ -156,17 +229,11 @@ def candidate(pak: Path) -> tuple[dict[str, bytes], dict]:
         local = gbc_actors.candidate(pak, owner)
         entries[entry(owner + "_action_flow")] = charge_flows(local, owner)
     entries[entry("chr1070_action_flow")] = charge_flows(read_export(pak, SPECIAL), "chr1070")
-    require(
-        gbc_coverage.PROFILES.keys() - FRAMES.keys() == {"chr2120", "chr2350"}
-        and len(FRAMES) == 71,
-        tr("charge_layout"),
-    )
+    require(gbc_coverage.PROFILES.keys() == FRAMES.keys(), tr("charge_layout"))
     actors = {}
-    motions = 0
+    windows = []
     for owner, info in FRAMES.items():
-        require(owner in gbc_coverage.PROFILES, tr("charge_layout"))
-        pairs, count = inspect_timing(read_export(pak, Export(*info)), owner)
-        motions += count
+        pairs, _ = inspect_timing(read_export(pak, Export(*info)), owner, windows=windows)
         if not pairs:
             continue
         original = read_export(pak, Export(*gbc_coverage.PROFILES[owner]))
@@ -178,7 +245,9 @@ def candidate(pak: Path) -> tuple[dict[str, bytes], dict]:
     for path in entries:
         require(f"/Game/Game/{Path(path).stem}\0".encode() in registry, tr("charge_layout"))
     total = sum(len(group) for group in actors.values())
-    require((len(entries), len(actors), motions, total) == (72, 68, 155, 142), tr("charge_layout"))
+    require(
+        (len(entries), len(actors), len(windows), total) == (72, 68, 155, 142), tr("charge_layout")
+    )
     manifest = "".join(f"{name} {sha(data)}\n" for name, data in sorted(entries.items()))
     require(sha(manifest.encode()) == MANIFEST_SHA256, tr("binder_verify"))
     return entries, {
@@ -186,7 +255,8 @@ def candidate(pak: Path) -> tuple[dict[str, bytes], dict]:
         "previous_action_proxy": True,
         "guard_reactions": ["common", *gbc_actors.ACTORS],
         "shared_reaction_changed_bytes": audit["changed_bytes"],
-        "max_timelines_checked": motions,
+        "max_timelines_checked": len(windows),
+        "release_coverage": release_coverage(pak, windows, actors),
         "actor_tables": len(actors),
         "opener_rows": total,
         "paired_rows": actors,

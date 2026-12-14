@@ -31,6 +31,32 @@ The test establishes a difference in these scripted situations. It does not esta
 
 The separate `independent_lock_model` assigns both possible lock states to each of the 48 cases. It finds three hypothetical missed protections when an action changes before recovery, and three hypothetical false protections when the action remains after recovery. These six counterexamples describe the proxy's limits. They are not observations, a rate of failure or proof that all states can occur in play.
 
+<a id="practice"></a>
+## Switch and support controls · 2026-12-14
+
+[Fixed practice](MENU.md#practice) sets up a player-controlled 3v1. **These matches have passed package checks and still need playtesting.** The first command prepares the pair. The next two launch A and B separately. Quit the game and let cleanup finish between sessions.
+
+```powershell
+python -m jfcp offline pair --start gbc-lab
+python -m jfcp offline play --start gbc-lab
+python -m jfcp offline play --start gbc-lab --guard
+```
+
+- [GBC-06](../playtest/index.html#GBC-06) Try a standalone MAX against the guarding CPU. Repeat with the incoming character alone so the release matches the switch trial. Holding guard should still allow a normal break.
+- [GBC-01](../playtest/index.html#GBC-01) After the CPU blocks Goku’s Kamehameha, tap switch and charge with the incoming fighter. Mark the last skill block, successful handoff, first MAX contact and outcome. Separate failed switches and late attempts.
+- [GBC-02](../playtest/index.html#GBC-02) Keep the lead fighter active and hold for support. Confirm the CPU blocked the teammate before testing the same MAX. Capture who is active and who attacked. Both scenarios need a separate local two-player control with the defender trying to act. Record uncertainty if the pre-contact lock is unknown.
+
+`gbc charge` checks 73 frame binders. Of 155 ground and jumping MAX timelines, 145 have direct pairs (73 ground, 72 air). The 10 without direct pairs include two alternate motions for `chr0080` and one each for `chr0150` and `chr0160`. Two other binders, `chr2120` and `chr2350`, have neither type of MAX motion. All 43 IDs on the initial roster have a pair. This leaves individual variants and actual play unverified.
+
+The `release_coverage.windows` section reports opener start, follow-up start and follow-up end in units of 1/60 second. These are the drill team’s standard ground (300303) and air (305503) assets. Startup, movement, hitstop and collision all affect actual contact. Do not turn the table into a fixed grace period.
+
+| Table ID | Ground 300303 | Air 305503 |
+| --- | --- | --- |
+| `chr0000` | 16 → 20 → 22 | 7 → 11 → 13 |
+| `chr0040` | 10 → 14 → 16 | 10 → 16 → 17 |
+| `chr0150` | 8 → 13 → 15 | 8 → 13 → 15 |
+
+
 ## Which attacks need a control case?
 
 The [read-only survey](../jfcp/gbc_coverage.py) compares guard reaction type 5 with the separate `guardStunType` selector. In 73 character tables, 1,444 of 5,944 attack rows pair type 5 with selector 0. Another 5 type-5 rows omit it and 10 other reaction rows use it. In the shared table only 1 of 48 type-5 rows uses selector 0. This is a count of data rows, not unique moves or occurrences in play.

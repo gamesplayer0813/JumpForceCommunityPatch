@@ -20,6 +20,8 @@ The [menu overhaul](MENU.md) runs alongside combat work. Keep required story sce
 
 ## First playtest
 
+Use [fixed practice](MENU.md#practice) to prepare matched A/B setups. `python -m jfcp offline pair --start gbc-lab` creates a blank GBC log. Use `asta-lab` for tracking. Neither adds observations. Use a second player to test the recovery boundary and a moving target to validate legitimate dodges.
+
 Use offline training or local versus with repeatable inputs. Keep the same game build, team order, stage, facing, frame rate and starting resources for a comparison. Record which other mods are present. A snapshot of an existing installation may contain changes.
 
 1. Open the [log](../playtest/index.html) locally. Enter the starting environment as **A**. Record one setup per JSON session. Leave **B** empty while gathering evidence.

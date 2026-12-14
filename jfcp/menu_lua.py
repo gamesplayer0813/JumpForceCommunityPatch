@@ -94,6 +94,14 @@ STARTS = {
 
 
 def patch_scripts(data: bytes, npc_scripts: list[int], start: str = "home") -> bytes:
+    source = Path(__file__).with_name("menu.lua").read_bytes().replace(b"\r\n", b"\n")
+    marker = b"local startup = nil -- JFCP_START"
+    require(start in STARTS and source.count(marker) == 1, tr("menu_layout"))
+    return wrap_desk(data, npc_scripts, source.replace(marker, b"local startup = " + STARTS[start]))
+
+
+def wrap_desk(data: bytes, npc_scripts: list[int], source: bytes) -> bytes:
+    """Preserve the registered desk and fit a JFCP script into the two verified slots."""
     directory = members(data)
     require(
         npc_scripts.count(11001) == 1
@@ -106,10 +114,6 @@ def patch_scripts(data: bytes, npc_scripts: list[int], start: str = "home") -> b
     desk = directory[DESK].read(data)
     unused = directory[UNUSED].read(data)
     require(sha(desk) == DESK_SHA and sha(unused) == UNUSED_SHA, tr("menu_layout"))
-    source = Path(__file__).with_name("menu.lua").read_bytes().replace(b"\r\n", b"\n")
-    marker = b"local startup = nil -- JFCP_START"
-    require(start in STARTS and source.count(marker) == 1, tr("menu_layout"))
-    source = source.replace(marker, b"local startup = " + STARTS[start])
     updated = compile_menu(desk, source)
     vacant = vacant_chunk(len(unused) + len(desk) - len(updated))
     return replace_members(data, {DESK: updated, UNUSED: vacant})

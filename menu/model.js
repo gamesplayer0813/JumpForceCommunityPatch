@@ -1,6 +1,19 @@
 "use strict";
 const JFMenu = (() => {
   const routes = ["offline", "online", "home", "missions", "story", "shop", "upgrade", "avatar", "viewer"];
+  const drills = {
+    guardRef: {route: "gbc-lab", guard: false, tracking: false, hint: "guardLabInfo"},
+    guardTest: {route: "gbc-lab", guard: true, tracking: false, hint: "guardLabInfo"},
+    astaRef: {route: "asta-lab", guard: false, tracking: false, hint: "astaLabInfo"},
+    astaTest: {route: "asta-lab", guard: false, tracking: true, hint: "astaLabInfo"},
+  };
+  function offlineRequest(route, mode, options) {
+    if (mode === "counter") return {route, options};
+    check(route === "offline" && Object.hasOwn(drills, mode));
+    const drill = drills[mode];
+    // Ignore any earlier manual toggles when running a fixed A/B test.
+    return {route: drill.route, options: {...options, guard: drill.guard, tracking: drill.tracking}};
+  }
   const fields = {
     moves: {
       move1: "move", modifier1: "modifier", move2: "move", modifier2: "modifier",
@@ -145,6 +158,6 @@ const JFMenu = (() => {
     const next = sets[(sets.indexOf(selected(slot, group)) + 1) % sets.length];
     return {type: "select", group, name:next.name};
   }
-  return {routes, fields, current, selected, activeLoadout, freeSlots, change, navigate, cycle};
+  return {routes, drills, offlineRequest, fields, current, selected, activeLoadout, freeSlots, change, navigate, cycle};
 })();
 if (typeof module !== "undefined") module.exports = JFMenu;

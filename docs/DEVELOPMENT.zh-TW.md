@@ -52,6 +52,7 @@ python -m jfcp snapshot
 | `gbc actors` / `gbc charge` | 核對角色獨立流程和相鄰判定時段。 |
 | `menu play` / `menu backup` | 開啟本機啟動器或備份最近的存檔。 |
 | `offline build` / `offline play` | 產生核對過的離線候選，或啟動暫時工作階段。兩項戰鬥實驗預設關閉。 |
+| `offline pair --start gbc-lab` / `offline pair --start asta-lab` | 核對成對的本機套件，建立空白[練習記錄表](MENU.zh-TW.md#practice)，不安裝。實測時用 `offline play` 搭配同一入口，只有 B 組分別加 `--guard` 或 `--tracking`。 |
 | `offline status` / `offline restore` | 檢查工作階段或在遊戲退出後還原中斷的工作階段。 |
 | `gbc build` / `gbc build --load-check` | 舊版研究包。單獨使用防禦流程會誤擋自由狀態下的滿蓄力。 |
 | `gbc remove` / `menu remove` | 僅移除有記錄且核對一致的舊包。 |

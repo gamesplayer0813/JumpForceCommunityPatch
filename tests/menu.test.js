@@ -42,6 +42,23 @@ test("navigation reaches every pinned route and never offers ranked", () => {
   assert.equal(menu.navigate(0, "left"), 8);
 });
 
+test("offline drills isolate experiments even after both manual options were checked", () => {
+  const options = {text:"ja", short:true, guard:true, tracking:true};
+  for (const [mode, route, guard, tracking] of [
+    ["guardRef","gbc-lab",false,false], ["guardTest","gbc-lab",true,false],
+    ["astaRef","asta-lab",false,false], ["astaTest","asta-lab",false,true],
+  ]) {
+    assert.ok(menuStrings[mode] && menuStrings[menu.drills[mode].hint]);
+    assert.deepEqual(menu.offlineRequest("offline", mode, options),
+      {route, options:{text:"ja", short:true, guard, tracking}});
+    assert.throws(() => menu.offlineRequest("online", mode, options));
+    assert.throws(() => menu.offlineRequest("story", mode, options));
+  }
+  assert.throws(() => menu.offlineRequest("offline", "__proto__", options));
+  assert.deepEqual(menu.offlineRequest("offline", "counter", options),
+    {route:"offline", options:{text:"ja", short:true, guard:true, tracking:true}});
+});
+
 const empty = () => ({active: null, slots: []});
 const profile = number => ({type:"addSlot", number, name:"Avatar "+number});
 const preset = (name, group="moves") => ({

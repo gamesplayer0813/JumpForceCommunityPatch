@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from jfcp import (
     asta,
+    battle_lab,
     deployment,
     game_overlay,
     game_text,
@@ -24,7 +25,7 @@ from jfcp import (
     offline,
     offline_session,
 )
-from jfcp.avatar_catalog import Catalog
+from jfcp.avatar_catalog import RESIDENT, Catalog, rows
 from jfcp.combat import EXPORTS, Export, members, read_export, sha, steam_source
 from jfcp.files import LOCAL, digest
 from jfcp.game import PAKS, locate
@@ -38,6 +39,117 @@ from test_menu import exercise
 
 
 class SteamCheck(unittest.TestCase):
+    def test_practice_controls_stock_fights_and_installed_lobby_callbacks(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        source = read_export(pak, RESIDENT)
+        directory = members(source)
+        for route, drill in battle_lab.DRILLS.items():
+            with self.subTest(route=route):
+                base, report = offline.payloads(pak, "zh-CN", offline.Options(route))
+                trial, audit = offline.payloads(
+                    pak,
+                    "zh-CN",
+                    offline.Options(route, guard=route == "gbc-lab", tracking=route == "asta-lab"),
+                )
+                self.assertEqual(len(base), 6)
+                self.assertEqual(report["lab"]["group"], "A")
+                self.assertEqual(audit["lab"], {**report["lab"], "group": "B"})
+                self.assertFalse(audit["lab"]["runtime_verified"])
+                extra = trial.keys() - base.keys()
+                self.assertEqual(len(extra), 72 if route == "gbc-lab" else 1)
+                self.assertEqual(gbc.ENTRY in extra, route == "gbc-lab")
+                self.assertEqual(asta.ENTRY in extra, route == "asta-lab")
+                for name in (menu.SCRIPT, "resident_param"):
+                    self.assertEqual(base[menu.entry(name)], trial[menu.entry(name)])
+                new = base[menu.entry("resident_param")]
+                self.assertEqual(directory, members(new))
+                fields = {battle_lab.MASTER: (128, 2), battle_lab.SETTINGS: (32, 1110)}
+                if route == "asta-lab":
+                    fields[battle_lab.UNITS] = (168, 700800)
+                self.assertEqual(audit["lab"]["one_shot_awakening_requested"], route == "asta-lab")
+                for key, member in directory.items():
+                    if key not in fields:
+                        self.assertEqual(member.read(source), member.read(new), key)
+                        continue
+                    width, target = fields[key]
+                    old, now = (list(rows(member.read(b), width)) for b in (source, new))
+                    self.assertEqual(
+                        [r[1] for r, s in zip(old, now, strict=True) if r != s], [target]
+                    )
+                    row = next(r for r in now if r[1] == target)
+                    if key == battle_lab.MASTER:
+                        self.assertEqual(row[11 : 11 + len(drill.team)], drill.team)
+                        self.assertEqual(row[14:17], (1110, -1, -1))
+                        self.assertEqual(row[17], 700300 if route == "asta-lab" else -1)
+                        self.assertEqual(row[18:25], (-1,) * 7)
+                        self.assertEqual(row[27:31], (0, 0, 1, drill.ai))
+                    elif key == battle_lab.UNITS:
+                        self.assertEqual(row[6:11], (0, 2, 45, 0, 100))
+                        before = next(r for r in old if r[1] == target)
+                        self.assertEqual(
+                            [i for i in range(len(row)) if before[i] != row[i]], [7, 8, 10]
+                        )
+                    else:
+                        self.assertEqual(row[4:], (10, 100140, drill.ai, 10))
+                for group, entries in (("A", base), ("B", trial)):
+                    for language, (tag, _) in PROFILES.items():
+                        text = entries[menu.entry("lobbytext_" + tag)]
+                        sheet = members(text)[menu_data.SHEET].read(text)
+                        labels = menu_data.messages(sheet, tag)
+                        self.assertEqual(
+                            [labels[i] for i in (80, 81, 82)],
+                            battle_lab.labels(language, drill, group),
+                        )
+        data = base[menu.entry(menu.SCRIPT)]
+        scripts = members(data)
+        code = [
+            scripts[k].read(data)
+            for k in (
+                "0000_System.lua",
+                "1000_ProxyApiWrapper.lua",
+                "1006_Network.lua",
+                "2000_LuaApi.lua",
+                menu_lua.DESK,
+            )
+        ]
+        lua = menu_lua.runtime()
+        run = lua.execute(Path(__file__).with_name("menu_harness.lua").read_bytes(), *code)
+        for replies, expected in (([1], 0), ([0, 0, -1], 2)):
+            result = run(lua.table_from(replies), True, 200, False, None, None, None, None, True)
+            self.assertEqual(
+                result.decode(), "registered," + "80/81/82,practice," * expected + "80/81/82"
+            )
+
+    def test_practice_japanese_overlay_and_disposable_rollback(self):
+        real = locate(LOCAL)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as tmp:
+            local, game = Path(tmp) / "local", Path(tmp) / "game"
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            (game / PAKS).mkdir(parents=True)
+            sig = offline_session.SOURCE
+            shutil.copyfile(real / PAKS / sig, game / PAKS / sig)
+            with (
+                patch.object(offline, "steam_language", return_value="en"),
+                patch.object(deployment, "closed_game"),
+            ):
+                for group in ("A", "B"):
+                    opt = offline.Options("gbc-lab", "ja", guard=group == "B")
+                    built = offline.build(local, real, opt)
+                    offline_session.publish(local, game, built)
+                    archive = offline_session.folder(game) / offline_session.PAK
+                    text = subprocess.check_output(
+                        [exe, "get", archive, menu.entry("lobbytext_EN")], timeout=30
+                    )
+                    sheet = members(text)[menu_data.SHEET].read(text)
+                    labels = battle_lab.labels("ja", battle_lab.DRILLS["gbc-lab"], group)
+                    self.assertEqual(menu_data.messages(sheet, "EN")[80], labels[0])
+                    self.assertTrue(offline_session.restore(local, game))
+                    self.assertEqual(list((game / PAKS).iterdir()), [game / PAKS / sig])
+            for name in ("gbc-lab-A.json", "gbc-lab-B.json"):
+                self.assertTrue((local / "reports" / name).is_file())
+
     def test_guard_release_scope_and_isolation_from_tracking(self):
         pak = steam_source(locate(LOCAL), full_hash=False)
         entries, report = offline.payloads(
@@ -49,6 +161,21 @@ class SteamCheck(unittest.TestCase):
         self.assertEqual(report["guard"]["opener_rows"], 142)
         self.assertEqual(report["guard"]["actor_tables"], 68)
         self.assertEqual(report["guard"]["max_timelines_checked"], 155)
+        coverage = report["guard"]["release_coverage"]
+        self.assertEqual(coverage["frame_binders"], 73)
+        self.assertEqual(coverage["initial_roster_ids_with_pairs"], 43)
+        self.assertEqual(coverage["paired_timelines"], 145)
+        self.assertEqual(coverage["without_max_timeline"], ["chr2120", "chr2350"])
+        self.assertEqual(len(coverage["unpaired_timelines"]), 10)
+        self.assertIn(["chr0150", 300313], coverage["unpaired_timelines"])
+        windows = {(w["owner"], w["motion"]): w["pairs"] for w in coverage["windows"]}
+        self.assertEqual(len(windows), 155)
+        self.assertEqual(windows["chr0000", 300303][0]["ticks"], [16, 20, 22])
+        self.assertEqual(windows["chr0040", 300303][0]["ticks"], [10, 14, 16])
+        self.assertEqual(windows["chr0150", 300303][0]["ticks"], [8, 13, 15])
+        self.assertEqual(windows["chr0150", 300313], [])
+        self.assertEqual(len(windows["chr1030", 300303]), 2)
+        self.assertEqual(windows["chr0350", 305503][0]["follow"], 201)
         self.assertFalse(any("frmd" in path for path in entries))
         origin = read_export(pak, EXPORTS["common_action_flow"])
         updated = entries[gbc.ENTRY]

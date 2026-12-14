@@ -1,6 +1,32 @@
 "use strict";
 const menuLanguages = ["en", "zh-CN", "zh-TW", "ja"];
 const menuStrings = {
+  battleMode: ["Offline mode","离线模式","離線模式","オフラインモード"],
+  pair: ["Prepare A/B log","准备 A/B 记录表","準備 A/B 記錄表","A/B 記録表を作成"],
+  pairBusy: ["Verifying both builds without launching Steam…","正在核对 A、B 两组，不启动 Steam…","正在核對 A、B 兩組，不啟動 Steam…","Steam を起動せずに両方を確認中…"],
+  pairDone: [
+    "Open playtest/index.html and import {file}. Both builds are recorded. Results are blank until you play.",
+    "打开 playtest/index.html，导入 {file}。已填好两组版本信息，实测结果留空。",
+    "開啟 playtest/index.html，匯入 {file}。已填好兩組版本資訊，實測結果留空。",
+    "playtest/index.html で {file} を読み込んでください。両方のバージョン情報は記入済みで、検証結果は空欄です。"
+  ],
+  counter: ["Battle counter · Choose your team","对战柜台 · 自选队伍","對戰櫃檯 · 自選隊伍","対戦受付 · チーム選択"],
+  guardRef: ["GBC A · Original guard rules","GBC A · 原版防御规则","GBC A · 原版防禦規則","GBC A · 通常のガード判定"],
+  guardTest: ["GBC B · Test guard protection","GBC B · 防御硬直保护实验","GBC B · 防禦硬直保護實驗","GBC B · ガード硬直中の保護を検証"],
+  astaRef: ["Asta A · Original tracking","阿斯塔 A · 原版追踪","亞斯塔 A · 原版追蹤","アスタ A · 通常の追尾"],
+  astaTest: ["Asta B · Test tracking after a pass","阿斯塔 B · 越过目标后追踪实验","亞斯塔 B · 越過目標後追蹤實驗","アスタ B · 通過後の追尾を検証"],
+  guardLabInfo: [
+    "Goku, Piccolo and Gaara vs. a guarding Vegeta. Try a full charge alone, then after a switch (tap L2) or assist (hold L2). Confirm in the lobby. No rewards.",
+    "悟空、比克、我爱罗对持续防御的贝吉达。先单独满蓄力，再试换人（短按 L2）或辅助攻击（长按 L2）接满蓄力。在大厅确认开始，无奖励。",
+    "悟空、比克、我愛羅對持續防禦的貝吉達。先單獨蓄滿力，再試換人（短按 L2）或支援（長按 L2）後接滿蓄力。在大廳確認開始，無獎勵。",
+    "悟空・ピッコロ・我愛羅でガード中のベジータに挑みます。最大溜め単発と交代（L2 短押し）・サポート（長押し）後を比較。ロビーで開始。報酬なし。"
+  ],
+  astaLabInfo: [
+    "Asta vs. an idle Vegeta. Confirm in the lobby. Check that the Awakening Gauge fills at the start. Try Black Meteorite at mid-range, up close or by a wall. No rewards.",
+    "阿斯塔对待机的贝吉达。在大厅确认后，先看开场觉醒条是否充满，再对照中距离、贴身和墙边的黑色陨星。无奖励。",
+    "亞斯塔對待機的貝吉達。在大廳確認後，先看開場覺醒量表是否充滿，再對照中距離、貼身與牆邊的黑色隕星。無獎勵。",
+    "アスタ対待機中のベジータ。ロビーで開始し、開幕時に覚醒ゲージが満タンか確認。ブラックメテオライトを中距離・密着・壁際で比較。報酬なし。"
+  ],
   stock: ["Start original game","启动原版","啟動原版","通常版を起動"],
   stockInfo: ["Steam will launch the original game without temporary JFCP menu, combat or text changes. Choose the mode in the game.","通过 Steam 启动原版，不加载本轮菜单、战斗或文字改动。请在游戏内选择模式。","透過 Steam 啟動原版，不載入本次選單、戰鬥或文字變更。請在遊戲內選擇模式。","一時的なメニュー、対戦、テキスト変更を使わずに Steam で通常起動します。ゲーム内でモードを選択してください。"],
   gameText: ["Game menus and subtitles","游戏菜单与字幕","遊戲選單與字幕","ゲームのメニューと字幕"],

@@ -121,6 +121,26 @@ class StationTests(unittest.TestCase):
                 station.offline.Options("offline", "ja", True), background=True
             )
             self.launch.assert_not_called()
+
+    def test_practice_session_never_launches_stock_or_mixes_rules(self):
+        with patch.object(self.app.session, "start") as run:
+            for route, experiment in (("gbc-lab", "guard"), ("asta-lab", "tracking")):
+                body = {"route": route, "confirmed": True, "options": {experiment: True}}
+                for bad in (
+                    {**body, "confirmed": False},
+                    {**body, "options": {"guard": True, "tracking": True}},
+                    {**body, "options": {"battle_id": 10}},
+                ):
+                    self.assertEqual(self.request("/api/offline", bad)[0], 409)
+                run.assert_not_called()
+                self.assertEqual(self.request("/api/offline", body)[0], 200)
+                run.assert_called_once_with(
+                    station.offline.Options(route, **{experiment: True}), background=True
+                )
+                run.reset_mock()
+        self.launch.assert_not_called()
+
+    def test_active_session_blocks_manual_restore_and_online_launch(self):
         with patch.object(station.offline_session, "restore") as restore:
             self.assertEqual(self.request("/api/restore", {"confirmed": True})[0], 409)
             self.app.session.state = "active"
@@ -132,6 +152,24 @@ class StationTests(unittest.TestCase):
             )
             self.assertEqual(self.request("/api/restore", {"confirmed": True})[0], 409)
             restore.assert_not_called()
+            self.launch.assert_not_called()
+
+    def test_preparing_a_pair_returns_only_the_file_name_without_starting_a_game(self):
+        with (
+            patch.object(station.offline, "pair", return_value=Path("private/log.json")) as pair,
+            patch.object(self.app.session, "start") as start,
+        ):
+            body = {"route": "gbc-lab", "options": {"text": "ja"}}
+            self.assertEqual(self.request("/api/pair", body)[0], 409)
+            pair.assert_not_called()
+            body["confirmed"] = True
+            self.assertEqual(self.request("/api/pair", body), (200, {"file": "log.json"}))
+            self.app.session.state = "active"
+            self.assertEqual(self.request("/api/pair", body)[0], 409)
+            pair.assert_called_once_with(
+                self.app.local, self.app.game, station.offline.Options("gbc-lab", "ja")
+            )
+            start.assert_not_called()
             self.launch.assert_not_called()
 
     def test_text_comparison_uses_the_session_without_saving_or_starting_the_game(self):

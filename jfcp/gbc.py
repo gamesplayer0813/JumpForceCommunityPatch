@@ -129,6 +129,7 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
         _, report = gbc_charge.candidate(steam_source(game, full_hash=False))
         target = local / "reports" / "gbc-charge.json"
         save_json(target, report)
+        coverage = report["release_coverage"]
         print(
             tr(
                 "charge_summary",
@@ -136,6 +137,9 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
                 report["actor_tables"],
                 report["opener_rows"],
                 ", ".join(report["without_verified_pair"]),
+                coverage["paired_timelines"],
+                len(coverage["unpaired_timelines"]),
+                coverage["initial_roster_ids_with_pairs"],
             )
         )
         print(tr("survey_report", target))

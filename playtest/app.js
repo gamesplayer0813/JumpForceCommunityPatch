@@ -24,6 +24,7 @@ try {
 }
 
 let data = sessions[suite];
+if (!location.hash && data.startCase) index = trials.findIndex(test => test.id === data.startCase);
 const menuLabels = {log:"menuChecks",setup:"menuSetup",setupHint:"menuSetupHint",noteHint:"menuNoteHint"};
 const t = label => I18n.t(language, suite === "menu" && menuLabels[label] || label);
 function elem(tag, text, className) {
@@ -166,7 +167,7 @@ function replace(next) {
   if (busy && !confirm(t("replace"))) return;
   data = sessions[suite] = next;
   review.reset();
-  index = 0;
+  index = Math.max(0, trials.findIndex(test => test.id === data.startCase));
   persist();
   render();
 }

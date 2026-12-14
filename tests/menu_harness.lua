@@ -6,10 +6,10 @@ for i=1,#code do
     assert(load(code[i], "@fixture", "b", env))()
 end
 
-return function(replies, login, chapter, busy, releaseAt, marker, readyAt, interruptAt)
+return function(replies, login, chapter, busy, releaseAt, marker, readyAt, interruptAt, practice)
     local log, blocked, hidden, paused, frame = {}, false, false, false, 0
     local response, index, mode, loginFrame, nextStep = nil, 1, nil, nil, nil
-    local marked, covered = nil, false
+    local marked, covered, returnAt = nil, false, 0
     local function record(event)
         log[#log+1] = event
     end
@@ -36,14 +36,14 @@ return function(replies, login, chapter, busy, releaseAt, marker, readyAt, inter
         GetElapsedSec=function() return frame/10 end,
         GetEventFlagValue=function(id) assert(id == 9000); return chapter end,
         GetEventFlag=function(id) assert(id == 9010); return busy end,
-        IsActiveInLobby=function() return not releaseAt or frame ~= releaseAt end,
+        IsActiveInLobby=function() return frame >= returnAt and frame ~= releaseAt end,
         IsCompletedInstall=function() return true end,
         DenyAnyInputs=function() assert(not blocked); blocked=true end,
         AllowAnyInputs=function() assert(blocked); blocked=false end,
         SetIsUiForceHidden=function(b) hidden=b end,
         SetSuspendUiMessages=function(b) paused=b end,
         OpenQuestionWindow=function(actor, t)
-            assert(covered)
+            assert(covered == (not practice))
             assert(not busy and chapter >= 103)
             assert(actor == -2 and blocked and hidden and not paused)
             assert(t.bodyTextFileId == 30010)
@@ -75,6 +75,11 @@ return function(replies, login, chapter, busy, releaseAt, marker, readyAt, inter
             assert(not blocked and frame >= loginFrame + 3)
             record(login and "ok" or "failed")
             return login
+        end,
+        StartBattle=function(id)
+            assert(practice and id == 2 and blocked and not busy and frame >= returnAt)
+            returnAt = frame + 7
+            record("practice")
         end,
         OpenOfflineBattleCounterMenu=function() open("offline") end,
         OpenOnlineBattleCounterMenu=function() assert(login); open("online") end,

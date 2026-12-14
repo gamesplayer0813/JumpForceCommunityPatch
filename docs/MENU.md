@@ -33,6 +33,22 @@ You can also run `.\.venv\Scripts\python.exe -m jfcp --lang en menu play`. Leave
 - **Game text** compares matching entries in all four installed text tables by name and ID. Use a short phrase from a menu or subtitle. Story matches can contain spoilers.
 - The Steam launch starts after the game build, local data, private package and save backup pass their checks. Combat options are off by default. Keep the console open. When JUMP FORCE closes, wait for the launcher to report cleanup before starting the original game.
 
+<a id="practice"></a>
+## Matched A/B practice
+
+**Both new match setups need live testing.** Local checks cover the data, four languages, installed Lua callbacks and isolated rollback. Both sides use New York, one 150-second round and zero EXP and gold rewards. You control the moves and record what happens.
+
+1. Choose **Offline battle → Play offline** and select an **Offline mode** in the confirmation window. The default battle counter keeps normal team selection. Fixed drills ignore the counter’s combat checkboxes.
+2. Optionally select **Prepare A/B log**. This verifies the setup, scripts and combat differences in both packages without launching Steam, installing a mod or reading saves. Save your existing log first. In the [playtest log](../playtest/index.html), choose **Combat → Import** and open the generated `.local/reports/jfcp-session-…json`. It contains the settings and both checksums. Observations start empty.
+3. Launch A, pick your avatar as usual and check the group shown before choosing **Start practice**. Confirm again for a rematch or cancel to return to the lobby. If the prompt is missing, check installation and story progress. Exclude ordinary matches. Quit the game and let cleanup finish before starting B with the same language, facing and spacing.
+4. Save your results as JSON. Build details stay in separate local files such as `.local/reports/gbc-lab-A.json` and `gbc-lab-B.json`. Only import the log whose filename starts with `jfcp-session-`.
+
+| Drill | What to try |
+| --- | --- |
+| GBC | Goku, Piccolo and Gaara face a guarding Vegeta. A uses stock guard rules. B enables only GBC. Try a standalone MAX, then switch after a blocked Kamehameha. Separately try a support attack without switching. The default prompt uses a tap of L2 for a switch and a hold for support. See [timing and counterexamples](GBC.md#practice). |
+| Asta | Vegeta is set to idle. A uses stock tracking. B enables only the tracking experiment. Both request one opening Awakening Gauge fill for the player. Check the gauge first. Try Black Meteorite at mid-range (AST-07), then repeat up close and beside a wall in separate bouts. If the gauge stays empty, use stock training settings. Exclude attempts where the move never started. An idle CPU cannot validate dodges. |
+
+
 ## Opening shortcut
 
 Close the game and select **Opening → Shorten opening**. JFCP verifies the loose title movie and keeps the original beside it as `TitleMovie.mp4.jfcp-original`. A locally generated 0.4-second silent black clip takes the place of the 153.5-second opening until you select **Restore opening**. Logos, title, avatar selection and the hub remain. No PAK, story movie or voice file changes. Restore before verifying the Steam files. If interrupted, keep the backup and use `python -m jfcp intro restore`. A mismatched file stops the operation.

@@ -130,8 +130,13 @@ def translate_group(
     }
 
 
-def overlay(pak: Path, language: str, quick_menu: bool) -> tuple[dict, dict]:
+def overlay(
+    pak: Path, language: str, quick_menu: bool, *, lobby_labels: list[str] | None = None
+) -> tuple[dict, dict]:
     require(language in PROFILES and language != "en", tr("menu_request"))
+    require(not (quick_menu and lobby_labels), tr("menu_request"))
+    if quick_menu:
+        lobby_labels = menu.labels(language)
     tag, _ = PROFILES[language]
     entries = {}
     report = {}
@@ -144,7 +149,7 @@ def overlay(pak: Path, language: str, quick_menu: bool) -> tuple[dict, dict]:
         host = read_export(pak, Export(*RECORDS["EN"][group]))
         source = read_export(pak, Export(*RECORDS[tag][group]))
         require(len(members(host)) == expected, tr("stxt_groups"))
-        labels = menu.labels(language) if quick_menu and group == "lobbytext" else None
+        labels = lobby_labels if group == "lobbytext" else None
         path = menu.entry(group + "_EN")
         entries[path], report[group] = translate_group(
             host, source, tag, labels, repairs=gap_labels(tag, group, source, skill)
