@@ -25,6 +25,21 @@ class Shortcuts(unittest.TestCase):
             for name, expected in (
                 ("Launch-JFCP.cmd", ["menu", "play"]),
                 ("Play-GBC.cmd", ["offline", "play", "--start", "offline", "--guard"]),
+                ("Check-GBC.cmd", ["battle", "check"]),
+                (
+                    "Arm-GBC.cmd",
+                    [
+                        "battle",
+                        "run",
+                        "--variant",
+                        "B",
+                        "--case",
+                        "pressure",
+                        "--wait-for-lock",
+                        "--timeout",
+                        "420",
+                    ],
+                ),
             ):
                 with self.subTest(name=name):
                     shutil.copyfile(ROOT / name, path / name)

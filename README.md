@@ -24,6 +24,8 @@ The menu hides the hub during its own dialogs. The 3D map still loads. Missions,
 
 **Fixed practice matches** are available under **Offline battle → Offline mode**. Compare switches and assists in a 3v1 GBC drill or test Asta’s tracking in a 1v1. Run A and B in separate sessions. **Prepare A/B log** verifies both builds and creates a blank log without starting the game. [Practice guide](docs/MENU.md#practice). Both new setups still need in-game verification.
 
+[Automated GBC tests](docs/BATTLE.md) · Run [Check-GBC.cmd](Check-GBC.cmd) for six local simulations without starting the game. [Arm-GBC.cmd](Arm-GBC.cmd) tries a live pressure test after you enter the offline lobby and lock Windows. No live match has yet been verified from a locked start.
+
 ## What we are fixing first
 
 | Priority | Problem | What a good fix looks like |

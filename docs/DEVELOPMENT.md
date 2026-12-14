@@ -53,6 +53,8 @@ Prefix commands with `python -m jfcp`. Start with the [launcher guide](MENU.md).
 | `menu play` / `menu backup` | Start the local launcher or back up the latest save. |
 | `offline build` / `offline play` | Build the checked offline candidate or play one temporary session. Both combat options default to off. |
 | `offline pair --start gbc-lab` / `offline pair --start asta-lab` | Verify two matched packages and generate an empty [practice log](MENU.md#practice) without deployment. For actual matches use `offline play` with the same start. Only B adds `--guard` or `--tracking` respectively. |
+| `battle check` / `battle report` | Run the six asset simulations or rebuild the local report. |
+| `battle run` / `battle suite` | Try one or all automated offline bouts. See the [lock and lobby requirements](BATTLE.md). |
 | `offline status` / `offline restore` | Check a session or recover after interruption with the game closed. |
 | `gbc build` / `gbc build --load-check` | Legacy research builds only. The isolated guard graph incorrectly blocks neutral MAX. |
 | `gbc remove` / `menu remove` | Remove only recognized older installations. |

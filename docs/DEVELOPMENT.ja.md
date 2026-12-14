@@ -53,6 +53,8 @@ python -m jfcp snapshot
 | `menu play` / `menu backup` | ランチャーを開くか直近のセーブを保存します。 |
 | `offline build` / `offline play` | オフライン候補を作成するか一時セッションを開始します。対戦の実験は両方とも初期状態で無効です。 |
 | `offline pair --start gbc-lab` / `offline pair --start asta-lab` | 2 組のパッケージを確認し、インストールせずに空の[練習記録表](MENU.ja.md#practice)を作ります。対戦は同じ起動先で `offline play` を使い、B のみそれぞれ `--guard` または `--tracking` を加えます。 |
+| `battle check` / `battle report` | シミュレーション 6 件またはローカル集計の再作成を実行します。 |
+| `battle run` / `battle suite` | 単独または一括で自動対戦を試します。[ロックとロビーの条件](BATTLE.ja.md)を先に確認してください。 |
 | `offline status` / `offline restore` | 状態確認またはゲーム終了後の復元を行います。 |
 | `gbc build` / `gbc build --load-check` | 旧検証専用です。ガードフロー単体では通常の最大溜めまで無効になります。 |
 | `gbc remove` / `menu remove` | 記録と一致する旧版のみを削除します。 |

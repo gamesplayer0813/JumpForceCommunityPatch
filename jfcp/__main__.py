@@ -68,6 +68,17 @@ def parser() -> argparse.ArgumentParser:
         "action", choices=("inspect", "actors", "charge", "build", "install", "remove")
     )
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
+    battle = sub("battle")
+    battle.add_argument("action", choices=("check", "run", "suite", "report"))
+    battle.add_argument("--variant", choices=("A", "B"), help=tr("trial_variant"))
+    battle.add_argument(
+        "--case", choices=("neutral", "pressure", "recovered"), help=tr("trial_case")
+    )
+    gate = battle.add_mutually_exclusive_group()
+    gate.add_argument("--locked", action="store_true", help=tr("trial_locked"))
+    gate.add_argument("--wait-for-lock", action="store_true", help=tr("trial_wait"))
+    battle.add_argument("--short-intro", action="store_true", help=tr("offline_intro"))
+    battle.add_argument("--timeout", type=int, metavar="SECONDS", help=tr("trial_timeout"))
     sub("asta").add_argument("action", choices=("inspect",))
     offline = sub("offline")
     offline.add_argument("action", choices=("play", "build", "pair", "status", "restore"))
@@ -149,6 +160,20 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         game_text.execute(local, game.locate(local), args.action, args.language)
     elif args.command == "gbc":
         gbc.execute(local, game.locate(local), args.action, args.load_check)
+    elif args.command == "battle":
+        from . import battle_report, battle_runner
+
+        if args.action == "report":
+            if (
+                any((args.variant, args.case, args.wait_for_lock, args.locked, args.short_intro))
+                or args.timeout is not None
+            ):
+                raise ValueError(tr("trial_options"))
+            success = True
+        else:
+            success = battle_runner.execute(local, game.locate(local), args)
+        print(tr("survey_report", battle_report.write(local)))
+        return success
     elif args.command == "asta":
         from . import asta
 

@@ -26,6 +26,7 @@ class LanguageTests(unittest.TestCase):
             for name in (
                 "README",
                 "docs/DEVELOPMENT",
+                "docs/BATTLE",
                 "docs/GBC",
                 "docs/LANGUAGES",
                 "docs/MENU",
@@ -98,6 +99,7 @@ class LanguageTests(unittest.TestCase):
         ):
             for command in (
                 "gbc",
+                "battle",
                 "asta",
                 "offline",
                 "menu",

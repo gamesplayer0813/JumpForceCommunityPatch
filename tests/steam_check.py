@@ -11,7 +11,10 @@ from unittest.mock import patch
 
 from jfcp import (
     asta,
+    battle_check,
     battle_lab,
+    battle_probe,
+    battle_watch,
     deployment,
     game_overlay,
     game_text,
@@ -39,6 +42,78 @@ from test_menu import exercise
 
 
 class SteamCheck(unittest.TestCase):
+    def test_six_automated_bouts_are_packaged_and_simulated_without_steam_or_save_access(self):
+        real = locate(LOCAL)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as tmp:
+            local = Path(tmp)
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            with (
+                patch.object(offline_session.launch, "start_steam", side_effect=AssertionError),
+                patch.object(offline_session, "publish", side_effect=AssertionError),
+                patch.object(offline_session.save_copy, "capture", side_effect=AssertionError),
+            ):
+                output, report = battle_check.check(local, real)
+            self.assertEqual(read_json(output), report)
+            self.assertTrue(report["verified"])
+            self.assertEqual(report["live_bouts"], 0)
+            self.assertEqual(report["matrix"]["tables"], 68)
+            self.assertEqual(report["matrix"]["changed_rows"], 142)
+            self.assertEqual(len(report["matrix"]["paired_timelines"]), 145)
+            self.assertEqual(len(report["matrix"]["unpaired_timelines"]), 10)
+            self.assertEqual(
+                report["matrix"]["controls"]["air"]["still_locked"]["candidate_port"], 49
+            )
+            self.assertEqual(
+                report["matrix"]["controls"]["air"]["first_free"]["candidate_port"], 47
+            )
+            self.assertFalse(report["game_started"])
+            self.assertEqual(len(report["checks"]), 6)
+            self.assertEqual(len(set(r["asset_sha256"] for r in report["checks"])), 6)
+            for r in report["checks"]:
+                candidate = r["variant"] == "B"
+                hold = candidate and r["case"] == "pressure"
+                self.assertEqual(r["entries"], 75 if candidate else 4)
+                self.assertEqual(r["contact_id"], 200 if candidate else 201)
+                self.assertEqual(r["asset_tick_60hz"], 16 if candidate else 20)
+                self.assertEqual(r["early_recovery_on_block"], candidate)
+                self.assertIn("SENSOR", r["events"])
+                self.assertTrue(r["disk_handshake_verified"])
+                self.assertEqual(r["outcome"], "held" if hold else "broken")
+                self.assertEqual(r["decision_port"], 49 if hold else 48)
+                self.assertEqual(r["events"][-1], "RETURN")
+            self.assertEqual(list(output.parent.iterdir()), [output])
+
+    def test_automated_observer_only_changes_training_ai_and_sample_slots(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        self.assertIsInstance(battle_watch.locked(), bool)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as tmp:
+            log = battle_probe.Journal.create(Path(tmp))
+            data = battle_probe.instruments(pak, log)
+            for key, spec, expected in (
+                (
+                    battle_probe.AI_BINDER,
+                    battle_probe.AI,
+                    {battle_probe.SENSOR, battle_probe.SPARE},
+                ),
+                (menu.SCRIPT, menu.SCRIPTS, {menu_lua.DESK, menu_lua.UNUSED}),
+                ("resident_param", RESIDENT, {battle_lab.MASTER, battle_lab.SETTINGS}),
+            ):
+                old, new = read_export(pak, spec), data[menu.entry(key)]
+                first, second = members(old), members(new)
+                self.assertEqual(first.keys(), second.keys())
+                self.assertEqual(len(old), len(new))
+                self.assertEqual(
+                    {k for k, v in first.items() if v.read(old) != second[k].read(new)}, expected
+                )
+            self.assertEqual(log.read(), b"")
+            self.assertFalse(log.permit.exists())
+            self.assertEqual(
+                battle_probe.simulate(data, log, [], 0),
+                b"SENSOR\nDESK\nINIT\nSTORY\n",
+            )
+
     def test_practice_controls_stock_fights_and_installed_lobby_callbacks(self):
         pak = steam_source(locate(LOCAL), full_hash=False)
         source = read_export(pak, RESIDENT)

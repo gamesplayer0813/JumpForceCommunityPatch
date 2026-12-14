@@ -8,6 +8,8 @@
 
 > **Steam 3.02 · build `8523149`**. The on-device offline session reached the game and loaded the changes with an existing alternate launcher. Compatibility with a clean stock launcher is unverified. Keep the console open until cleanup finishes. Never put a generated PAK in the game by hand.
 
+[Automated GBC tests](BATTLE.md) check the packaged rules and Lua callbacks. See the separate results for locked Steam startup, lobby readiness and confirmed bouts.
+
 ## What the experiment tests
 
 A charged attack should never break guard if an earlier block still prevents action. Once the defender can act, the ordinary guard-break decision should apply immediately.

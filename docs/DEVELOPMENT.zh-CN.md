@@ -53,6 +53,8 @@ python -m jfcp snapshot
 | `menu play` / `menu backup` | 打开本机启动器或备份最近的存档。 |
 | `offline build` / `offline play` | 生成核验过的离线候选，或开启临时会话。两项战斗实验默认关闭。 |
 | `offline pair --start gbc-lab` / `offline pair --start asta-lab` | 核对成对的本地包，生成空白[练习记录表](MENU.zh-CN.md#practice)，不安装。实测时用 `offline play` 搭配同一入口，只有 B 组分别加 `--guard` 或 `--tracking`。 |
+| `battle check` / `battle report` | 执行六组资源模拟，或重新生成本机报告。 |
+| `battle run` / `battle suite` | 尝试单场或整套离线自动对战。请先看[锁屏和大厅条件](BATTLE.zh-CN.md)。 |
 | `offline status` / `offline restore` | 检查会话或在游戏退出后恢复中断的会话。 |
 | `gbc build` / `gbc build --load-check` | 旧版研究包。单独使用防御图会误拦自由状态下的满蓄力。 |
 | `gbc remove` / `menu remove` | 仅移除有记录且验证一致的旧包。 |
