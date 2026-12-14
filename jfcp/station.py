@@ -10,7 +10,7 @@ import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from . import deployment, intro, launch, menu, save_copy
+from . import deployment, intro, launch, menu, offline, offline_session, save_copy
 from .avatar_catalog import Catalog
 from .avatars import LIMIT, Library
 from .combat import require, steam_source
@@ -35,6 +35,7 @@ class Station:
         pak = steam_source(game, full_hash=False)
         self.catalog = Catalog(pak)
         self.lookup = TextLookup(pak)
+        self.session = offline_session.Session(local, game)
         self.library = Library(local, self.catalog)
         self.stopping = threading.Event()
         self.lock = threading.Lock()
@@ -49,6 +50,8 @@ class Station:
                 "build": REFERENCE_BUILD,
                 "catalog": self.catalog.localized(ACTIVE.get()),
                 "installed": launch.installed(self.local, self.game),
+                "session": self.session.status(),
+                "baseLanguage": offline.steam_language(self.game),
             }
         if path == "/api/save":
             return self.library.save(body.get("revision"), body.get("state"))
@@ -60,6 +63,11 @@ class Station:
             return {"sha256": record["sha256"]}
         if path == "/api/intro":
             action = body.get("action")
+            if action != "status":
+                require(
+                    self.session.status()["state"] in ("idle", "finished", "failed"),
+                    tr("offline_pending"),
+                )
             require(
                 action in ("status", "short", "restore")
                 and (action == "status" or body.get("confirmed") is True),
@@ -70,11 +78,30 @@ class Station:
             return {"intro": intro.update(self.game, action)}
         if path == "/api/status":
             return {"installed": launch.installed(self.local, self.game)}
+        if path == "/api/session":
+            return self.session.status()
+        if path == "/api/offline":
+            require(body.get("confirmed") is True, tr("menu_request"))
+            options = offline.Options.from_request(body.get("route"), body.get("options"))
+            self.session.start(options, background=True)
+            return self.session.status()
+        if path == "/api/restore":
+            require(
+                body.get("confirmed") is True and self.session.status()["state"] == "recover",
+                tr("wrong_receipt"),
+            )
+            offline_session.restore(self.local, self.game)
+            self.session = offline_session.Session(self.local, self.game)
+            return self.session.status()
         if path == "/api/undo":
             return self.library.undo(body.get("revision"))
         if path == "/api/launch":
             route = body.get("route")
             require(body.get("confirmed") is True and "installed" in body, tr("menu_request"))
+            require(
+                self.session.status()["state"] in ("idle", "finished", "failed"),
+                tr("offline_pending"),
+            )
             launch.launch(self.local, self.game, route, body["installed"])
             return {"installed": None}
         if path == "/api/remove":

@@ -52,10 +52,10 @@ KEYS = (
     "gate",
 )
 PINNED_TEXT = {
-    "lobbytext_EN": "3cc78935a99fa06a4efbfc56c44472e083a39a013f7fc18bcc6f8ded6af58611",
-    "lobbytext_CN": "1c52dba27b54d3212818403b1dbdae308ac0378e3039f8e5ad6b948909153cda",
-    "lobbytext_TW": "64d5eeb6d46de3d253817989c35795ca4e9d9b8b7be69a0c7d5e78f3c7d311c6",
-    "lobbytext_JA": "4db224adbb219a86f533e102565bebb76c1043a9cc1e62b9d8c1ab8dcb096830",
+    "lobbytext_EN": "3b0674f5d318b009ad197eb5082c1989ac34ad8fe0205448b7dfd48c47962e64",
+    "lobbytext_CN": "29ae8a37f9db4bd07200342b5353bed58d0fb45ff2bc18d27e67b782e11f0df5",
+    "lobbytext_TW": "037370b71f0d362f574182e7b3665903b6b0e4ae9087d1584271eab88044f49d",
+    "lobbytext_JA": "6c96343e8723779f2510cf5caf0debe04f29439dbeab57a383765ed5a34e4007",
 }
 CHECKSUMS = json.loads(Path(__file__).with_name("menu_checksums.json").read_text("utf-8"))
 PACKAGES = {

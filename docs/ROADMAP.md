@@ -4,14 +4,14 @@
 
 [Home](../README.md) · [Playtest log](../playtest/index.html) · [Technical setup](DEVELOPMENT.md)
 
-**Current priority** — [Phase 1, Guard Break Cheese](GBC.md). Steam 3.02 rejected the unsigned menu archive before Lua ran. The toolkit blocks similar installs, including the GBC experiment. Use the existing game for an offline baseline. Leave B empty until a compatible package has demonstrably loaded.
+**Phase 1** — [Guard Break Cheese](GBC.md). A scripted offline 1v1 on Steam 3.02 distinguished immediate pressure from a standalone or delayed MAX. Controlled markers are useful for debugging. Verify the same behavior with ordinary controls before release.
 
 The [menu overhaul](MENU.md) runs alongside combat work. Keep required story scenes, save handling, ownership checks and every available counter. Verify boot and return paths, then validate same-session CAC switching and independent movesets and looks against the original inventory. A local profile change alone does not pass this test.
 
 | Order | Work | Exit condition |
 | --- | --- | --- |
 | 0 | Local development environment | The Steam layout, package checks, file comparison, synthetic V4 archive and a media round trip work. This stage is ready for testing. |
-| 1 | Locate combat data and prototype GBC | Shared flows located. Local package build, read-back and removal tested. In-game loading is blocked. Record a locked break and a neutral control on the starting setup. |
+| 1 | Combat data and prototype | Located the flows, verified 72 combat entries and observed the rules in a controlled fight. Cross-check switches and assists next. |
 | 2 | Validate the GBC fix | Pass the locked and free-action controls below. Replace the previous-flow approximation if it fails a boundary case. |
 | 3 | Asta’s Black Meteorite | Reproduce the whiff, then address the confirmed cause. Pass spacing, height, range and evasion controls. |
 | 4 | Other reproducible issues | Triage open reports, fix confirmed bugs individually, repeat earlier checks and publish known limitations. |
@@ -51,11 +51,11 @@ Evaluate the defender immediately **before** the incoming guard-break decision. 
 
 ## Asta investigation
 
-[Read-only comparison](../jfcp/asta.py) · `python -m jfcp asta inspect` writes numeric findings to `.local/reports/asta-inspect.json`. It does not build or apply a patch. All four local lobby tables use ID 20420 for Asta. Nine numbered labels in each table follow a 20000 offset. This suggests actor `chr0420` and fourth-slot flow 341. The association still needs confirmation in play.
+`python -m jfcp asta inspect` writes `.local/reports/asta-inspect.json`. Skill 42003 maps to actor 420, name 158 and awakening flow 341. The name matches all four installed language tables. The avatar catalog lists it too. The optional `--tracking` experiment clears one bit of `isPassedTargetHomingCat` in the shared action parameter table. This may also affect avatars using this skill. Keep it off for GBC testing.
 
-Of 60 fourth-slot flows, 32 include both animation IDs 5202000 and 5203000. Fourteen, including 341, have matching TURN records at both stages. Flow 341 goes from node 12 through port 31 to node 11. The branch condition `0x7DC24A04` occurs on two outputs of node 11 and none of node 12. It appears during the first stage in 17 of the 32 flows and during the loop in all 32. Flow 345 has five outputs at the first stage, including two with this condition. The code does not establish what triggers the condition or whether the shared timing argument 47 counts video frames.
+Fourteen fourth-slot moves share both TURN records. Only 341 has the pass-target cutoff among those peers. Its approach asset runs for 17/60 s with no contact record. The loop begins with attack 1420400. The comparison flow 345 has a contact record at 10/60 s in its approach. These are asset times. The loop timer argument 47 is not a measured frame count. Do not expand hitboxes or assume the missing approach event is a defect.
 
-For AST-01 and AST-02, compare the first overlap of the two fighters with the start of the repeated rush motion. Keep the target vulnerable. Record whether contact, damage and the cinematic happen separately. Compare AST-07 at the same angle. The extra branches in 345 are a comparison point. Do not transplant them or change a shared turn rate on this evidence.
+Against stationary Vegeta inside the 2 m test threshold, the original and the one-bit candidate both displayed **104 Hits** and a skill seal. Both also connected in a scripted jump-timing test. Target height at contact was not measured. **No tracking improvement established.** Next compare a moving opponent, corners, slope and recovery timing against the mid-range control.
 
 | Case | Change one variable | Watch for |
 | --- | --- | --- |

@@ -86,11 +86,15 @@ def destination(game: Path, package: Package) -> Path:
     return target
 
 
-def closed_game() -> None:
+def running() -> bool:
     require_windows11()
     tool = Path(os.environ["SYSTEMROOT"]) / "System32/tasklist.exe"
     tasks = subprocess.run([tool, "/FO", "CSV", "/NH"], check=True, capture_output=True, timeout=15)
-    require(b"jump_force" not in tasks.stdout.lower(), tr("close_game"))
+    return b"jump_force" in tasks.stdout.lower()
+
+
+def closed_game() -> None:
+    require(not running(), tr("close_game"))
 
 
 def require_unsigned_support(game: Path) -> None:

@@ -10,6 +10,8 @@
     (navigator.language.startsWith("zh") ? "zh-CN" : navigator.language.startsWith("ja") ? "ja" : "en");
   let token = "", catalog = {}, installed = null, index = 0, busy = false;
   let submit, toastTimer, closed = false, floating = null;
+  let baseLanguage = null, session = {state:"idle"}, pollTimer, pollGeneration = 0;
+  const playing = () => ["starting", "active", "restoring"].includes(session.state);
   const t = key => menuStrings[key][menuLanguages.indexOf(language)];
   const item = (tag, text, className) => {
     const node = document.createElement(tag);
@@ -100,6 +102,7 @@
   }
   function open(title, confirm, action, pending) {
     if (modal.open) modal.close();
+    delete modal.dataset.launch;
     form.reset();
     fields.replaceChildren();
     $("modalTitle").textContent = title;
@@ -140,13 +143,41 @@
     return control;
   }
   function status() {
+    const waiting = playing() || session.state === "recover";
     $("remove").hidden = !installed;
     $("remove").title = t("restore");
-    $("installState").textContent = installed ? t("installed") + " · " + t(installed) : t("uninstalled");
-    $("launch").disabled = !token || !!installed;
+    $("recover").hidden = session.state !== "recover";
+    $("installState").textContent = installed ? t("installed") + " · " + t(installed) :
+      session.state === "idle" ? t("uninstalled") : t("session_" + session.state);
+    $("launch").disabled = !token || !!installed || waiting;
     $("backup").disabled = !token;
-    $("intro").disabled = !token;
+    $("intro").disabled = !token || waiting;
     $("lookup").disabled = !token;
+  }
+  function updateSession(value) {
+    clearTimeout(pollTimer);
+    session = value || {state:"idle"};
+    const generation = ++pollGeneration;
+    status();
+    if (session.error) notice(session.error);
+    if (playing() && !closed) {
+      let interrupted = false;
+      const poll = async () => {
+        if (closed || generation !== pollGeneration) return;
+        try {
+          const latest = await request("session", {language});
+          if (closed || generation !== pollGeneration) return;
+          if (interrupted) notice("");
+          updateSession(latest);
+        } catch (error) {
+          if (closed || generation !== pollGeneration) return;
+          interrupted = true;
+          notice(error.message);
+          pollTimer = setTimeout(poll, 5000);
+        }
+      };
+      pollTimer = setTimeout(poll, 3000);
+    }
   }
   function choose(route, focus=false) {
     index = route;
@@ -154,6 +185,7 @@
     $("title").textContent = t(id);
     $("category").textContent = String(index + 1).padStart(2, "0") + "   /   " + t("category");
     $("summary").textContent = t(id + "Text");
+    $("launch").querySelector("span").textContent = t(id === "online" ? "stock" : "launch");
     Array.from($("routes").children).forEach((b,i) => {
       b.setAttribute("aria-pressed", String(i === index));
     });
@@ -170,19 +202,25 @@
     });
     choose(index);
   }
-  function launch() {
-    if (busy || !token || installed || modal.open) return;
+  function launch(original = false) {
+    if (busy || !token || installed || modal.open || $("launch").disabled) return;
     const route = routes[index];
-    open(t("launch"), t("launch"), async () => {
+    const stock = original === true || route === "online";
+    const label = t(stock ? "stock" : "launch");
+    const options = {text:"steam", guard:false, tracking:false, short:false};
+    open(label, label, async () => {
       try {
-        const data = await request("launch", {language, route, installed, confirmed: true});
-        installed = data.installed;
+        if (stock) {
+          const data = await request("launch", {language, route, installed, confirmed: true});
+          installed = data.installed;
+        } else {
+          updateSession(await request("offline", {language,route,options,confirmed:true}));
+        }
       } catch (error) {
-        // An older JFCP install in another tab may need removal.
         const current = await request("status", {language}).catch(() => null);
         if (current) {
           installed = current.installed;
-          status();
+          updateSession(await request("session",{language}).catch(() => session));
         }
         throw error;
       }
@@ -190,8 +228,34 @@
       status();
       notify(t("launched"));
     }, "launching");
-    fields.append(item("strong", t(route)), item("p", t("confirmLaunch")), item("p", t("caution")));
-    if (route === "online") fields.append(item("strong", t("onlineWarning")));
+    modal.dataset.launch = stock ? "stock" : "offline";
+    if (stock) {
+      fields.append(item("p",t("stockInfo")),item("p", t("caution")));
+      if (route === "online") fields.append(item("strong",t("onlineWarning")));
+    } else {
+      fields.append(item("strong",t(route)),item("p",t("confirmLaunch")));
+      const languages = [["steam",t("followSteam")]];
+      if (baseLanguage === "en") {
+        for (const option of $("language").options) {
+          if (option.value !== "en") languages.push([option.value,option.textContent]);
+        }
+      }
+      const choice = field(t("gameText"),select(languages,"steam",t("gameText")));
+      choice.disabled = languages.length === 1;
+      choice.onchange = () => { options.text = choice.value; };
+      fields.append(item("p", t(baseLanguage === "en" ? "overlayHint" : "baseHint"),"details"));
+      const group = item("div",undefined,"offline-options");
+      for (const [key,title] of [["short","sessionIntro"],["guard","guardExperiment"],["tracking","trackingExperiment"]]) {
+        const row = item("label");
+        const toggle = item("input");
+        toggle.type = "checkbox";
+        toggle.onchange = () => { options[key] = toggle.checked; };
+        row.append(toggle,item("span",t(title)));
+        group.append(row);
+      }
+      fields.append(group,item("p",t("offlineWarning"),"details"));
+      $("buttons").prepend(button(t("stock"), () => { modal.close(); launch(true); }, "quiet"));
+    }
     modal.showModal();
     $("buttons").lastElementChild.focus();
   }
@@ -476,9 +540,11 @@
       stored.revision = data.revision;
       stored.state = data.state;
       stored.canUndo = data.canUndo;
+      baseLanguage = data.baseLanguage || null;
+      updateSession(data.session);
       if (!lang && installed) index = routes.indexOf(installed);
       render();
-      notice("");
+      notice(session.error || "");
     } catch (error) {
       $("language").value = language;
       throw error;
@@ -487,6 +553,16 @@
   $("language").addEventListener("change", event => task(() => initialize(event.target.value)));
   $("launch").addEventListener("click", launch);
   $("remove").addEventListener("click", removePatch);
+  $("recover").addEventListener("click", () => {
+    open(t("recover"),t("recover"),async () => {
+      updateSession(await request("restore",{language,confirmed:true}));
+      notice("");
+      modal.close();
+      notify(t("session_finished"));
+    },"busy");
+    fields.append(item("p", t("recoverInfo")));
+    modal.showModal();
+  });
   function lookupDialog() {
     const categories = ["systemtext","lobbytext","voicetext","trial_voicetext"];
     const group = select(categories.map(key => [key,t(key)]), categories[0], t("lookupGroup"));
@@ -575,11 +651,31 @@
     if (token) await request("close", {language});
     if (floating) floating.close();
     closed = true;
+    clearTimeout(pollTimer);
     notice(t("closed"));
   }));
   function navigate(direction) {
     const columns = getComputedStyle($("routes")).gridTemplateColumns.split(" ").length;
     choose(model.navigate(index, direction, columns), true);
+  }
+  function launchController(key) {
+    const controls = Array.from(modal.querySelectorAll(
+      '#fields select:enabled, #fields input[type="checkbox"]:enabled, #buttons button:enabled'
+    ));
+    const active = document.activeElement;
+    const current = controls.indexOf(active);
+    if (key === 0) {
+      if (current >= 0 && !active.matches("select")) active.click();
+      return;
+    }
+    if (key < 12 || key > 15 || !controls.length) return;
+    const step = key === 12 || key === 14 ? -1 : 1;
+    if (current >= 0 && active.matches("select") && key >= 14) {
+      active.selectedIndex = (active.selectedIndex + step + active.length) % active.length;
+      active.dispatchEvent(new Event("change", {bubbles:true}));
+      return;
+    }
+    controls[(current + step + controls.length) % controls.length].focus();
   }
   document.addEventListener("keydown", event => {
     if (busy || closed || modal.open || event.target.matches("input,select") || event.altKey || event.ctrlKey || event.metaKey) return;
@@ -612,7 +708,8 @@
       if (!busy && key !== undefined) {
         if (modal.open) {
           if (key === 1) modal.close();
-          else if (key === 0 && !fields.querySelector("input,select")) form.requestSubmit();
+          else if (modal.dataset.launch) launchController(key);
+          else if (key === 0 && document.activeElement === $("buttons").lastElementChild) form.requestSubmit();
         } else if (key === 0) launch();
         else if (key >= 12 && key <= 15) navigate(["up","down","left","right"][key-12]);
         else {

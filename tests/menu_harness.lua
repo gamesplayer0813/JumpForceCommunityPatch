@@ -9,16 +9,24 @@ end
 return function(replies, login, chapter, busy, releaseAt, marker, readyAt, interruptAt)
     local log, blocked, hidden, paused, frame = {}, false, false, false, 0
     local response, index, mode, loginFrame, nextStep = nil, 1, nil, nil, nil
-    local marked
+    local marked, covered = nil, false
     local function record(event)
         log[#log+1] = event
     end
     local function open(name)
-        assert(blocked and hidden and paused)
+        assert(blocked and hidden and paused and not covered)
         mode = name
         record(name)
     end
     local p = {
+        StartFadeOut=function(d)
+            assert(not covered and not busy and d > 0)
+            covered=true
+        end,
+        StartFadeIn=function(d)
+            assert(covered and d > 0)
+            covered=false
+        end,
         SetProgressMakerMain=function(target) marked=target end,
         ClearProgressMaker=function() marked=false end,
         RegisterActionButton=function(callback, range)
@@ -35,6 +43,7 @@ return function(replies, login, chapter, busy, releaseAt, marker, readyAt, inter
         SetIsUiForceHidden=function(b) hidden=b end,
         SetSuspendUiMessages=function(b) paused=b end,
         OpenQuestionWindow=function(actor, t)
+            assert(covered)
             assert(not busy and chapter >= 103)
             assert(actor == -2 and blocked and hidden and not paused)
             assert(t.bodyTextFileId == 30010)
@@ -115,6 +124,6 @@ return function(replies, login, chapter, busy, releaseAt, marker, readyAt, inter
             break
         end
     until not nextStep()
-    assert(not blocked and not hidden and not paused, "input or UI state leaked")
+    assert(not blocked and not hidden and not paused and not covered, "input or UI state leaked")
     return table.concat(log, ",")
 end

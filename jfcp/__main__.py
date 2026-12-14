@@ -11,6 +11,7 @@ from . import game, gbc, packing, survey, toolchain
 from .files import LOCAL, save_json, slug
 from .i18n import select_language, tr
 from .menu_lua import STARTS
+from .offline import ROUTES, TEXT_CHOICES
 from .platforms import require_windows11
 
 
@@ -63,9 +64,19 @@ def parser() -> argparse.ArgumentParser:
         return commands.add_parser(name, help=summary, description=summary)
 
     experiment = sub("gbc")
-    experiment.add_argument("action", choices=("inspect", "actors", "build", "install", "remove"))
+    experiment.add_argument(
+        "action", choices=("inspect", "actors", "charge", "build", "install", "remove")
+    )
     experiment.add_argument("--load-check", action="store_true", help=tr("help_load"))
     sub("asta").add_argument("action", choices=("inspect",))
+    offline = sub("offline")
+    offline.add_argument("action", choices=("play", "build", "status", "restore"))
+    offline.add_argument("--start", choices=ROUTES, default="home", help=tr("offline_start"))
+    offline.add_argument("--text", choices=TEXT_CHOICES, default="steam", help=tr("offline_text"))
+    offline.add_argument("--guard", action="store_true", help=tr("offline_guard"))
+    offline.add_argument("--tracking", action="store_true", help=tr("offline_tracking"))
+    offline.add_argument("--pose", action="store_true", help=tr("offline_pose"))
+    offline.add_argument("--short-intro", action="store_true", help=tr("offline_intro"))
     menu = sub("menu")
     menu.add_argument("action", choices=("inspect", "build", "install", "remove", "play", "backup"))
     menu.add_argument("--start", choices=tuple(STARTS), default="home", help=tr("menu_start"))
@@ -142,6 +153,10 @@ def execute(args: argparse.Namespace, local: Path) -> bool:
         from . import asta
 
         asta.execute(local, game.locate(local))
+    elif args.command == "offline":
+        from . import offline_session
+
+        offline_session.execute(local, game.locate(local), args)
     elif args.command == "menu":
         from . import menu
 

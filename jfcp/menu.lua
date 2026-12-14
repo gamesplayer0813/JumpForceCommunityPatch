@@ -4,6 +4,9 @@ local desk = NpcScripts[11001]
 local initialize, talk = desk.Initialize, desk.TalkMain
 local sheet = 30010
 local startup = nil -- JFCP_START
+-- Only the stand-alone online fixture can request the native online desk.
+-- The temporary session builder never accepts that route.
+local directOnline = startup == 82
 
 -- Observe only main objectives. Side missions also set markers on these desks.
 -- Forward every call untouched, including markers for story actors and areas.
@@ -35,7 +38,7 @@ local pages = {
     [92] = {86, 87, 83}, -- shop and upgrades
     [93] = {88, 89, 90}, -- avatar, viewer and home
     [94] = {95, 96},     -- let the player open the original customization menu
-    [97] = {96, 90},     -- login unavailable
+    [97] = {96, 90},     -- online play requires a separate stock launch
     [98] = {96, 85},     -- story gate
 }
 local nextPage = {[80]=91, [91]=92, [92]=93}
@@ -80,21 +83,43 @@ end
 
 local function show(p, first)
     local page, avatarParent = 80, 80
+    local covered = false
+    local function backdrop(hide)
+        if covered == hide then return end
+        covered = hide
+        if hide then p.StartFadeOut(0.12) else p.StartFadeIn(0.12) end
+    end
     while true do
         if not free(p) then
+            backdrop(false)
             waitReady(p)
             page = 80
         end
+        -- The native fade sits underneath question windows. Never leave it
+        -- across a stock counter, gameplay, a story trigger or a return.
+        if not first then backdrop(true) end
         local action = first or ask(p, page)
         first = nil
+        -- Stock desks leave a short interval between the dialogue closing
+        -- and the native counter taking over. Re-check scene ownership after it.
+        if action == 81 or (action == 82 and directOnline) or action == 84 or action == 86
+            or action == 87 or action == 89 or (action == 85 and storyAtDesk()) then
+            backdrop(false)
+            api.Delay(p, 0.2)
+        end
         if not free(p) then
             -- A scene took priority while a question was open. Do not replay
             -- a stale confirmation after it returns.
+            backdrop(false)
             page = 80
         elseif not action then
+            backdrop(false)
             return
         elseif action == -1 then
-            if page == 80 then return end
+            if page == 80 then
+                backdrop(false)
+                return
+            end
             page = page == 94 and avatarParent or parent[page]
         elseif action == 83 then
             page = nextPage[page]
@@ -106,6 +131,7 @@ local function show(p, first)
             api.MissionCounter(p)
             page = 80
         elseif action == 85 or action == 95 then
+            backdrop(false)
             -- Hand control back for a scene trigger or the game's own pause menu.
             -- Reopen the quick menu after a scene or an observed inactive interval.
             local previous = api.GetEventFlagValue(p, 9000)
@@ -117,10 +143,12 @@ local function show(p, first)
         elseif action == 88 then
             avatarParent = page
             page = 94
-        elseif action == 81 then
-            api.OfflineBattleCounter(p)
         elseif not unlocked(p) then
             page = 98
+        elseif action == 81 then
+            api.OfflineBattleCounter(p)
+        elseif action == 82 and not directOnline then
+            page = 97
         elseif action == 82 then
             -- Use the same login check and wait as the installed online counter.
             api.RequestLoggedInCheck(p)
@@ -138,9 +166,11 @@ local function show(p, first)
         elseif action == 89 then
             api.JSkillWatch(p)
         else
+            backdrop(false)
             return
         end
         coroutine.yield()
+        if not free(p) then backdrop(false) end
         api.WaitActiveInLobby(p)
     end
 end

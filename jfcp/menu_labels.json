@@ -102,10 +102,10 @@
     "ja": "戻る"
   },
   "sign_in": {
-    "en": "Sign in through the game first.",
-    "zh-CN": "请先在游戏内登录。",
-    "zh-TW": "請先在遊戲內登入。",
-    "ja": "要ログイン"
+    "en": "For online play, exit and launch the original game from Steam.",
+    "zh-CN": "联机请退出后从 Steam 启动原版。",
+    "zh-TW": "連線請退出後從 Steam 啟動原版。",
+    "ja": "オンラインは通常起動でご利用ください"
   },
   "gate": {
     "en": "Progress in the story first.",

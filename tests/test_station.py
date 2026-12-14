@@ -34,6 +34,7 @@ class StationTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         root = Path(temp.name)
         self.enterContext(patch.object(station, "steam_source"))
+        self.enterContext(patch.object(station.offline, "steam_language", return_value="en"))
         self.catalog = self.enterContext(patch.object(station, "Catalog")).return_value
         self.catalog.localized.side_effect = lambda lang: {"label": lang}
         self.launch = self.enterContext(patch.object(station.launch, "launch"))
@@ -102,6 +103,36 @@ class StationTests(unittest.TestCase):
         self.assertFalse(self.app.stopping.is_set())
         self.assertEqual(self.request("/api/close")[0], 200)
         self.assertTrue(self.app.stopping.is_set())
+
+    def test_offline_options_require_confirmation_and_reject_online(self):
+        self.assertEqual(self.request("/api/session")[1]["state"], "idle")
+        body = {"route": "offline", "options": {"text": "ja", "guard": True, "tracking": False}}
+        with patch.object(self.app.session, "start") as run:
+            for fields in (
+                body,
+                {**body, "confirmed": 1},
+                {**body, "route": "online", "confirmed": True},
+                {**body, "options": {"short": True, "path": "unknown"}, "confirmed": True},
+            ):
+                self.assertEqual(self.request("/api/offline", fields)[0], 409)
+            run.assert_not_called()
+            self.assertEqual(self.request("/api/offline", {**body, "confirmed": True})[0], 200)
+            run.assert_called_once_with(
+                station.offline.Options("offline", "ja", True), background=True
+            )
+            self.launch.assert_not_called()
+        with patch.object(station.offline_session, "restore") as restore:
+            self.assertEqual(self.request("/api/restore", {"confirmed": True})[0], 409)
+            self.app.session.state = "active"
+            self.assertEqual(
+                self.request(
+                    "/api/launch", {"confirmed": True, "installed": None, "route": "online"}
+                )[0],
+                409,
+            )
+            self.assertEqual(self.request("/api/restore", {"confirmed": True})[0], 409)
+            restore.assert_not_called()
+            self.launch.assert_not_called()
 
     def test_text_comparison_uses_the_session_without_saving_or_starting_the_game(self):
         body = {"language": "zh-TW", "query": "質問", "group": "systemtext"}

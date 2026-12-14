@@ -6,9 +6,9 @@
 
 **Local experiment for Windows 11 x64, Steam build `8523149`.** You must already own and install JUMP FORCE. No game files, DLC or character unlockers are supplied. Back up your saves before playtesting. Keep generated packages private.
 
-> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+> **Steam 3.02 · build `8523149`**. The on-device offline session reached the game and loaded the changes with an existing alternate launcher. Compatibility with a clean stock launcher is unverified. Keep the console open until cleanup finishes. Never put a generated PAK in the game by hand.
 
-The local launcher starts app 816020 via Steam. The nine destinations show mode information only. You still select a slot and navigate inside the game. In the verified 3.02 startup sequence a left click skipped the opening movie, then Start opened six avatar slots. Two existing slots reached different lobby locations. No matchmaking was attempted.
+Open **Launch-JFCP.cmd**, select a destination and confirm. The game still handles the title, avatar choice and autosave. Once the lobby is active and the story permits it, JFCP opens your chosen counter or the quick menu. The menu covers the 3D view during its own dialogs. The map still loads and may appear briefly. Cancel on the first page to return to normal movement.
 
 ## First run
 
@@ -27,26 +27,26 @@ python -m venv .venv
 
 You can also run `.\.venv\Scripts\python.exe -m jfcp --lang en menu play`. Leave the console open. Only the local browser tab receives the session link. Use the top-right close button to stop the service. It also exits after two idle hours. Opening [index.html](../menu/index.html) directly shows a preview with no access to game data.
 
-- Use arrow keys or the D-pad to select a destination. Enter or A opens a confirmation. Esc or B cancels. The standard gamepad shortcuts operate only while the launcher has focus.
+- Arrows or D-pad select a destination. Enter or A opens the dialog. Use up/down to focus an option, left/right to change the language, A to toggle a checkbox or press the focused button, and Esc or B to cancel. Gamepad controls require launcher focus.
 - Use **Back up save** or `python -m jfcp menu backup` after the save icon disappears. This copies the last on-disk `JFSaveData.dat` for all slots into `.local/save-backups/<sha256>/`. The same content is stored once. A copy taken in the lobby matched the save after exit. This cannot capture unsaved changes, force a save or restore an individual character. Keep the copies private.
 - The launcher's language changes local labels and catalog names. For the game itself, use [text settings](LANGUAGES.md). Test only English, Simplified Chinese, Traditional Chinese or Japanese. Voice settings stay unchanged.
 - **Game text** compares matching entries in all four installed text tables by name and ID. Use a short phrase from a menu or subtitle. Story matches can contain spoilers.
-- **Remove menu patch** removes the matching recorded package only. Profiles survive removal. The CLI works even if the game cannot reach the menu. Keep `.local/` until you have rolled back.
+- The Steam launch starts after the game build, local data, private package and save backup pass their checks. Combat options are off by default. Keep the console open. When JUMP FORCE closes, wait for the launcher to report cleanup before starting the original game.
 
 ## Opening shortcut
 
 Close the game and select **Opening → Shorten opening**. JFCP verifies the loose title movie and keeps the original beside it as `TitleMovie.mp4.jfcp-original`. A locally generated 0.4-second silent black clip takes the place of the 153.5-second opening until you select **Restore opening**. Logos, title, avatar selection and the hub remain. No PAK, story movie or voice file changes. Restore before verifying the Steam files. If interrupted, keep the backup and use `python -m jfcp intro restore`. A mismatched file stops the operation.
 
-We reached the original 3.02 title without input on five launches, verified the original video after each exit and saw the previous avatar selection on the next launch. The test harness restored the video after each run. The launcher option persists until you restore it.
+The checkbox in the launch dialog shortens just this session and restores the original on exit. If the opening was already short, the session keeps that preference. The separate **Opening** button changes the preference until you restore it.
 
 ## Destinations
 
-The guide cards cover offline, online, startup, missions, story, shop, upgrades, avatar settings and the J-Skill viewer. The rows below describe the **intended Lua behavior**. Only isolated simulations reached those callbacks.
+Tested on a progressed save. The offline counter, training rules, missions, shop, upgrades and J-Skill viewer opened without walking. Returning to menu pages was also observed. No purchases, upgrades, online matches or story completion were tested. The script waits for a free lobby with story value 9000 at least 103 and flag 9010 clear. It never sets those flags.
 
 | First screen | Expected behavior after initialization |
 | --- | --- |
 | Offline battle | The original counter offers CPU, local versus, spectator, training and team presets. |
-| Online battle | The original progress and sign-in checks run before the player or quick match counter. A failed sign-in must return safely. Do not join live matches with experimental builds. |
+| Online battle | The launcher starts the game without temporary JFCP files. The offline quick menu explains how to restart. Never enter online play from another counter while testing. |
 | In-game menu | A three-button dialog offers offline, online and More. More cycles through missions and story, shop and upgrades, then avatar settings, J-Skill viewer and Home. |
 | Missions / Continue story | Use the original mission flow. When the observed main objective is a mission desk, Story opens missions. Otherwise it releases control to the scene. An unknown objective also falls back to the scene. |
 | Shop / Upgrades / J-Skill viewer | Open the corresponding original counter. The game handles inventory, costs and progress. |
@@ -67,16 +67,19 @@ The [publisher's service notice](https://en.bandainamcoent.eu/jump-force/news/ju
 
 ## Research builds and removal
 
-`menu build` and `gbc build` are for local analysis only. `--start` selects the first requested action in the simulated menu. Test only in private fixture directories. Existing install receipts remain removable.
+Close the game first. If the console was interrupted, use **Restore session** or `python -m jfcp offline restore`. The tool refuses to remove unrecognized, replaced or extra files. Keep `.local/offline-session.json` and check the warning. A second process cannot remove a live session. `menu remove` and `gbc remove` apply only to older receipts. `menu build` produces a historical research package. Do not install it manually.
 
 ```powershell
-.\.venv\Scripts\python.exe -m jfcp menu build --start offline
 .\.venv\Scripts\python.exe -m jfcp menu backup
-.\.venv\Scripts\python.exe -m jfcp menu remove
+.\.venv\Scripts\python.exe -m jfcp offline build --start home --guard
+.\.venv\Scripts\python.exe -m jfcp offline play --start offline --guard
+.\.venv\Scripts\python.exe -m jfcp offline status
 .\.venv\Scripts\python.exe -m jfcp verify
 ```
 
-The [builder](../jfcp/menu.py) verifies the Steam build, all five original resources and the compiled route. The private experiment retains the callbacks of desk 11001, reuses the unassigned test slot 9004, and adds 19 labels to each of four languages while retaining all 6,843 prior messages. [Route checksums](../jfcp/menu_checksums.json) verify reproducibility only. The real client rejected the unsigned PAK before it could execute the menu. A separate six-file loose export trial showed neither the selection marker nor the menu. Removal restored the original startup.
+Steam 3.02 rejected a loose, unsigned PAK before Lua ran. Loose exports did not take effect. A temporary pair in `~mods/JFCP_Session/` loaded on the tested installation. The [session manager](../jfcp/offline_session.py) follows the [Unverum companion layout](https://github.com/TekkaGB/Unverum/blob/master/Unverum/ModLoader.cs#L87-L110). It copies a verified `.sig` from this installation unchanged. This does not sign the new PAK. No launcher, keys, executable patches or anti-cheat changes are provided. Keep both files private.
+
+Each session compiles the reviewed menu from [its Lua source](../jfcp/menu.lua). It retains the original desk registration, uses the unassigned test slot and adds 19 labels. Keep the background visible on the original counters. Holding the fade across training hid the character models in a separate test.
 
 Run `.\.venv\Scripts\python.exe -m unittest discover -s tests -p steam_check.py -v` for read-back, disposable installation, rollback and coroutine tests. The harness uses local, digest-checked Lua callbacks and simulated UI and login responses. It never starts Steam or a match.
 

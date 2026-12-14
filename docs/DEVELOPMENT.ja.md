@@ -4,17 +4,19 @@
 
 [ホーム](../README.ja.md) · [テスト計画](ROADMAP.ja.md) · [言語設定](LANGUAGES.ja.md)
 
-> **Steam 3.02 の実機結果**。未署名のメニュー PAK で Lua の実行前にゲームが終了しました。個別ファイルの試験でも従来の選択画面と 3D ロビーが表示されました。GBC と姿勢テストを含め未署名パッケージの導入を停止しています。生成した PAK を手作業でゲームに入れないでください。旧版を導入した場合は終了後に該当する `python -m jfcp menu remove` または `python -m jfcp gbc remove` を実行してください。
+> **Steam 3.02 · ビルド `8523149`**。別のランチャーが既にある環境で Steam から起動し、一時パッケージの反映を確認しました。標準ランチャーのみの環境は未確認です。後片付けが済むまでコンソールを開いたままにし、生成した PAK を手動で配置しないでください。
 
 ## Windows 11 x64
 
 Windows 11 x64 クライアントと、所有・インストール済みの Steam 版 JUMP FORCE が対象です。ゲームファイル、DLC、DLC キャラクターの解放ツールは提供しません。DLC にはご自身の Steam アカウントで利用権が必要です。
 
-Git と Python 3.11 以降を用意してください。Python の外部パッケージは不要です。UAssetGUI には [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) が必要です。記録ページは Python や Node.js がなくても利用できます。
+Git と x64 版 CPython 3.11～3.14 を使います。メニュー用の依存パッケージは `requirements-menu.txt`、任意のオープニング短縮用は `requirements-intro.txt` にあります。UAssetGUI には [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0) が必要です。フィードバックとテストの記録はブラウザーで開けます。
 
 ```powershell
 git clone https://github.com/gamesplayer0813/JumpForceCommunityPatch.git
 Set-Location JumpForceCommunityPatch
+python -m pip install -r requirements-menu.txt
+python -m pip install -r requirements-intro.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp probe
@@ -31,7 +33,7 @@ python -m jfcp snapshot
 
 ## コマンド
 
-読み取り専用の確認、研究ビルド、記録済み旧版の削除。署名が必要な Steam 版では導入を停止しています。
+各コマンドに `python -m jfcp` を付けて実行します。[起動ガイド](MENU.ja.md)を先に確認してください。`offline play --start offline --guard` はオフライン検証専用です。
 
 | コマンド | 処理 |
 | --- | --- |
@@ -47,9 +49,12 @@ python -m jfcp snapshot
 | `text audit` / `text status` | メニューと字幕のリソースを検証するか、言語の設定を表示します。 |
 | `text preview LANG` / `text set LANG` / `text restore` | 表示言語のプレビュー、設定、復元を行います。変更と復元の前にゲームを終了します。 |
 | `gbc inspect` | 対象の共通戦闘データと 2 つのガードブレイク経路を確認します。 |
-| `gbc build` | 元のパッケージを照合し、ローカル専用の候補版を作ります。 |
-| `gbc build --load-check` | 待機姿勢を使う読み込み確認用パッケージを別に作ります。 |
-| `gbc remove` / `menu remove` | 読み取り専用の確認、研究ビルド、記録済み旧版の削除。署名が必要な Steam 版では導入を停止しています。 |
+| `gbc actors` / `gbc charge` | 個別フローと隣接する攻撃判定を検査します。 |
+| `menu play` / `menu backup` | ランチャーを開くか直近のセーブを保存します。 |
+| `offline build` / `offline play` | オフライン候補を作成するか一時セッションを開始します。対戦の実験は両方とも初期状態で無効です。 |
+| `offline status` / `offline restore` | 状態確認またはゲーム終了後の復元を行います。 |
+| `gbc build` / `gbc build --load-check` | 旧検証専用です。ガードフロー単体では通常の最大溜めまで無効になります。 |
+| `gbc remove` / `menu remove` | 記録と一致する旧版のみを削除します。 |
 
 スナップショットの作成や比較はゲームを閉じ、Steam の更新後に行います。現在の MOD も記録に含まれます。ファイルの復元はできないので別途バックアップを取ってください。更新後に新しい基準が必要なら `snapshot after-update` を使えます。
 
@@ -59,7 +64,7 @@ python -m jfcp snapshot
 
 Movies 以下の単独の `.uasset` 191 件を検証しました。UAssetGUI 1.1.0 では長さゼロのテキスト表が `null` となり、再構成した結果に差が出ました。直接の読み戻しに失敗し、かつ `GatherableTextData` が `null` の場合だけ空配列 `[]` で再試行します。191 件すべてで元のハッシュに一致しました。[UAssetAPI の読み書き](https://github.com/atenfyr/UAssetAPI/blob/v1.1.0/UAssetAPI/UAsset.cs)と[検証コード](../jfcp/toolchain.py)を参照してください。
 
-この結果は確認したメディアに限られます。不一致は失敗として扱います。[GBC ビルダー](GBC.ja.md)では UAssetGUI で再構成せず、別の手順で共通フローの長さを変えずに編集します。
+[GBC 候補](GBC.ja.md) はガード動作、最大溜め、対になる攻撃行を検証し、メディア編集機能は使いません。テスト後は全 3,474 ファイルが手元のスナップショットと一致しました。
 
 ## 動画と戦闘データの区別
 
@@ -81,7 +86,7 @@ Movies 以下の単独の `.uasset` 191 件を検証しました。UAssetGUI 1.1
 
 `python -m jfcp pack gbc-01` を実行します。単独の `.uasset` は利用できます。`.uexp` と `.ubulk` には同名の主ファイルが必要です。必要な関連ファイルをそろえてください。すべての依存関係や内容の妥当性までは判断できません。無関係なファイル、空ファイル、リンクは拒否します。
 
-V4 形式の出力先は `.local/builds/`、マウント先は `../../../` です。各ファイルのハッシュ一覧も作成します。入力が変わると別のビルドになります。自動導入は行いません。読み取り専用の確認、研究ビルド、記録済み旧版の削除。署名が必要な Steam 版では導入を停止しています。
+汎用の `pack` は `.local/builds/` にマウント先 `../../../` の V4 パッケージとハッシュ一覧を作成します。セッションには検証済みのローカルデータと確認済みの規則のみを使い、外部ファイルのパスは受け付けません。
 
 ## 開発者向けテスト
 

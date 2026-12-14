@@ -6,15 +6,66 @@ import os
 import struct
 from pathlib import Path
 
-from .combat import SOURCE_BYTES, SOURCE_SHA256, Record, _plain_record, members, require, sha
+from .combat import (
+    SOURCE_BYTES,
+    SOURCE_SHA256,
+    Export,
+    Record,
+    _plain_record,
+    members,
+    read_export,
+    require,
+    sha,
+)
 from .game import REFERENCE_BUILD
 from .gbc_coverage import PROFILES
-from .guard_flow import ORIGINAL_FLOW, PRIOR, Graph
+from .guard_flow import ORIGINAL_FLOW, PRIOR, Graph, rewrite_flow
 from .i18n import tr
 
 # Only labels found in the first decompressed block were available when this
 # index was prepared. Do not treat an absent profile as proof of inheritance.
 INDEX = json.loads(Path(__file__).with_name("actor_flows.json").read_text("utf-8"))
+
+# Independently pinned when the complete archive survey found two local variants.
+PRIVATE_GUARD = "92f5447b39583c00c60979350a3ac04a2bbcaaab3f9b9cc5d4db1158bed22b91"
+ACTORS = {
+    "chr1960": (
+        Export(
+            1781076345,
+            34521,
+            191610,
+            "2765fa285cbf1fb1a82fddaaed7a43cac18b79ba68b10d6d9aa73feaa0d4031c",
+        ),
+        "6314646eaa68a042129d580e9940f888e1d36f8e974bd5987a16b73543118c7a",
+    ),
+    "chr1970": (
+        Export(
+            1783167353,
+            34288,
+            188602,
+            "16db6929ed1358ad5eaa62bf7a5a3a2a2f80eab053828eb4c5757572060a5208",
+        ),
+        "7a03dee23e7cb759765bfb66a1668694ddd2c9d4357e14b7528eca824ff03942",
+    ),
+}
+
+
+def candidate(pak: Path, owner: str) -> bytes:
+    """Only rewrite the two same-layout guard reactions. Leave all other flows intact."""
+    require(owner in ACTORS, tr("actor_index"))
+    spec, expected = ACTORS[owner]
+    source = read_export(pak, spec)
+    directory = members(source)
+    guard = directory[owner + "_002_guard_hit.flw"]
+    raw = guard.read(source)
+    require(guard.identifier == 2 and sha(raw) == PRIVATE_GUARD, tr("actor_index"))
+    edited, report = rewrite_flow(raw)
+    result = source[: guard.start] + edited + source[guard.start + guard.size :]
+    require(
+        report["changed_bytes"] == 26 and members(result) == directory and sha(result) == expected,
+        tr("binder_verify"),
+    )
+    return result
 
 
 def records():

@@ -90,6 +90,46 @@ class AstaTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 asta.lobby_evidence(b"")
 
+    def test_one_bit_switch_is_bound_to_the_specific_skill_and_control(self):
+        raw = bytearray(64 + 3 * 88)
+        raw[:6] = b"PRMILL"
+        struct.pack_into("<III", raw, 12, 3, 64, 88)
+        for i, flow in enumerate([345, 88, 341]):
+            offset = 64 + i * 88
+            struct.pack_into("<I", raw, offset + 4, flow)
+            struct.pack_into("<I", raw, offset + 28, 0x31018 if flow == 345 else 0x39018)
+            struct.pack_into("<I", raw, offset + 68, {345: 43003, 88: 1001, 341: 42003}[flow])
+        output, stats = asta.change_switch(bytes(raw), 1 << 15, [341, 345])
+        self.assertEqual(stats["enabled_before_among_turn_matches"], [341])
+        changes = [(i, a ^ b) for i, (a, b) in enumerate(zip(raw, output, strict=True)) if a != b]
+        self.assertEqual(changes, [(64 + 2 * 88 + 29, 128)])
+        for table, mask, peers in (
+            (output, 32768, [341, 345]),
+            (raw, 16384, [341, 345]),
+            (raw, 32768, [88, 341, 345]),
+            (raw, 32768, [341, 999]),
+        ):
+            with self.assertRaises(ValueError):
+                asta.change_switch(table, mask, peers)
+        struct.pack_into("<I", raw, 64 + 2 * 88 + 68, 42002)
+        with self.assertRaises(ValueError):
+            asta.change_switch(raw, 32768, [341, 345])
+
+    def test_switch_position_comes_from_the_flag_schema(self):
+        data = bytearray(56 + 36 * 80)
+        data[:6] = b"PRMDLL"
+        struct.pack_into("<III", data, 12, 36, 56, 80)
+        for i in range(19):
+            pos = 56 + 80 * i
+            struct.pack_into("<HH", data, pos + 20, 28, 7)
+            data[pos + 26] = 1 if i < 18 else 14
+        struct.pack_into("<Q", data, 56 + 80 * 15, len(data))
+        data.extend((asta.HOMING + "\0").encode("utf-16-le"))
+        self.assertEqual(asta.homing_bit(data), 32768)
+        data[56 + 26] = 2
+        with self.assertRaises(ValueError):
+            asta.homing_bit(data)
+
     def test_read_only_command_stores_only_a_numeric_report(self):
         args = parser().parse_args(["asta", "inspect"])
         self.assertEqual(args.command, "asta")
@@ -98,11 +138,31 @@ class AstaTests(unittest.TestCase):
             "both_stage_ids": 2,
             "same_turn_in_both_stages": [341, 345],
         }
+        frame = bytearray(28)
+        frame[:8] = b"FRMDLB\x01\0"
+        struct.pack_into("<f", frame, 20, 0.25)
+        frame_tables = {
+            f"chr{owner}_{clip}.frmd": SimpleNamespace(read=lambda _: bytes(frame))
+            for owner in ("0420", "0430")
+            for clip in ("5202000_SP_RUSH_HT", "5203000_SP_RUSH_HT_LP")
+        }
         with (
             tempfile.TemporaryDirectory() as folder,
             patch.object(asta, "steam_source") as source,
             patch.object(asta, "read_export", return_value=b"fixture") as read,
             patch.object(asta, "inspect_shared", return_value=sample),
+            patch.object(asta, "verify_skill") as verify,
+            patch.object(
+                asta,
+                "members",
+                return_value={
+                    **frame_tables,
+                    "BattleCharacterActionFlowParam.prmdef": SimpleNamespace(
+                        read=lambda _: b"fake"
+                    ),
+                },
+            ),
+            patch.object(asta, "patch_params", return_value=(b"bytes", {"changed_bits": 1})),
             patch.object(asta, "lobby_evidence", return_value={"asta_lobby_id": 20420}),
             redirect_stdout(io.StringIO()),
         ):
@@ -111,9 +171,12 @@ class AstaTests(unittest.TestCase):
             asta.execute(local, game)
             source.assert_called_once_with(game, full_hash=False)
             self.assertFalse(game.exists())
-            self.assertEqual(read.call_count, 5)
+            self.assertEqual(read.call_count, 9)
+            verify.assert_called_once()
             saved = (local / "reports" / "asta-inspect.json").read_text("utf8")
             self.assertNotIn("fixture", saved)
             report = json.loads(saved)
             self.assertFalse(report["in_game_move_verified"])
+            self.assertFalse(report["tracking_improvement_verified"])
+            self.assertEqual(report["frame_data"]["chr0420"]["loop"]["duration_seconds"], 0.25)
             self.assertEqual(len(report["lobby_evidence"]), 4)

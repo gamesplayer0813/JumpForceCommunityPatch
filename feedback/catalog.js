@@ -8,10 +8,10 @@ const Catalog = {
   issues: [
     {"id": "G01", "tier": 0, "area": "fight", "state": "trace", "fit": "core", "refs": ["GBC", "switch", "jf", "local"], "rank": 1,
       "title": ["Switch after a blocked super breaks a locked guard", "多段技能接换人，防御硬直中仍可破防", "多段技能接換人，防禦硬直中仍可破防", "多段技から交代するとガード硬直中に崩せる"],
-      "check": ["GBC-01/04/05. Compare the last locked and first free frames. Check recovery and neutral jumping smash separately in 08/09.", "GBC-01、04、05 核对硬直末帧与恢复首帧。另用 08、09 检查防住后恢复和正常跳跃破防。", "GBC-01、04、05 核對硬直末格與恢復首格。另用 08、09 檢查防住後恢復和正常跳躍破防。", "GBC-01・04・05 で硬直の最終コマと行動再開の最初のコマを確認。08・09 で操作復帰と通常のジャンプスマッシュも比較。"]},
+      "check": ["A scripted 1v1 blocked the immediate follow-up and allowed a delayed MAX. GBC-01/04/05 still need a real switch and adjacent recovery frames. Check 08/09 too.", "固定 1 对 1 中，候选拦住了紧接的满蓄力，延迟后正常破防。GBC-01、04、05 仍要核对真实换人和恢复前后两帧，另测 08、09。", "固定 1 對 1 中，候選擋下了緊接的滿蓄力，延遲後正常破防。GBC-01、04、05 仍要核對實際換人與恢復前後兩格，另測 08、09。", "固定の 1 対 1 では直後の最大溜めを防ぎ、間を置いた場合は崩せた。GBC-01・04・05 で実際の交代と硬直境界を検証。08・09 も確認。"]},
     {"id": "A01", "tier": 0, "area": "fight", "state": "trace", "fit": "core", "refs": ["astaclose", "astatrack", "plan", "local"], "rank": 2,
       "title": ["Black Meteorite overshoots at point-blank range", "阿斯塔大招在贴身时冲过目标", "亞斯塔大招在貼身時衝過目標", "アスタの覚醒技が密着時に相手を通り過ぎる"],
-      "check": ["Compare AST-01/02 with AST-07 on both sides. Flow 341 suggests checking first contact before the rush loop. Cause unverified.", "AST-01、02 对照 07，左右换边。候选流程 341 提示先查循环前的接触。原因未确认。", "AST-01、02 對照 07，左右換邊。候選流程 341 提示先查循環前的接觸。原因未確認。", "AST-01・02 を 07 と左右両側で比較。候補フロー 341 を手掛かりにループ前の接触を確認。原因は未確定。"]},
+      "check": ["The stationary close test hit in both builds. Compare AST-01/02 with AST-07 on both sides and log first contact. Flow 341 starts its hit window in the loop.", "近身静止对照中原版和候选均命中。AST-01、02 与 07 左右换边，记录首次接触。流程 341 的命中窗口从循环段开始。", "近身靜止對照中原版與候選都命中。AST-01、02 與 07 左右換邊，記錄首次接觸。流程 341 的命中時段由循環段開始。", "近距離の静止目標には両方で命中。AST-01・02 と 07 で左右を入れ替えて最初の接触を記録。フロー 341 の判定はループから始まる。"]},
     {"id": "S01", "tier": 0, "area": "save", "state": "old", "fit": "qa", "refs": ["savepc", "lost", "r20747"], "rank": 3,
       "title": ["Progress or avatar missing after reinstall or offline play", "重装或离线游玩后角色和进度消失", "重灌或離線遊玩后角色和進度消失", "再インストールやオフライン後に進行状況が消える"],
       "check": ["Back up first. Compare copies, account and cloud state without overwriting saves.", "先备份存档和云同步记录。用副本比较本机、云端与账号，禁止覆盖原件。", "先備份存檔和雲同步記錄。用副本比較本機、雲端與帳號，禁止覆蓋原件。", "先にバックアップし、コピーとアカウント、クラウドの状態を照合。元データを上書きしない。"]},

@@ -9,9 +9,23 @@ from contextlib import redirect_stdout
 from pathlib import Path
 from unittest.mock import patch
 
-from jfcp import deployment, game_text, gbc, gbc_actors, menu, menu_data, menu_lua
+from jfcp import (
+    asta,
+    deployment,
+    game_overlay,
+    game_text,
+    gbc,
+    gbc_actors,
+    gbc_charge,
+    gbc_coverage,
+    menu,
+    menu_data,
+    menu_lua,
+    offline,
+    offline_session,
+)
 from jfcp.avatar_catalog import Catalog
-from jfcp.combat import EXPORTS, members, read_export, sha, steam_source
+from jfcp.combat import EXPORTS, Export, members, read_export, sha, steam_source
 from jfcp.files import LOCAL, digest
 from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
@@ -24,6 +38,113 @@ from test_menu import exercise
 
 
 class SteamCheck(unittest.TestCase):
+    def test_guard_release_scope_and_isolation_from_tracking(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        entries, report = offline.payloads(
+            pak, "zh-CN", offline.Options(start="original", guard=True)
+        )
+        self.assertEqual(len(entries), 72)
+        self.assertNotIn(asta.ENTRY, entries)
+        self.assertEqual(report["guard"]["manifest_sha256"], gbc_charge.MANIFEST_SHA256)
+        self.assertEqual(report["guard"]["opener_rows"], 142)
+        self.assertEqual(report["guard"]["actor_tables"], 68)
+        self.assertEqual(report["guard"]["max_timelines_checked"], 155)
+        self.assertFalse(any("frmd" in path for path in entries))
+        origin = read_export(pak, EXPORTS["common_action_flow"])
+        updated = entries[gbc.ENTRY]
+        changes = {
+            k for k, item in members(origin).items() if item.read(origin) != item.read(updated)
+        }
+        self.assertEqual(changes, {GUARD, "common" + gbc_charge.GROUND, "common" + gbc_charge.AIR})
+        for owner, pairs in report["guard"]["paired_rows"].items():
+            original = read_export(pak, Export(*gbc_coverage.PROFILES[owner]))
+            new = entries[menu.entry(owner + "_action")]
+            before, after = members(original), members(new)
+            self.assertEqual(before, after)
+            key = owner + "_attack.prm"
+            self.assertEqual(
+                [k for k, v in before.items() if v.read(original) != v.read(new)], [key]
+            )
+            old_rows = gbc_coverage.attack_rows(before[key].read(original))
+            new_rows = gbc_coverage.attack_rows(after[key].read(new))
+            for old, now in zip(old_rows, new_rows, strict=True):
+                if old[1] in pairs:
+                    self.assertEqual((now[25], now[29], now[44]), (5, 94, 0))
+                    self.assertTrue(
+                        all(old[i] == now[i] for i in range(52) if i not in (25, 29, 44))
+                    )
+                else:
+                    self.assertEqual(old, now)
+        combined, more = offline.payloads(pak, "zh-CN", offline.Options(guard=True, tracking=True))
+        self.assertTrue(entries.keys() <= combined.keys())
+        for path, data in entries.items():
+            self.assertEqual(combined[path], data)
+        self.assertEqual(more["tracking"]["changed_bits"], 1)
+        self.assertNotIn(menu.entry("resident_param"), combined)
+
+    def test_installed_overlay_gameplay_gaps_and_no_audio(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        for lang, fills, other in [("zh-CN", 123, 40), ("zh-TW", 123, 30), ("ja", 10, 9)]:
+            with self.subTest(language=lang):
+                entries, report = game_overlay.overlay(pak, lang, True)
+                self.assertEqual(set(entries), {menu.entry(group + "_EN") for group in GROUPS})
+                self.assertEqual(sum(x["entries"] for x in report.values()), 40544)
+                self.assertEqual(sum(x["gap_labels"] for x in report.values()), fills)
+                self.assertEqual(report["systemtext"]["english_fallbacks"], other)
+                self.assertEqual(report["lobbytext"]["labels"], len(menu.KEYS))
+                for group in ("lobbytext", "voicetext", "trial_voicetext"):
+                    self.assertEqual(report[group]["english_fallbacks"], 0)
+
+    def test_build_every_option_and_restore_on_disposable_installation(self):
+        real = locate(LOCAL)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as temp:
+            location = Path(temp)
+            local, game = location / "local", location / "fake"
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            (game / PAKS).mkdir(parents=True)
+            source = offline_session.SOURCE
+            shutil.copyfile(real / PAKS / source, game / PAKS / source)
+            options = offline.Options("home", "ja", guard=True, tracking=True)
+            with patch.object(offline, "steam_language", return_value="en"):
+                built = offline.build(local, real, options)
+            with patch.object(deployment, "closed_game"):
+                offline_session.publish(local, game, built)
+                target = offline_session.folder(game)
+                self.assertEqual(digest(target / offline_session.PAK), built.checksum)
+                self.assertEqual(
+                    digest(target / offline_session.COMPANION), digest(game / PAKS / source)
+                )
+                text = subprocess.check_output(
+                    [exe, "get", target / offline_session.PAK, menu.entry("lobbytext_EN")],
+                    timeout=30,
+                )
+                sheet = members(text)[menu_data.SHEET].read(text)
+                self.assertEqual(menu_data.messages(sheet, "EN")[80], menu.labels("ja")[0])
+                self.assertTrue(offline_session.restore(local, game))
+                self.assertEqual(list((game / PAKS).iterdir()), [game / PAKS / source])
+
+    def test_asta_skill_link_and_one_bit_homing_experiment(self):
+        pak = steam_source(locate(LOCAL), full_hash=False)
+        before = read_export(pak, EXPORTS["common_action"])
+        output, report = asta.candidate(pak)
+        self.assertTrue(report["skill_link_verified"])
+        self.assertFalse(report["in_game_move_verified"])
+        self.assertFalse(report["tracking_improvement_verified"])
+        self.assertTrue(report["listed_for_avatars"])
+        self.assertIn(asta.SKILL, Catalog(pak).groups["ultimate"])
+        motion = report["frame_data"]["chr0420"]
+        self.assertAlmostEqual(motion["approach"]["duration_seconds"], 17 / 60)
+        self.assertEqual(motion["approach"]["contacts_seconds"], [])
+        self.assertEqual(motion["loop"]["contacts_seconds"][0][:2], (1420400, 0))
+        self.assertEqual(len(report["frame_data"]["chr0430"]["approach"]["contacts_seconds"]), 1)
+        self.assertEqual(report["homing_experiment"]["skill"], 42003)
+        self.assertEqual(report["homing_experiment"]["enabled_before_among_turn_matches"], [341])
+        self.assertEqual(len(report["same_turn_in_both_stages"]), 14)
+        self.assertEqual(sum((a ^ b).bit_count() for a, b in zip(before, output, strict=True)), 1)
+        self.assertEqual(sha(output), asta.CANDIDATE_BINDER)
+
     def test_character_guard_references(self):
         report = gbc_actors.inspect(steam_source(locate(LOCAL), full_hash=False))
         self.assertEqual((report["records"], report["actor_ids"]), (104, 63))
@@ -108,8 +229,6 @@ class SteamCheck(unittest.TestCase):
                     self.assertEqual(result, ",".join(filter(None, sequence)))
 
     def test_menu_package_original_callbacks_and_private_rollback(self):
-        from jfcp.combat import Export
-
         pak = steam_source(locate(LOCAL), full_hash=True)
         original, scripts, report = menu.inspect(pak)
         payloads = menu.candidate(pak, original, scripts, report)

@@ -197,18 +197,16 @@ def exercise(test, lua, code):
     )
     test.assertEqual(
         drive([1, 1], login=False),
-        ["registered", start, "login", "failed", "97/96/90", start],
+        ["registered", start, "97/96/90", start],
     )
     test.assertEqual(
-        drive([0, 1, 2, 0, 2, 0, 1, 2, 1, 2]),
+        drive([0, 1, 0, 2, 0, 2, 0, 1, 2, 1, 2]),
         [
             "registered",
             start,
             "offline",
             start,
-            "login",
-            "ok",
-            "online",
+            "97/96/90",
             start,
             "91/84/85/83",
             "mission",

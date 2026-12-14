@@ -4,17 +4,19 @@
 
 [首页](../README.zh-CN.md) · [测试计划](ROADMAP.zh-CN.md) · [语言设置](LANGUAGES.zh-CN.md)
 
-> **Steam 3.02 实测结果**。未签名的菜单 PAK 导致客户端在运行 Lua 前退出。散装文件测试仍显示原版选人页和 3D 大厅。工具已阻止安装未签名包，包括 GBC 和站姿检查。请勿手工复制生成的 PAK 到游戏目录。旧版用户请退出游戏后按实际安装项目运行 `python -m jfcp menu remove` 或 `python -m jfcp gbc remove`。
+> **Steam 3.02 · 构建 `8523149`**。本机已有其他启动器，经 Steam 启动后已验证临时离线包能在游戏内生效。尚未验证纯原版启动器。请保留控制台直到清理完毕，不要手动复制生成的 PAK。
 
 ## Windows 11 x64
 
 仅支持 Windows 11 x64 客户端和已拥有、已安装的 Steam 版 JUMP FORCE。项目不提供游戏文件、DLC 或 DLC 角色解锁器。使用 DLC 需要对应的 Steam 权限。
 
-准备 Git 和 Python 3.11 或以上版本。工具只依赖 Python 标准库。UAssetGUI 另需 [.NET 8 桌面运行时 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)。离线记录表不需要 Python 或 Node.js。
+使用 Git 和 x64 CPython 3.11 至 3.14。`requirements-menu.txt` 包含菜单编译依赖，`requirements-intro.txt` 用于可选的短片头。UAssetGUI 需要 [.NET 8 桌面运行时 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0)。反馈页和测试记录可直接用浏览器打开。
 
 ```powershell
 git clone https://github.com/gamesplayer0813/JumpForceCommunityPatch.git
 Set-Location JumpForceCommunityPatch
+python -m pip install -r requirements-menu.txt
+python -m pip install -r requirements-intro.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp probe
@@ -31,7 +33,7 @@ python -m jfcp snapshot
 
 ## 命令
 
-只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。
+命令前加 `python -m jfcp`。先阅读[启动器指南](MENU.zh-CN.md)，`offline play --start offline --guard` 仅供离线测试。
 
 | 命令 | 功能 |
 | --- | --- |
@@ -47,9 +49,12 @@ python -m jfcp snapshot
 | `text audit` / `text status` | 检查已安装的菜单和字幕资源，或读取语言偏好。 |
 | `text preview LANG` / `text set LANG` / `text restore` | 预览、应用或还原当前用户的游戏文字语言。应用或还原前退出游戏。 |
 | `gbc inspect` | 检查固定版本的共享战斗数据和两条破防路径。 |
-| `gbc build` | 核对源包哈希并生成本机实验包。 |
-| `gbc build --load-check` | 单独生成待机姿势检查包。 |
-| `gbc remove` / `menu remove` | 只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。 |
+| `gbc actors` / `gbc charge` | 检查角色独立流程和相邻判定窗口。 |
+| `menu play` / `menu backup` | 打开本机启动器或备份最近的存档。 |
+| `offline build` / `offline play` | 生成核验过的离线候选，或开启临时会话。两项战斗实验默认关闭。 |
+| `offline status` / `offline restore` | 检查会话或在游戏退出后恢复中断的会话。 |
+| `gbc build` / `gbc build --load-check` | 旧版研究包。单独使用防御图会误拦自由状态下的满蓄力。 |
+| `gbc remove` / `menu remove` | 仅移除有记录且验证一致的旧包。 |
 
 创建或对照快照前退出游戏并等 Steam 更新完毕。快照包含现有模组，不能替代备份。主动升级后可用 `snapshot after-update` 创建新基准。
 
@@ -59,7 +64,7 @@ python -m jfcp snapshot
 
 已验证 Movies 下 191 个独立的 `.uasset` 文件。UAssetGUI 1.1.0 将零长度文本表导成 `null`，直接重建会产生差异。仅当直接回读不一致且 `GatherableTextData` 为 `null` 时，检查器才尝试将它改为空数组 `[]`。191 份副本随后都与原哈希一致。可查阅 [UAssetAPI 读写实现](https://github.com/atenfyr/UAssetAPI/blob/v1.1.0/UAssetAPI/UAsset.cs)和[本地检查逻辑](../jfcp/toolchain.py)。
 
-结果只适用于这些媒体样本。有任何差异都视为失败。[GBC 构建工具](GBC.zh-CN.md)独立处理共享动作文件，只做固定长度改动。
+[GBC 候选](GBC.zh-CN.md)核对防御流程、满蓄力释放分支和成对攻击记录，无需媒体编辑器。实测结束后，3,474 个文件与本机快照完全一致。
 
 ## 区分视频和战斗数据
 
@@ -81,7 +86,7 @@ python -m jfcp snapshot
 
 运行 `python -m jfcp pack gbc-01`。允许独立的 `.uasset`，但 `.uexp`、`.ubulk` 必须有同名主文件。请带齐配套资源。工具无法推断所有依赖关系或验证资源内部功能，会拒绝无关文件、空文件和链接。
 
-`pack` 输出到 `.local/builds/`，使用 V4 格式和 `../../../` 挂载点，附带文件哈希清单。输入变化会产生新的构建。它不会自动安装。只读检查、本机研究构建和移除有记录的旧包。Steam 签名版本已禁用安装。
+通用 `pack` 在 `.local/builds/` 下生成挂载点为 `../../../` 的 V4 包和哈希清单。会话构建只使用审查过的规则和已验证的本机来源，不接受外部包路径。
 
 ## 开发者检查
 

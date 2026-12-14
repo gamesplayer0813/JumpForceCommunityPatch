@@ -4,17 +4,19 @@
 
 [Home](../README.md) · [Test plan](ROADMAP.md)
 
-> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+> **Steam 3.02 · build `8523149`**. The on-device offline session reached the game and loaded the changes with an existing alternate launcher. Compatibility with a clean stock launcher is unverified. Keep the console open until cleanup finishes. Never put a generated PAK in the game by hand.
 
 ## Windows 11 x64
 
 Only the Windows 11 x64 Steam version of **JUMP FORCE** is supported. You must already own and install it through Steam. This project provides no game files, DLC, or DLC character unlocker. Your Steam account must own any DLC you use.
 
-Use Git and Python 3.11 or later. The Python toolkit uses only the standard library. UAssetGUI also needs [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). The playtest page runs without Python or Node.js.
+Use Git and x64 CPython 3.11–3.14. Install the menu compiler with `requirements-menu.txt` and the optional opening encoder with `requirements-intro.txt`. UAssetGUI requires [.NET Desktop Runtime 8 x64](https://dotnet.microsoft.com/en-us/download/dotnet/8.0). The offline feedback and test logs run directly in a browser.
 
 ```powershell
 git clone https://github.com/gamesplayer0813/JumpForceCommunityPatch.git
 Set-Location JumpForceCommunityPatch
+python -m pip install -r requirements-menu.txt
+python -m pip install -r requirements-intro.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp probe
@@ -31,7 +33,7 @@ Use `--lang en`, `--lang zh-CN`, `--lang zh-TW` or `--lang ja` for the toolkit. 
 
 ## Commands
 
-Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build.
+Prefix commands with `python -m jfcp`. Start with the [launcher guide](MENU.md). Use `offline play --start offline --guard` only for offline testing.
 
 | Command | Purpose |
 | --- | --- |
@@ -47,9 +49,12 @@ Read-only inspection, local research builds and removal of previously recorded e
 | `text audit` / `text status` | Verify local menu and subtitle resources or show the current language preference. |
 | `text preview LANG` / `text set LANG` / `text restore` | Preview, apply or undo the per-user display language with the game closed. |
 | `gbc inspect` | Check the pinned local Steam combat exports and examine both break routes. |
-| `gbc build` | Check the source archive hash and build a private, local-only experiment. |
-| `gbc build --load-check` | Build a separate idle-pose diagnostic to check the override path before testing the GBC candidate. |
-| `gbc remove` / `menu remove` | Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build. |
+| `gbc actors` / `gbc charge` | Parse actor overrides and verify paired contact windows. |
+| `menu play` / `menu backup` | Start the local launcher or back up the latest save. |
+| `offline build` / `offline play` | Build the checked offline candidate or play one temporary session. Both combat options default to off. |
+| `offline status` / `offline restore` | Check a session or recover after interruption with the game closed. |
+| `gbc build` / `gbc build --load-check` | Legacy research builds only. The isolated guard graph incorrectly blocks neutral MAX. |
+| `gbc remove` / `menu remove` | Remove only recognized older installations. |
 
 Close the game and let Steam finish updates before taking or comparing snapshots. A snapshot records the starting state, including existing mods. It cannot restore lost data. Back up anything irreplaceable separately before manual experiments. Use `snapshot after-update` for a new reference after an intentional update.
 
@@ -59,7 +64,7 @@ The reference installation reports Steam app `816020`, build `8523149` and a UE 
 
 On that build all 191 standalone `Movies/*.uasset` files including subfolders were tested locally. UAssetGUI 1.1.0 exported a zero-length text table as `null`. A direct no-edit round trip changed the file. The probe retries with `GatherableTextData` set to `[]` only when the direct result differs and the exported field is null. All 191 copies then matched the original hashes. See [UAssetAPI’s reader and writer](https://github.com/atenfyr/UAssetAPI/blob/v1.1.0/UAssetAPI/UAsset.cs) and the [local check](../jfcp/toolchain.py).
 
-This result applies only to the tested media samples. A mismatch is a failed test. The [GBC builder](GBC.md) uses a separate fixed-size edit to the installed shared flow export. It does not reserialize combat data with UAssetGUI.
+The [GBC candidate](GBC.md) checks the guard and MAX release flows and paired character attack rows. It does not use the media editor. All 3,474 files matched the local reference snapshot after testing.
 
 ## Find candidates without mistaking movies for combat data
 
@@ -88,7 +93,7 @@ python -m jfcp pack gbc-01
 
 A standalone `.uasset` is allowed. A `.uexp` or `.ubulk` needs its sibling `.uasset`. Include every required sidecar for the specific asset. The packer cannot infer missing dependencies or validate cooked asset semantics. It rejects unrelated files, empty files and linked entries.
 
-The generic `pack` command produces a V4 archive under `.local/builds/` with mount point `../../../` and a JSON record of each file hash. Changed inputs produce a separate build. It does not deploy anything. Its sidecar checks remain in place. Read-only inspection, local research builds and removal of previously recorded experiments. Installation is blocked on the signed Steam build.
+Generic `pack` produces a private V4 archive under `.local/builds/` at mount point `../../../` and a hash manifest. It cannot be selected as session input. Session builds use reviewed rules and verified local sources only.
 
 ## Contributor checks
 

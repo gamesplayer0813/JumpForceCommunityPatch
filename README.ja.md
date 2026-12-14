@@ -12,13 +12,13 @@
 
 [gamesplayer0813](https://github.com/gamesplayer0813) が方針と優先順位を決め、ゲームプレイに関する判断を行います。**現在の開発担当は OpenAI Codex** で、ツール、テスト、文書を作成しています。今後ほかの AI が参加する可能性もあります。
 
-> **Steam 3.02 の実機結果**。未署名のメニュー PAK で Lua の実行前にゲームが終了しました。個別ファイルの試験でも従来の選択画面と 3D ロビーが表示されました。GBC と姿勢テストを含め未署名パッケージの導入を停止しています。生成した PAK を手作業でゲームに入れないでください。旧版を導入した場合は終了後に該当する `python -m jfcp menu remove` または `python -m jfcp gbc remove` を実行してください。
+> **Steam 3.02 · ビルド `8523149`**。別のランチャーが既にある環境で Steam から起動し、一時パッケージの反映を確認しました。標準ランチャーのみの環境は未確認です。後片付けが済むまでコンソールを開いたままにし、生成した PAK を手動で配置しないでください。
 
 ## 起動メニューとアバターの記録
 
-[設定](docs/MENU.ja.md)後に [Launch-JFCP.cmd](Launch-JFCP.cmd) を開くと、モード案内、セーブのバックアップ、アバター別の技と外見の記録が使えます。Steam で通常起動した後、ゲーム内でアバターを選び、受付へ向かいます。ゲーム内の直接切り替え、装備の自動適用、GBC 修正は未対応です。
+[セットアップ](docs/MENU.ja.md)後に [Launch-JFCP.cmd](Launch-JFCP.cmd) を開き、「オフライン対戦」で GBC 実験を選んで起動します。アバター選択後、物語の進行条件を満たせば受付が自動で開きます。「クイックメニュー」ではゲーム内メニューを先に表示します。オンライン対戦は一時パッチを使わず Steam から起動します。
 
-技と外見を組み合わせ、手元のプロフィールで一括切り替えができます。「テキスト比較」ではインストール済みのメニューや字幕を日本語を含む 4 言語で確認できます。
+クイックメニューの表示中はロビーを隠します。3D マップ自体は読み込まれます。任務、ショップ、強化、J スキル鑑賞はゲーム本来の画面を使います。ランチャーではアバターごとに技と外見を個別またはセットで保存・選択できます。プレイ中のアバター変更や自動装備は未対応です。
 
 [オープニングの短縮](docs/MENU.ja.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
@@ -32,7 +32,7 @@
 
 ツールとオフライン記録ページで日本語、英語、簡体字中国語、繁体字中国語を選べます。記録ページの右上で切り替えるか、ツールで `python -m jfcp --lang ja doctor` を実行してください。ほかの言語は `en`、`zh-CN`、`zh-TW` です。
 
-ゲームを終了して **Steam ライブラリ → JUMP FORCE → プロパティ → 一般 → 言語** から変更します。Steam 3.02 のタイトルで英語、簡体字、繁体字を確認しました。日本語は表示言語の一覧にありません。[実機結果と制限](docs/LANGUAGES.ja.md)。
+Steam で英語、簡体字、繁体字を選べます。日本語のメニューと字幕を試すには、Steam で本作を **English** に設定し、起動確認画面で「日本語」を選択します。日本語表示を実機で確認済みですが、一部に英語が残り、物語の字幕は全編未検証です。音声は変更しません。[言語設定](docs/LANGUAGES.ja.md)。
 
 ## テストへの参加
 
@@ -50,18 +50,22 @@
 Windows 11 x64、Python 3.11 以降、メディア検証には .NET Desktop Runtime 8 x64 が必要です。リポジトリのルートで実行します。
 
 ```powershell
+python -m pip install -r requirements-menu.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp survey
 python -m jfcp probe
 python -m jfcp snapshot
 python -m jfcp gbc inspect
-python -m jfcp gbc build
+python -m jfcp gbc charge
+python -m jfcp offline build --guard
 ```
 
 自動検出に失敗した場合は `python -m jfcp setup --game "D:\SteamLibrary\steamapps\common\JUMP FORCE"` の例に従い、実際のパスを指定してください。スナップショットはファイルのハッシュを記録します。バックアップは別に用意してください。
 
-生成物は `.local/` に保存します。ゲームデータを含む PAK を配布しないでください。旧版の削除は `gbc remove` を使います。操作の前に[テスト手順](docs/GBC.ja.md)を確認してください。元ファイル、アンチチート、DLC の権利には変更を加えません。
+`python -m jfcp gbc charge` で溜め攻撃を検査し、`python -m jfcp offline build --guard` でローカル用に作成します。プレイは `python -m jfcp offline play --start offline --guard` を使います。[GBC の検証記録](docs/GBC.ja.md)。
+
+**固定条件の対戦で動作を確認しました。** ガード中の CPU に単発の最大溜めは有効、初撃ガード直後の最大溜めは無効、間を置くと再び有効でした。タイミングはスクリプトで固定しています。交代、援護、硬直明け最初のフレームは要検証です。GBC 検証中はアスタの追尾を無効にしてください。生成物は配布しないでください。
 
 ## ライセンスとクレジット
 

@@ -39,6 +39,7 @@
       <button class="quiet" id="intro" data-hint="intro" disabled><svg><use href="#forward"/></svg><span data-t="intro"></span></button>
       <button class="quiet" id="backup" data-hint="backup" disabled><svg><use href="#save-icon"/></svg><span data-t="backup"></span></button>
       <button class="quiet" id="remove" hidden><svg><use href="#undo-icon"/></svg><span data-t="restore"></span></button>
+      <button class="quiet" id="recover" hidden><svg><use href="#undo-icon"/></svg><span data-t="recover"></span></button>
       <button class="quiet" id="lookup" data-hint="lookupTitle" disabled><svg><use href="#find"/></svg><span data-t="lookup"></span></button>
       <label class="lang"><svg><use href="#globe"/></svg>
         <select id="language" aria-label="Language">
@@ -103,7 +104,7 @@
   </main>
   <footer>
     <span>STEAM <b>·</b> WINDOWS 11 x64 <b>·</b> <span id="build">8523149</span></span>
-    <span id="installState"></span>
+    <span id="installState" role="status"></span>
     <span id="keyHelp" data-t="keys"></span>
   </footer>
   <dialog id="dialog" aria-labelledby="modalTitle">

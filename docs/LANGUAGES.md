@@ -31,7 +31,15 @@ This manual comparison works independently of the game's display language and au
 
 For game text, use **Steam Library → JUMP FORCE → Properties → General → Language** with the game closed. The Steam 3.02 title displayed English, Simplified Chinese and Traditional Chinese in local testing. Steam does not list Japanese as an interface choice.
 
-On Steam 3.02 build `8523149`, individual Steam language choices changed the actual title to English, Simplified Chinese and Traditional Chinese. The automatic save notice also appeared in English. Steam’s selection menu did not include Japanese. The launcher and private catalog still support all four languages. A full subtitle playthrough remains unverified.
+**Temporary offline text** — On Steam build `8523149`, set the game's Steam language to **English** first. In [Launch-JFCP.cmd](../Launch-JFCP.cmd), select an offline destination, then choose English via Follow Steam, Simplified Chinese, Traditional Chinese or Japanese. The chosen menu and subtitle tables apply on the next launch. For a command-line Japanese session, run
+
+```powershell
+python -m jfcp offline play --start home --text ja
+```
+
+Other session codes are `--text zh-CN`, `--text zh-TW` and `--text steam`. The English container has room for all three alternate layouts. Other bases can follow Steam. The session does not edit Steam, audio, culture or the INI. Exit and wait for cleanup to restore the base text. Restore any earlier INI experiment separately.
+
+**In-game result** — Japanese appeared on the title, avatar selection, skill names, lobby labels, offline counter and training rules. Some status labels still appeared in English. Story subtitles and all glyphs need a full run. The following INI commands are an independent diagnostic.
 
 With Steam set to Simplified Chinese, the title stayed in Simplified Chinese for `Language=ja` and for the separate launch arguments `-language=ja`, `-language=en` and `-language=zh-Hant`. The game returned the INI file to its original bytes after exit. Use the commands below for experiments only. `text status` reports Steam’s selected language and any different mounted language. The mounted value lagged behind the display in both successful switch tests. Restore clears an obsolete receipt without rewriting a file if it already matches its backup.
 
@@ -56,8 +64,8 @@ The local build has 515 text tables per language. These cover 112 system tables,
 | TW | 27,584 | 172 | 120/120 |
 | JA | 27,728 | 28 | 120/120 |
 
-Two system font package references were found for each variant. These names do not establish glyph coverage.
+The [session builder](../jfcp/game_overlay.py) reads the four installed text groups, checks each ID and reads all results back. It fills 10 Japanese dialogue gaps from local equivalents and skill names. Each Chinese variant receives 120 numbered appearance labels and three community-written lines. Remaining English fallbacks are confined to system tables, including platform-specific items, placeholders and notices. Counts are 9 for Japanese, 40 for Simplified Chinese and 30 for Traditional Chinese. The two font references per language do not guarantee glyph coverage.
 
-[Steam’s language listing](https://help.steampowered.com/en/wizard/HelpWithGameTechnicalIssue?appid=816020) lists English and both Chinese variants for interface and subtitles. Japanese is listed for audio only. Local Japanese text exists, but display, font coverage and Steam precedence need an in-game test. Nothing here unlocks unavailable content or supplies translations taken from game files.
+[Steam’s language list](https://help.steampowered.com/en/wizard/HelpWithGameTechnicalIssue?appid=816020) distinguishes supported interface languages from Japanese audio. The Japanese menu option is a community experiment. No original game text or voice assets ship with JFCP.
 
 Check the title screen, system menu, lobby dialogue, a voiced scene with subtitles enabled and a battle line. Note missing glyphs, overflow, fallback text and any voice change. Restore and compare. If the game ignores the preference, use [Steam’s per-game language selector](https://help.steampowered.com/en/faqs/view/4984-C127-121D-B3F2) for a supported language. Do not edit Steam manifests or change the account region.

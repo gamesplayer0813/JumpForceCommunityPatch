@@ -6,7 +6,7 @@
 
 **Experimental.** You must already own and install the Windows 11 x64 Steam version of JUMP FORCE. The current profile targets Steam app `816020`, build `8523149`. No game files, DLC, character unlockers, keys or prebuilt game packages are provided. Do not share the generated PAK.
 
-> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+> **Steam 3.02 · build `8523149`**. The on-device offline session reached the game and loaded the changes with an existing alternate launcher. Compatibility with a clean stock launcher is unverified. Keep the console open until cleanup finishes. Never put a generated PAK in the game by hand.
 
 ## What the experiment tests
 
@@ -14,14 +14,20 @@ A charged attack should never break guard if an earlier block still prevents act
 
 We found two paths to the same guard-break action. Only one appears to check the defender’s previous action. Our candidate applies that check to both paths. **The previous action is an approximation.** A defender might be free to act before the guard-hit action ends, or an assist or switch might replace the action while a lock is still active. Either observation would disprove this approach.
 
-| Check | Evidence |
-| --- | --- |
-| Steam combat data | Five shared and 73 character-specific plain exports read from the local update package. |
-| Edit scope | 26 bytes changed in one 6,684-byte flow. All 392 other shared flows, attack tables and the original package header remain unchanged. |
-| Decision model | 48 combinations compared. Three differ, all with prior flow 2 and an otherwise eligible break. |
-| Packaging | A V4 package containing one export was built and read back. |
-| Deployment | Temporary installation, read-back and removal tested against a local Steam installation. The original 3,474 files matched the starting snapshot. |
-| Gameplay | In-game mounting, a reproducible locked break, normal breaks and the recovery boundary still need testing. |
+## Steam 3.02 offline observations · 2026-12-13
+
+A private, reward-free 1v1 on the New York stage used Goku against a guard-only Vegeta. A local script drove the release node directly, skipping the human charge input. For the pressure test it required a blocked first rush hit before the release. A diagnostic let Vegeta fire a counter only after the break reaction completed. A separate run moved the signal to the non-break exit. Neither signal nor the test inputs are part of the candidate.
+
+| Test | Original guard rules | Current experiment |
+| --- | --- | --- |
+| Standalone ground MAX | Break signal | Break signal |
+| Blocked opener immediately into MAX | Break signal | No break signal. The separate exit check fired. |
+| Let the opener finish recovering before MAX | No matched reference run | Break signal |
+| Real switch, assist, recovery boundary, jumping MAX | Open | Open |
+
+The old graph-only build also blocked the standalone MAX. Moving the break to the first contact alone produced extra knockback. Both attempts failed. For the current version, [the builder](../jfcp/gbc_charge.py) validates 155 MAX motions and changes 142 first-contact records across 68 actor tables. A confirmed block can take the existing recovery branch early, before the move's own second impact. This can affect recovery timing. Test it independently. Direct-hit fields, damage tables and the frame timelines stay byte-identical.
+
+The test establishes a difference in these scripted situations. It does not establish that a player can reproduce the forced sequence, that prior action 2 equals the true lock, or that all 68 actors pass. No live online tests.
 
 The separate `independent_lock_model` assigns both possible lock states to each of the 48 cases. It finds three hypothetical missed protections when an action changes before recovery, and three hypothetical false protections when the action remains after recovery. These six counterexamples describe the proxy's limits. They are not observations, a rate of failure or proof that all states can occur in play.
 
@@ -29,13 +35,13 @@ The separate `independent_lock_model` assigns both possible lock states to each 
 
 The [read-only survey](../jfcp/gbc_coverage.py) compares guard reaction type 5 with the separate `guardStunType` selector. In 73 character tables, 1,444 of 5,944 attack rows pair type 5 with selector 0. Another 5 type-5 rows omit it and 10 other reaction rows use it. In the shared table only 1 of 48 type-5 rows uses selector 0. This is a count of data rows, not unique moves or occurrences in play.
 
-The report separates both sets under `attack_coverage` and lists the mismatches by table and row ID. Check these cases before changing a table-wide value. Neither the selector nor a raw duration establishes that a defender is still locked at impact. The experiment leaves the attack and stun tables intact.
+The `attack_coverage` report lists conflicting selectors. The session uses `guardType`, `guardKnockBack` and `guardStunType` from the paired contact. It keeps the shared attack and stun tables intact. A selector alone cannot measure guard lock.
 
 ## Check character-specific reactions
 
 The cached first-block index lists 104 plain flow records for 63 actor IDs in this update. It includes `chr1960_002_guard_hit.flw` and `chr1970_002_guard_hit.flw` at record offsets 1,781,076,345 and 1,783,167,353. The names alone do not establish whether those actors are playable or use these flows instead of the shared one. Ten of the 73 attack-table IDs have no flow in this index.
 
-With the game closed, `python -m jfcp gbc actors` checks the complete 2.53 GB source archive once, reads only the indexed plain records and writes `.local/reports/gbc-actors.json`. It never builds or installs a package. Check `unclassified` and `attack_ids_without_indexed_flow` before interpreting any absence. Each finding distinguishes a named guard reaction, byte identity with the shared reaction, numeric target 123 and the prior-action exclusion on each forward port. A numeric target alone cannot establish which namespace the game resolves at runtime. The full actor scan needs verification on the installed build.
+`python -m jfcp gbc actors` verified the source archive and parsed all 387 indexed members. The two local guard graphs are identical to each other and differ from the shared graph. The experiment edits all three reactions and checks the ground and air release variants, including the overrides in `chr1070`, `chr1960` and `chr1970`. Runtime selection for each actor remains unverified. The actor report is `.local/reports/gbc-actors.json`.
 
 ## Reproduce locally
 
@@ -45,12 +51,17 @@ Install the [development tools](DEVELOPMENT.md) and close the game. Back up save
 python -m jfcp doctor
 python -m jfcp snapshot
 python -m jfcp gbc inspect
-python -m jfcp gbc build
+python -m jfcp gbc actors
+python -m jfcp gbc charge
+python -m jfcp offline build --start offline --guard
+python -m jfcp offline play --start offline --guard
+python -m jfcp offline status
+python -m jfcp verify
 ```
 
-`inspect` checks the Steam manifest, shipping binary, package metadata and all 78 export hashes. It writes a summary to `.local/reports/gbc-inspect.json`. `build` also checks the entire source PAK and generates `.local/builds/JFCP_GBC_2_P.pak` with a private report in `.local/reports/gbc.json`. Both commands leave the game untouched.
+`gbc inspect` describes the shared reaction. `gbc charge` verifies the current experiment without installing anything. See `.local/reports/gbc-charge.json`. The five IDs with no confirmed pair are `chr0480`, `chr1180`, `chr2120`, `chr2350` and `chr2400`. Their attack tables stay unchanged. They may still use a shared flow. `offline build` checks the entire source PAK, packs and reads back all entries. `offline play` launches via Steam, backs up the last on-disk save before launch and removes its own files on exit.
 
-No supported deployment path has been confirmed. The locally generated loading diagnostic and GBC data were checked in disposable directories only during this run. Do not try to force these packages into a live installation. Retain the receipt and use `python -m jfcp gbc remove` if an old build was installed. The shared and character-specific action surveys are read-only.
+Close the game first. If the console was interrupted, use **Restore session** or `python -m jfcp offline restore`. The tool refuses to remove unrecognized, replaced or extra files. Keep `.local/offline-session.json` and check the warning. A second process cannot remove a live session. `menu remove` and `gbc remove` apply only to older receipts. `menu build` produces a historical research package. Do not install it manually.
 
 ## Data map
 
@@ -66,7 +77,7 @@ The latest local `pakchunk0-WindowsNoEditor_1_P.pak` contains an unencrypted ass
 
 These positions identify **read-only source records** for this exact build. The builder never edits the original PAK. The UE asset name maps to the candidate override `JUMP_FORCE/Content/Game/common_action_flow.uexp`. Its length stays at 2,313,381 bytes, so the experiment keeps the installed companion `.uasset`. This sidecar-only loading assumption must be tested in the game.
 
-The guard-hit member is identical in the installed `_0_P` and `_1_P` updates, even though the enclosing bundles differ. The profile always selects `_1_P`. An attack-table edit to turn every type 5 into another type would also disable legitimate charged breaks. The candidate leaves those 48 rows intact.
+Use the `_1_P` update. The 48 shared type-5 rows stay intact. The guard reaction changes 26 bytes in each of three flow files. The current session also includes the paired openers and release logic described above.
 
 ## Why two edges matter
 
@@ -111,7 +122,7 @@ For [GBC-07](../playtest/index.html#GBC-07), use both blocked hits in the recove
 
 ## Reproducibility
 
-The [profile](../jfcp/combat.py) and [builder](../jfcp/gbc.py) pin the inputs and expected outputs with repak 0.2.3. CI uses synthetic fixtures. For a separate local read-back test against your installed Steam data, run `python -m unittest discover -s tests -p steam_check.py -v`. Both variants are installed and removed only in a disposable directory.
+The table below identifies the **legacy graph-only and pose fixtures**. The current 72-entry combat manifest is pinned separately in [gbc_charge.py](../jfcp/gbc_charge.py). The archive hash varies by route, language and options. Run `python -m unittest discover -s tests -p steam_check.py -v` to validate a disposable installation.
 
 | Local file | Expected SHA-256 |
 | --- | --- |

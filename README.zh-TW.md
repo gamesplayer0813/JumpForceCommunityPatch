@@ -12,13 +12,13 @@
 
 [gamesplayer0813](https://github.com/gamesplayer0813) 負責專案方向、優先順序和玩法取捨。**目前由 OpenAI Codex 承擔開發工作**，包括工具、測試和文件，未來也可能有其他 AI 參與。
 
-> **Steam 3.02 實測結果**。未簽章的選單 PAK 導致用戶端在執行 Lua 前退出。獨立檔案測試仍顯示原版選角畫面和 3D 大廳。工具已阻止安裝未簽章套件，包括 GBC 和站姿檢查。請勿手動複製產生的 PAK 到遊戲目錄。舊版使用者請退出遊戲後依安裝項目執行 `python -m jfcp menu remove` 或 `python -m jfcp gbc remove`。
+> **Steam 3.02 · 組建 `8523149`**。本機已有其他啟動器，透過 Steam 啟動後已驗證暫時離線包能在遊戲內生效。尚未驗證純原版啟動器。請保留主控台直到清理完成，勿手動複製產生的 PAK。
 
 ## 快捷選單與 CAC 預設
 
-依[說明](docs/MENU.zh-TW.md)設定後，按兩下 [Launch-JFCP.cmd](Launch-JFCP.cmd) 可以查看模式指引、備份遊戲存檔、依角色儲存及切換本機配招與外觀。啟動程式透過 Steam 開啟原版。遊戲內仍需選角、前往櫃檯。遊戲內直接換角、自動套用預設和 GBC 修正尚未生效。
+依照[安裝說明](docs/MENU.zh-TW.md)準備後，雙擊 [Launch-JFCP.cmd](Launch-JFCP.cmd)。選「離線對戰」、勾選 GBC 實驗再啟動。照常選人後，劇情允許時自動開啟櫃台，無須走路。選「快捷選單」則先進入遊戲內選單。「線上對戰」由 Steam 啟動，不載入暫時補丁。
 
-本機檔案支援將配招與外觀組合成一套，一次切換。「文字對照」可查閱已安裝遊戲中同一選單或字幕的四種文字，包含日文。
+快捷選單顯示時會隱藏大廳背景，底層 3D 地圖仍會載入。任務、商店、強化和 J 技能鑑賞使用原版介面。啟動器可依 CAC 儲存、切換配招與外觀，也可組合成套。遊戲內直接換人和自動套用尚未實作。
 
 [縮短開場影片](docs/MENU.zh-TW.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
@@ -32,7 +32,7 @@
 
 工具和離線記錄表提供簡體中文、繁體中文、英文和日文。記錄表右上角可直接切換。命令列範例為 `python -m jfcp --lang zh-TW doctor`，也可以指定 `zh-CN`、`en` 或 `ja`。
 
-遊戲文字請在關閉遊戲後透過 **Steam 收藏庫 → JUMP FORCE → 內容 → 一般 → 語言** 切換。已在 Steam 3.02 的標題畫面驗證英文、簡中及繁中。日文未列為可選介面語言。[實測結果與限制](docs/LANGUAGES.zh-TW.md)。
+Steam 可選英文、簡中和繁中。要試用日文選單與字幕，請先在 Steam 將本遊戲設為 **English**，再於啟動確認視窗選「日本語」。已在遊戲中看到日文介面，部分標籤仍為英文，劇情字幕尚未全程驗證。配音不變。詳見[語言說明](docs/LANGUAGES.zh-TW.md)。
 
 ## 參與測試
 
@@ -50,6 +50,7 @@
 Windows 11 x64 需要 Python 3.11 或更新版本，資源檢查另需 .NET 8 桌面執行階段 x64。進入倉庫目錄後執行以下命令。
 
 ```powershell
+python -m pip install -r requirements-menu.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp survey
@@ -63,11 +64,9 @@ python -m jfcp snapshot
 
 ## GBC 實驗
 
-`python -m jfcp gbc inspect` 從已安裝的 Steam 更新包讀取 78 個明文項目，核對動作圖和攻擊表。`python -m jfcp gbc build` 在本機生成實驗包。上述命令均不會改動遊戲目錄。生成的 PAK 包含來自你本機的資源，只能留在本機，請勿分發。
+`python -m jfcp gbc charge` 核對蓄力判定。`python -m jfcp offline build --guard` 僅產生本機套件，`python -m jfcp offline play --start offline --guard` 啟動一次離線測試。詳見 [GBC 測試記錄](docs/GBC.zh-TW.md)。
 
-共享動作 `common_002_guard_hit.flw` 中有兩條路徑會進入 `common_123_guard_break.flw`。實驗讓兩條路徑都檢查前一個動作是否為防禦受擊。這個條件只能近似反映防禦硬直，必須實測最後一幀、恢復首幀、普通蓄力以及換人和援護壓制。詳細依據見 [GBC 調查記錄和測試步驟](docs/GBC.zh-TW.md)。
-
-尚未確認可用的安裝方式。本輪僅在暫存資料夾驗證站姿檢查與 GBC 資料。請勿手動安裝到遊戲中。舊版使用者請保留安裝記錄並執行 `python -m jfcp gbc remove` 移除。共用和角色攻擊表檢查均為唯讀。
+**一組受控測試通過。** 對持續防禦的電腦，單獨滿蓄力可破防，第一拳被擋後立即接滿蓄力無法破防，留出收招時間後又可正常破防。測試以腳本固定時序。換人、援護與恢復首格仍待實測。測 GBC 時先關閉亞斯塔追蹤。產生的套件只可留在本機。
 
 ## 許可與署名
 

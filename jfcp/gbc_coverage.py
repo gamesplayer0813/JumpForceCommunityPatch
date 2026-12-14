@@ -26,7 +26,13 @@ def check_schema(data: bytes) -> None:
     require(len(data) >= 56, tr("attack_schema"))
     count, start, stride = struct.unpack_from("<III", data, 12)
     require((count, start, stride) == (62, 56, 80), tr("attack_schema"))
-    keys = {"guardType": 100, "guardEnemyStun": 120, "guardPlayerStun": 124, "guardStunType": 176}
+    keys = {
+        "guardType": 100,
+        "guardKnockBack": 116,
+        "guardEnemyStun": 120,
+        "guardPlayerStun": 124,
+        "guardStunType": 176,
+    }
     for index in range(count):
         pos = start + stride * index
         require(pos + stride <= len(data), tr("attack_schema"))

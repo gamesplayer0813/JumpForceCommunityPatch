@@ -123,6 +123,25 @@ def execute(local: Path, game: Path, action: str, load_check: bool = False) -> N
         return
     if action == "install":
         deployment.require_unsigned_support(game)
+    if action == "charge":
+        from . import gbc_charge
+
+        _, report = gbc_charge.candidate(steam_source(game, full_hash=False))
+        target = local / "reports" / "gbc-charge.json"
+        save_json(target, report)
+        print(
+            tr(
+                "charge_summary",
+                report["max_timelines_checked"],
+                report["actor_tables"],
+                report["opener_rows"],
+                ", ".join(report["without_verified_pair"]),
+            )
+        )
+        print(tr("survey_report", target))
+        return
+    if action == "build" and not load_check:
+        print(tr("charge_legacy"))
     if action == "actors":
         from . import gbc_actors
 

@@ -12,13 +12,13 @@ This unofficial community project tackles reproducible combat problems in **JUMP
 
 **Project lead** — [gamesplayer0813](https://github.com/gamesplayer0813) sets the priorities and makes gameplay decisions. **OpenAI Codex is currently doing the development work**, including the tooling, tests and documentation. Other AI assistants may contribute in the future.
 
-> **Steam 3.02 runtime result** — An unsigned menu PAK crashed the client before Lua ran. Loose files left the normal title and 3D lobby unchanged. The toolkit blocks unsigned installs, including GBC and the pose diagnostic. Do not copy generated PAKs into your game. If you installed an older experiment, close the game and run its matching `python -m jfcp menu remove` or `python -m jfcp gbc remove` command.
+> **Steam 3.02 · build `8523149`**. The on-device offline session reached the game and loaded the changes with an existing alternate launcher. Compatibility with a clean stock launcher is unverified. Keep the console open until cleanup finishes. Never put a generated PAK in the game by hand.
 
 ## Quick menu and CAC profiles
 
-Open [Launch-JFCP.cmd](Launch-JFCP.cmd) after [setup](docs/MENU.md). Browse the modes, back up the last saved game and keep independent local movesets and looks per avatar. Steam starts the original game. You still select the avatar and visit counters inside the game. Live CAC swapping, automatic equipment and the guard-break fix are pending.
+After [setup](docs/MENU.md), open [Launch-JFCP.cmd](Launch-JFCP.cmd). Choose **Offline battle**, tick the GBC experiment and start. Pick your avatar as usual. Once story progress permits, the chosen counter opens without walking. **Quick menu** opens the in-game hub menu instead. **Online battle** launches through Steam without a JFCP session.
 
-You can pair a moveset with a look for one-step local switching. **Game text** compares four versions of a menu or subtitle line from your installation, including Japanese.
+The menu hides the hub during its own dialogs. The 3D map still loads. Missions, shop, upgrades and J-Skills use the game’s own screens. Save and switch paired or separate CAC movesets and looks in the launcher. Applying them in the game and switching live avatars still need native support.
 
 [Opening shortcut](docs/MENU.md) · `python -m jfcp intro status` · `python -m jfcp intro restore`
 
@@ -34,7 +34,7 @@ You can pair a moveset with a look for one-step local switching. **Game text** c
 
 The toolkit and [offline log](playtest/index.html) support English, Simplified Chinese, Traditional Chinese and Japanese. Use the log’s language selector or run `python -m jfcp --lang ja doctor` for Japanese tool output. Other choices are `en`, `zh-CN` and `zh-TW`.
 
-For game text, use **Steam Library → JUMP FORCE → Properties → General → Language** with the game closed. The Steam 3.02 title displayed English, Simplified Chinese and Traditional Chinese in local testing. Steam does not list Japanese as an interface choice. [Test results and limitations](docs/LANGUAGES.md).
+Steam offers English and both Chinese variants. To try Japanese menus and subtitles, set the game to **English** in Steam, then choose **日本語** in the launch dialog. Japanese menus were observed in game. Some labels remain in English and full story coverage is unverified. No voice settings change. [Language notes](docs/LANGUAGES.md).
 
 ## Help test
 
@@ -51,18 +51,22 @@ The log is local and manual. It records only what you enter. [How to collect use
 On Windows 11 x64 with Python 3.11+ and .NET Desktop Runtime 8 x64, run these commands in the repository root.
 
 ```powershell
+python -m pip install -r requirements-menu.txt
 python -m jfcp setup
 python -m jfcp doctor
 python -m jfcp survey
 python -m jfcp probe
 python -m jfcp snapshot
 python -m jfcp gbc inspect
-python -m jfcp gbc build
+python -m jfcp gbc charge
+python -m jfcp offline build --guard
 ```
 
 Setup finds the Steam installation, verifies portable tool downloads and tests V4 packaging using synthetic data. The snapshot reads the entire installation once. A later `python -m jfcp verify` detects changed, missing or added files.
 
-These commands leave the installation alone. The GBC builder reads the matching installed game and writes a **private, local-only** archive under `.local/builds/`. Never upload that archive. Use `gbc remove` to remove a previously recorded GBC test package. GBC commands leave the game closed. The separate menu launcher requests a Steam start after confirmation. The tools leave the original files and anti-cheat configuration alone. See [developer setup](docs/DEVELOPMENT.md) and the [GBC experiment](docs/GBC.md).
+`python -m jfcp gbc charge` checks the release windows. Use `python -m jfcp offline build --guard` to build privately, or `python -m jfcp offline play --start offline --guard` to play one offline session. [GBC test notes](docs/GBC.md).
+
+**One controlled test passed.** Against a guarding CPU, a neutral MAX broke guard, a MAX immediately after a blocked opener did not, and delaying the MAX allowed the break again. The test forced the timings. Switches, assists and the first actionable frame still need human-input checks. Leave Asta tracking off for GBC comparisons. All generated archives are private.
 
 ## Credit and reuse
 
