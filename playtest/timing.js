@@ -4,13 +4,18 @@
 // block impacts, never file timestamps or nominal engine ticks.
 const Timing = (() => {
   const markers = ["controlBlock", "firstFree", "trialBlock", "contact"];
+  const responseMarkers = [
+    "normalBlock", "normalResume", "normalResponse", "protectedBlock", "protectedResume", "trialEnd"
+  ];
+  const actions = ["stepInput", "guardInput", "attackInput"];
   const overlap = ["secondBlockAfter", "singleFreeAfter"];
   const outcomes = ["first", "second", "unclear"];
   const canMeasure = id => /^GBC-0[1-57]$/.test(id);
   const frame = n => Number.isSafeInteger(n) && n >= 0 && n <= 100000000;
+  const validRate = fps => Number.isFinite(fps) && fps >= 1 && fps <= 480;
 
   function analysis(m) {
-    if (!m || !Number.isFinite(m.fps) || m.fps < 1 || m.fps > 480 ||
+    if (!m || !validRate(m.fps) ||
         !markers.every(k => frame(m[k])) ||
         (overlap.some(k => Object.hasOwn(m, k)) && !overlap.every(k => frame(m[k]) && m[k] > 0)) ||
         typeof m.matched !== "boolean") throw new Error("invalidTiming");
@@ -23,9 +28,37 @@ const Timing = (() => {
     return { recovery, impact, delta, expected };
   }
 
+  // GBC-08 starts at the block being studied, not at the previous attack.
+  // Count from the first frame after hitstop in each clip. A clip that ends
+  // before a response can supply a lower bound only, never a recovery time.
+  function response(m, observed) {
+    if (!m || !validRate(m.fps) || typeof m.matched !== "boolean" ||
+        !actions.includes(m.action) || !outcomes.includes(observed) ||
+        !responseMarkers.every(k => frame(m[k])) ||
+        m.normalResume < m.normalBlock || m.normalResponse < m.normalResume ||
+        m.protectedResume < m.protectedBlock || m.trialEnd < m.protectedResume ||
+        m.normalResponse === m.normalBlock || m.trialEnd === m.protectedBlock) {
+      throw new Error("invalidTiming");
+    }
+    const normal = m.normalResponse - m.normalResume;
+    const elapsed = m.trialEnd - m.protectedResume;
+    let reason = null;
+    if (!m.matched) reason = "needMatchedRecovery";
+    else if (observed === "second" && elapsed < normal) reason = "shortObservation";
+    const scored = reason ? "unclear" : observed;
+    return {
+      normal, elapsed, reason, scored,
+      delta: scored === "first" ? elapsed - normal : null,
+      lowerBound: scored === "second" ? elapsed - normal : null,
+      verdict: reason || (scored === "first" ? "responded" :
+        scored === "second" ? "noResponseYet" : "unclear"),
+    };
+  }
+
   // Score only the setup chosen by the tester. Keep the original observation
   // in the JSON even if the clip was attached to the wrong timing window.
   function evaluate(id, sample, observed = "unclear") {
+    if (id === "GBC-08") return response(sample, observed);
     const result = analysis(sample);
     const {expected, delta, impact} = result;
     if (!outcomes.includes(observed)) throw new Error("invalidTiming");
@@ -52,9 +85,10 @@ const Timing = (() => {
   }
 
   function scores(row, id, side) {
-    if (!row.timings?.length) return row[side];
+    const entries = id === "GBC-08" ? row.recoveries : row.timings;
+    if (!entries?.length) return row[side];
     const values = row[side].slice();
-    for (const entry of row.timings) {
+    for (const entry of entries) {
       if (entry.side === side) {
         values[entry.index] = evaluate(id, entry.sample, row[side][entry.index]).scored;
       }
@@ -75,43 +109,48 @@ const Timing = (() => {
     return Math.max(0, Math.min((Math.max(0, frame) + 0.5) / fps, duration - 0.0001));
   }
 
-  function clean(value) {
-    const allowed = ["fps", "matched", ...markers];
-    if (value && overlap.some(k => Object.hasOwn(value, k))) allowed.push(...overlap);
+  function clean(value, recovery = false) {
+    const allowed = recovery ? ["fps", "matched", "action", ...responseMarkers] :
+      ["fps", "matched", ...markers];
+    if (!recovery && value && overlap.some(k => Object.hasOwn(value, k))) allowed.push(...overlap);
     if (!value || typeof value !== "object" || Array.isArray(value) ||
         Object.keys(value).length !== allowed.length ||
         !allowed.every(k => Object.hasOwn(value, k))) throw new Error("invalidTiming");
     const copy = Object.fromEntries(allowed.map(k => [k, value[k]]));
-    analysis(copy);
+    if (recovery) response(copy, "unclear");
+    else analysis(copy);
     return copy;
   }
 
-  function record(row, side, observation, sample) {
+  function record(row, side, observation, sample, id) {
     if (!["reference","candidate"].includes(side) || !outcomes.includes(observation)) {
       throw new Error("invalidTiming");
     }
-    const value = clean(sample);
-    const result = analysis(value);
-    const actual = result.expected === "unclear" ? "unclear" : observation;
+    const recovery = id === "GBC-08";
+    const value = clean(sample, recovery);
+    const actual = !recovery && analysis(value).expected === "unclear" ? "unclear" : observation;
     const entry = {side, index:row[side].length, sample:value};
     row[side].push(actual);
-    (row.timings ??= []).push(entry);
+    (row[recovery ? "recoveries" : "timings"] ??= []).push(entry);
     return actual;
   }
 
   function undo(row, side) {
     if (!["reference","candidate"].includes(side)) throw new Error("invalidTiming");
     row[side].pop();
-    if (row.timings) {
-      row.timings = row.timings.filter(x => x.side !== side || x.index < row[side].length);
-      if (!row.timings.length) delete row.timings;
+    for (const field of ["timings", "recoveries"]) {
+      if (!row[field]) continue;
+      row[field] = row[field].filter(x => x.side !== side || x.index < row[side].length);
+      if (!row[field].length) delete row[field];
     }
   }
 
   function restore(row, id) {
-    if (!Array.isArray(row.timings)) throw new Error("invalidTiming");
+    const recovery = id === "GBC-08";
+    const entries = recovery ? row.recoveries : row.timings;
+    if (!Array.isArray(entries)) throw new Error("invalidTiming");
     const seen = new Set();
-    return row.timings.map(entry => {
+    return entries.map(entry => {
       if (!entry || Object.keys(entry).length !== 3 ||
           !["reference","candidate"].includes(entry.side) || !Number.isSafeInteger(entry.index) ||
           entry.index < 0 || entry.index >= row[entry.side].length) throw new Error("invalidTiming");
@@ -119,14 +158,15 @@ const Timing = (() => {
       const key = side + "/" + index;
       if (seen.has(key)) throw new Error("invalidTiming");
       seen.add(key);
-      const sample = clean(entry.sample);
+      const sample = clean(entry.sample, recovery);
       if (id !== "GBC-07" && Object.hasOwn(sample, overlap[0])) throw new Error("invalidTiming");
-      if (analysis(sample).expected === "unclear" && row[side][index] !== "unclear") {
+      if (!recovery && analysis(sample).expected === "unclear" && row[side][index] !== "unclear") {
         throw new Error("invalidTiming");
       }
       return {side, index, sample};
     });
   }
-  return {markers, overlap, canMeasure, analysis, evaluate, scores, point, seek, record, undo, restore};
+  return {markers, responseMarkers, actions, overlap, canMeasure, analysis, evaluate, scores,
+    point, seek, record, undo, restore};
 })();
 if (typeof module !== "undefined") module.exports = Timing;

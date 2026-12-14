@@ -146,6 +146,15 @@ The case counters check each recorded time against the selected setup. GBC-01 to
 
 For [GBC-07](../playtest/index.html#GBC-07), use both blocked hits in the recovery control. Also measure the first hit alone in a separate run. Count from the first block at frame 0. If the second block occurs at +4, the first hit alone releases at +7 and combined recovery is +10, then impacts at +7 through +9 test the remaining lock. A second block at +7 would leave no demonstrated overlap. Mark an uncertain control unclear.
 
+## Input response after a protected block
+
+Use [GBC-08](../playtest/index.html#GBC-08) in a local two-player match. First confirm that a charged hit was blocked during an existing lock. Stop attacking after contact. Compare two clips from the same build at the same constant frame rate. Match the defender’s input timing and test stepping, guarding again and attacking separately. A guard-only CPU cannot supply this control.
+
+In both clips mark the block, the first frame after hitstop and the first visible response. For zero hitstop repeat the block frame. If the trial never responds, mark the last frame observed and select **No response**. A control of 30 → 33 → 43 took 10 frames after hitstop. A response at 140 → 148 → 162 took 14, so Δ is +4 frames. If the clip instead ended at 162 without a response, only Δ > 4 is known. Shorter observation windows than the control and unconfirmed setups count as unclear. JSON and Markdown retain the raw observations.
+
+The `ground_control_tables` in `gbc charge` list 16 tables including Goku, Piccolo and Gaara. Non-MAX ground motions 300300 to 300302 use ordinary reaction 2 and match the first contact span and local collision fields of 300303. Knockback, hitstop and real contact positions may differ. In all three graphs, `recovery_controls` shows that ordinary node 7 and break-check node 11 share motion 100500 with two different animation arguments. Node 7 has two direct transitions to step action 14. Node 11 has two routes to 123 and one conditional exit. The arguments `(40, 0)` do not establish actual input timing. This audit leaves recovery behavior unchanged.
+
+
 ## Reproducibility
 
 The table below identifies the **legacy graph-only and pose fixtures**. The current 72-entry combat manifest is pinned separately in [gbc_charge.py](../jfcp/gbc_charge.py). The archive hash varies by route, language and options. Run `python -m unittest discover -s tests -p steam_check.py -v` to validate a disposable installation.

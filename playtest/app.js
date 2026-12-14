@@ -75,7 +75,7 @@ function refresh() {
     });
   }
   const row = activeRow();
-  const excluded = (row.timings || []).filter(entry =>
+  const excluded = (row.timings || row.recoveries || []).filter(entry =>
     row[entry.side][entry.index] !== "unclear" && Timing.evaluate(trials[index].id, entry.sample).reason
   ).length;
   $("exclusions").hidden = !excluded;

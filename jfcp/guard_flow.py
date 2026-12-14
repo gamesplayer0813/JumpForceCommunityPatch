@@ -16,6 +16,7 @@ CANDIDATE_BINDER = "32cf2e4318a8a367271613fe6797b18ba2ea88c9af2d041bcd0756933f58
 NODE = struct.Struct("<III6H")
 PORT = struct.Struct("<II6H")
 CONDITION = struct.Struct("<I4BI")
+ACTIONS = struct.Struct("<4sII")
 
 # Names inferred from comparisons with the matched FLD labels. This is not
 # a live frame counter. Previous flow 2 is a proxy for a pre-existing block.
@@ -27,6 +28,7 @@ PARTNER = 0xD45AAEAB
 # becomes true nor the native behavior when no edge matches is known.
 OUTLET = 0xE018CFFE
 OUTLET_CONDITION = 0xF492ACEC
+TRUE = 0xA1821599
 LOWER = (TIME, 2, (1, 0))
 UPPER = (TIME, 2, (2, 3))
 PRIOR = (PREVIOUS, 129, (2,))
@@ -88,6 +90,27 @@ class Graph:
     def condition(self, i):
         require(0 <= i < self.counts[2], tr("condition_index"))
         return CONDITION.unpack_from(self.raw, self.conditions + i * CONDITION.size)
+
+    def commands(self, index: int):
+        """Follow the internal command directory in one action, including empty actions."""
+        error = tr("flw_bounds")
+        count = self.counts[3]
+        require(0 <= index < count, error)
+        location = self.payload - (count - index) * ACTIONS.size
+        tag, start, size = ACTIONS.unpack_from(self.raw, location)
+        require(
+            tag == b"DNDF" and size >= 16 and self.payload <= start <= len(self.raw) - size, error
+        )
+        data = self.raw[start : start + size]
+        n = struct.unpack_from("<I", data)[0]
+        base = 16 + n * 4
+        require(base <= size, error)
+        offsets = [base + offset for offset in struct.unpack_from(f"<{n}I", data, 16)]
+        offsets.append(size)
+        require(offsets[0] == base, error)
+        for first, last in zip(offsets, offsets[1:]):
+            require(first + 20 <= last <= size, error)
+            yield data[first:last]
 
     def predicate(self, i):
         opcode, flags, length, kind, reserved, pos = self.condition(i)

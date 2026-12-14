@@ -10,11 +10,11 @@ import re
 import struct
 from pathlib import Path
 
-from . import gbc, gbc_actors, gbc_coverage
+from . import gbc, gbc_actors, gbc_coverage, gbc_recovery
 from .avatar_catalog import RESIDENT, rows
 from .combat import Export, members, read_export, require, sha
 from .frame_data import FRAMES, contacts
-from .guard_flow import CANDIDATE_BINDER, CONDITION, OUTLET_CONDITION, Graph
+from .guard_flow import CANDIDATE_BINDER, CONDITION, OUTLET_CONDITION, TRUE, Graph
 from .i18n import tr
 from .menu import entry
 from .menu_data import replace_members
@@ -27,7 +27,6 @@ GROUND = "_046_atk_smash.flw"
 AIR = "_096_atk_jump_smash.flw"
 GUARDED = 0x7DC24A04
 HIT = 0xD555680E
-TRUE = 0xA1821599
 # Only the MAX releases and their alternate motions. Just releases, partial
 # charges, chase moves and other attacks may have different properties.
 MAX = re.compile(r"030(?:03[01]3_SMS_HT|55[01]3_SMS_AIR_HT)\.frmd")
@@ -232,13 +231,18 @@ def candidate(pak: Path) -> tuple[dict[str, bytes], dict]:
     require(gbc_coverage.PROFILES.keys() == FRAMES.keys(), tr("charge_layout"))
     actors = {}
     windows = []
+    controls = []
     for owner, info in FRAMES.items():
-        pairs, _ = inspect_timing(read_export(pak, Export(*info)), owner, windows=windows)
+        frames = read_export(pak, Export(*info))
+        pairs, _ = inspect_timing(frames, owner, windows=windows)
         if not pairs:
             continue
         original = read_export(pak, Export(*gbc_coverage.PROFILES[owner]))
         key = owner + "_attack.prm"
-        changed = move_contact(members(original)[key].read(original), pairs)
+        table = members(original)[key].read(original)
+        if gbc_recovery.ground_control(frames, owner, table, pairs):
+            controls.append(owner)
+        changed = move_contact(table, pairs)
         entries[entry(owner + "_action")] = replace_members(original, {key: changed})
         actors[owner] = pairs
     registry = read_export(pak, REGISTRY)
@@ -257,6 +261,8 @@ def candidate(pak: Path) -> tuple[dict[str, bytes], dict]:
         "shared_reaction_changed_bytes": audit["changed_bytes"],
         "max_timelines_checked": len(windows),
         "release_coverage": release_coverage(pak, windows, actors),
+        "ground_control_tables": controls,
+        "recovery_controls": gbc_recovery.inspect(pak, entries),
         "actor_tables": len(actors),
         "opener_rows": total,
         "paired_rows": actors,

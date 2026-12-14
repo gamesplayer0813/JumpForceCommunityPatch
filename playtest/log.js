@@ -43,6 +43,10 @@ const Log = (() => {
         if (!timing.canMeasure(id) && id !== "GBC-06") throw new Error("Invalid case");
         data.rows[id].timings = timing.restore(row, id);
       }
+      if (Object.hasOwn(row, "recoveries")) {
+        if (id !== "GBC-08") throw new Error("Invalid case");
+        data.rows[id].recoveries = timing.restore(row, id);
+      }
     }
     return data;
   }
@@ -92,6 +96,24 @@ const Log = (() => {
             t(result.verdict)].join(" | ") + " |");
         }
         lines.push("", t("deltaNote"), "", t("timingScope"), "");
+      }
+      if (row.recoveries?.length) {
+        lines.push("### " + t("recoveryFrames"), "", t("recoveryColumns"), "",
+          "| # | FPS | " + t("attemptedAction") + " | " + t("normalClip") + " | " +
+          t("protectedClip") + " | Δ | " + t("observed") + " | " + t("caseReview") + " |",
+          "| --- | ---: | --- | --- | --- | ---: | --- | --- |");
+        const labels = names(test, language);
+        for (const {side, index, sample} of row.recoveries) {
+          const observed = row[side][index];
+          const result = timing.evaluate(test.id, sample, observed);
+          const delta = result.delta ?? (result.lowerBound === null ? "—" : "> " + result.lowerBound);
+          const name = label[sides.indexOf(side) + 1];
+          lines.push("| " + [name + " " + (index + 1), sample.fps, t(sample.action),
+            sample.normalBlock + " → " + sample.normalResume + " → " + sample.normalResponse,
+            sample.protectedBlock + " → " + sample.protectedResume + " → " + sample.trialEnd,
+            delta, labels[outcomes.indexOf(observed)], t(result.verdict)].join(" | ") + " |");
+        }
+        lines.push("", t("recoveryNote"), "", t("timingScope"), "");
       }
       if (row.notes) lines.push(note(row.notes), "");
     }

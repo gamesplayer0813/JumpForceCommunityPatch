@@ -27,7 +27,7 @@ from jfcp import (
 )
 from jfcp.avatar_catalog import RESIDENT, Catalog, rows
 from jfcp.combat import EXPORTS, Export, members, read_export, sha, steam_source
-from jfcp.files import LOCAL, digest
+from jfcp.files import LOCAL, digest, read_json
 from jfcp.game import PAKS, locate
 from jfcp.guard_flow import EXPERIMENT, GUARD, STOCK, Graph
 from jfcp.load_check import STAND
@@ -149,6 +149,41 @@ class SteamCheck(unittest.TestCase):
                     self.assertEqual(list((game / PAKS).iterdir()), [game / PAKS / sig])
             for name in ("gbc-lab-A.json", "gbc-lab-B.json"):
                 self.assertTrue((local / "reports" / name).is_file())
+            session = offline.compare_reports(
+                read_json(local / "reports" / "gbc-lab-A.json"),
+                read_json(local / "reports" / "gbc-lab-B.json"),
+            )
+            self.assertEqual(session["rows"], {})
+            self.assertEqual(session["startCase"], "GBC-06")
+            self.assertIn("ja", session["setup"])
+
+    def test_asta_pair_separate_english_and_chinese_overlay_logs(self):
+        real = locate(LOCAL)
+        with tempfile.TemporaryDirectory(dir=LOCAL) as tmp:
+            local = Path(tmp) / "local"
+            exe = REPAK.path(local)
+            exe.parent.mkdir(parents=True)
+            shutil.copyfile(REPAK.checked(LOCAL), exe)
+            with (
+                patch.object(offline, "steam_language", return_value="en"),
+                patch.object(offline_session, "publish", side_effect=AssertionError),
+                patch.object(offline_session.save_copy, "capture", side_effect=AssertionError),
+                patch.object(offline_session.launch, "start_steam", side_effect=AssertionError),
+            ):
+                records = []
+                for language in ("en", "zh-TW"):
+                    path = offline.pair(local, real, offline.Options("asta-lab", language))
+                    records.append(path)
+                    form = read_json(path)
+                    self.assertEqual(form["rows"], {})
+                    self.assertEqual(form["startCase"], "AST-07")
+                    self.assertIn(language, form["setup"])
+                    for group, field in (("A", "reference"), ("B", "candidate")):
+                        report = read_json(local / "reports" / f"asta-lab-{group}.json")
+                        self.assertIn(report["archive_sha256"], form[field])
+                        self.assertTrue(report["lab"]["one_shot_awakening_requested"])
+                self.assertNotEqual(*records)
+                self.assertTrue(all(path.is_file() for path in records))
 
     def test_guard_release_scope_and_isolation_from_tracking(self):
         pak = steam_source(locate(LOCAL), full_hash=False)
@@ -176,6 +211,17 @@ class SteamCheck(unittest.TestCase):
         self.assertEqual(windows["chr0150", 300313], [])
         self.assertEqual(len(windows["chr1030", 300303]), 2)
         self.assertEqual(windows["chr0350", 305503][0]["follow"], 201)
+        self.assertEqual(len(report["guard"]["ground_control_tables"]), 16)
+        self.assertTrue(
+            {"chr0000", "chr0040", "chr0150"} <= set(report["guard"]["ground_control_tables"])
+        )
+        views = report["guard"]["recovery_controls"]
+        self.assertEqual(set(views), {"common", "chr1960", "chr1970"})
+        for control in views.values():
+            self.assertEqual(control["motion"], 100500)
+            self.assertEqual(control["ordinary"]["direct_targets"], [99, 104, 14, 14, 1, None])
+            self.assertEqual(control["charged"]["direct_targets"], [123, 123, None])
+            self.assertFalse(control["actual_response_time_known"])
         self.assertFalse(any("frmd" in path for path in entries))
         origin = read_export(pak, EXPORTS["common_action_flow"])
         updated = entries[gbc.ENTRY]

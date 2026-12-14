@@ -12,6 +12,91 @@ const sample = (contact, matched=true) => ({
   fps:60, matched, controlBlock:91, firstFree:101, trialBlock:320, contact
 });
 
+const recovery = (trialEnd, matched=true) => ({
+  fps:60, matched, action:"stepInput",
+  normalBlock:30, normalResume:33, normalResponse:43,
+  protectedBlock:140, protectedResume:148, trialEnd,
+});
+
+test("post-block response subtracts each freeze separately and reports only observed differences", () => {
+  for (let freeze = 0; freeze <= 20; freeze++) {
+    for (let delay = 1; delay <= 25; delay++) {
+      const m = {...recovery(140 + freeze + delay), protectedResume:140 + freeze};
+      const result = Timing.evaluate("GBC-08", m, "first");
+      assert.equal(result.scored, "first");
+      assert.equal(result.normal, 10);
+      assert.equal(result.elapsed, delay);
+      assert.equal(result.delta, delay - 10);
+      assert.equal(result.lowerBound, null);
+      const noResponse = Timing.evaluate("GBC-08", m, "second");
+      assert.equal(noResponse.delta, null);
+      assert.equal(noResponse.lowerBound, delay < 10 ? null : delay - 10);
+      assert.equal(noResponse.scored, delay < 10 ? "unclear" : "second");
+    }
+  }
+  for (const value of [recovery(162,false), recovery(161)]) {
+    const result = Timing.evaluate("GBC-08", value, value.matched ? "unclear" : "first");
+    assert.equal(result.scored, "unclear");
+    assert.equal(result.delta, null);
+    assert.equal(result.lowerBound, null);
+  }
+});
+
+test("recovery records retain raw observations, conservative totals, labels and per-side undo", () => {
+  const data = Log.empty();
+  const row = data.rows["GBC-08"] = Log.newRow();
+  row.reference.push("first");  // Legacy manual observation
+  const sample = recovery(162);
+  Timing.record(row,"reference","first",sample,"GBC-08");
+  sample.trialEnd = 0;
+  Timing.record(row,"candidate","second",recovery(152),"GBC-08");
+  Timing.record(row,"reference","second",recovery(166),"GBC-08");
+  Timing.record(row,"candidate","first",recovery(163,false),"GBC-08");
+  const copy = Log.restore(JSON.stringify(data),cases);
+  assert.deepEqual(copy,data);
+  assert.equal(row.recoveries[0].sample.trialEnd,162);
+  assert.deepEqual(Timing.scores(row,"GBC-08","reference"),["first","first","second"]);
+  assert.deepEqual(Timing.scores(row,"GBC-08","candidate"),["unclear","unclear"]);
+  assert.deepEqual(row.candidate,["second","first"]);
+  for (const lang of I18n.languages) {
+    const report = Log.report(copy,cases,lang);
+    assert.ok(report.includes(I18n.t(lang,"recoveryColumns")));
+    assert.ok(report.includes("30 → 33 → 43 | 140 → 148 → 162 | 4 |"));
+    assert.ok(report.includes("140 → 148 → 166 | > 8 |"));
+    assert.ok(report.includes("140 → 148 → 152 | — | " + I18n.t(lang,"noResponse")));
+    assert.ok(report.includes(I18n.t(lang,"shortObservation")));
+    assert.ok(report.includes(I18n.t(lang,"needMatchedRecovery")));
+    assert.doesNotMatch(report,/undefined|NaN|blob:|null/);
+  }
+  Timing.undo(row,"reference");
+  assert.equal(row.recoveries.length,3);
+  Timing.undo(row,"reference");
+  Timing.undo(row,"candidate");
+  Timing.undo(row,"candidate");
+  assert.deepEqual(row,{reference:["first"], candidate:[], notes:""});
+});
+
+test("invalid frames and mixed evidence cannot enter a recovery log", () => {
+  const row = Log.newRow();
+  for (const diff of [
+    {fps:0}, {fps:481}, {normalResponse:32}, {normalBlock:34}, {normalResume:30,normalResponse:30},
+    {protectedResume:139}, {trialEnd:147}, {trialEnd:149.5}, {trialEnd:100000001},
+    {action:"__proto__"}, {path:"file://private"}, {firstFree:100}, {matched:"true"},
+  ]) {
+    assert.throws(() => Timing.record(row,"reference","first",{...recovery(158),...diff},"GBC-08"));
+  }
+  assert.deepEqual(row,Log.newRow());
+  Timing.record(row,"reference","second",recovery(158),"GBC-08");
+  const e = row.recoveries[0];
+  const load = (id, extra) => Log.restore(JSON.stringify({...Log.empty(),rows:{[id]:{...row,...extra}}}),cases);
+  for (const evidence of [null, [e,e], [{...e,index:1}], [{...e,side:"candidate"}],
+    [{...e,sample:sample(160)}], [{...e,sample:{...e.sample,filename:"private.mov"}}]]) {
+    assert.throws(() => load("GBC-08",{recoveries:evidence}));
+  }
+  assert.throws(() => load("GBC-08",{timings:[]}));
+  for (const id of ["GBC-04","GBC-09","AST-07"]) assert.throws(() => load(id,{}));
+});
+
 test("a charged hit is protected only before recovery, with separate clip origins", () => {
   for (let k = 1; k <= 21; k++) {
     const result = Timing.analysis(sample(320 + k));

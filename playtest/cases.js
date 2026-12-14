@@ -122,10 +122,10 @@ const cases = [
       "ja": "ガード維持後の操作復帰"
     },
     "setup": {
-      "en": "Only after a confirmed locked impact that did not break guard. Stop attacking. Match the inputs against a normal block, allow for hit stop and any new block stun, then try moving and guarding again. Note the first response or how long you observed no response. If guard broke or timing was uncertain, mark unclear.",
-      "zh-CN": "只测硬直期间防住蓄力破防的情况。进攻方停手。对照普通防御，等命中停顿和新一击造成的硬直都结束，再尝试移动和重新防御。记录首次响应时刻，或没有响应的观察时长。已经破防或时机不确定时记为存疑。",
-      "zh-TW": "只測硬直期間防住蓄力破防的情況。進攻方停手。對照一般防禦，等命中停頓和新一擊造成的硬直都結束，再嘗試移動和重新防禦。記錄首次回應時刻，或沒有回應的觀察時長。已破防或時機不確定時列為存疑。",
-      "ja": "硬直中にため攻撃を防げた場合だけ試します。攻撃を止め、通常のガードと比べます。ヒットストップと新しいガード硬直が終わったら移動と再ガードを試し、最初の反応または反応がなかった観察時間を記録します。ガードが崩れた場合や時機が曖昧な場合は不明にします。"
+      "en": "Use two local players. Start with Goku, Piccolo or Gaara. Compare an ordinary blocked ground smash below MAX with a MAX blocked during prior guard stun. Stop attacking. Test a step, a fresh guard or a normal attack separately. Allow for hitstop and new block stun. If guard broke or timing was uncertain, mark unclear.",
+      "zh-CN": "用本地双人对战。建议从悟空、比克或我爱罗开始。对照普通格挡地面非满蓄力和硬直中防住满蓄力。进攻方停手。分别测试侧步、重新防御和普通攻击，考虑打击停顿和新一击造成的硬直。已破防或时机不明时记为存疑。",
+      "zh-TW": "使用本機雙人對戰。建議從悟空、比克或我愛羅開始。比較一般格擋地面未蓄滿力的猛擊和硬直中防住滿蓄力。進攻方停手。分別測試側步、重新防禦和普通攻擊，考慮打擊停頓及新一擊造成的硬直。已破防或時機不明時列為存疑。",
+      "ja": "ローカル対人戦で悟空、ピッコロ、我愛羅のいずれかを使います。地上で最大未満のスマッシュを通常ガードした場合と、硬直中に最大溜めを防いだ場合を比べます。攻撃を止め、ステップ、再ガード、通常攻撃を別々に試します。ヒットストップと新たな硬直も考慮し、崩れた場合やタイミングが曖昧な場合は不明とします。"
     }
   },
   {

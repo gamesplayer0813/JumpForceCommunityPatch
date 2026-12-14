@@ -2,14 +2,18 @@
 
 function makeReview({ getRow, onRecord, t }) {
   const $ = id => document.getElementById(id);
-  const inputs = {};
+  let inputs = {};
   const clips = [];
   const getFps = () => $("fps").valueAsNumber;
   let caseId = null;
+  let showingRecovery = false;
 
   function el(tag, label, parent) {
     const node = document.createElement(tag);
-    if (label) node.dataset.i = label;
+    if (label) {
+      node.dataset.i = label;
+      node.textContent = t(label);
+    }
     parent.append(node);
     return node;
   }
@@ -31,24 +35,33 @@ function makeReview({ getRow, onRecord, t }) {
   function sample() {
     return {
       fps:getFps(), matched:$("matched").checked,
-      ...Object.fromEntries(Timing.markers.map(k => [k,inputs[k].valueAsNumber])),
+      ...Object.fromEntries(Object.entries(inputs).map(([k,x]) => [k,x.valueAsNumber])),
+      ...(showingRecovery ? {action:$("responseAction").value} : {}),
       ...(caseId === "GBC-07" ?
         Object.fromEntries(Timing.overlap.map(k => [k,$(k).valueAsNumber])) : {}),
     };
   }
   function format(result) {
+    if (showingRecovery) {
+      if (result.reason) return t(result.reason);
+      if (result.lowerBound !== null) return t("recoveryBound").replace("{n}",result.lowerBound);
+      if (result.delta === null) return t($("actual").value ? "unclear" : "selectResult");
+      return t("recoveryDelta").replace("{n}", (result.delta > 0 ? "+" : "") + result.delta);
+    }
     const delta = (result.delta > 0 ? "+" : "") + result.delta;
     const target = result.expected === "unclear" ? "unclear" : result.expected === "first" ? "locked" : "break";
     return t("gapFrames").replace("{n}", delta) + "  ·  " + t(result.reason || target);
   }
-  function draw({ recovery, impact }) {
+  function draw(result) {
+    const recovery = showingRecovery ? result.normal : result.recovery;
+    const impact = showingRecovery ? result.elapsed : result.impact;
     const unit = 490 / Math.max(recovery, impact, 1);
     $("lockBand").setAttribute("width", recovery * unit);
     $("freeTick").setAttribute("x1", 12 + recovery * unit);
     $("freeTick").setAttribute("x2", 12 + recovery * unit);
     $("hitPoint").setAttribute("cx", 12 + impact * unit);
-    $("freeNumber").textContent = t("firstFree") + " +" + recovery;
-    $("hitNumber").textContent = t("contact") + " +" + impact;
+    $("freeNumber").textContent = t(showingRecovery ? "normalBlock" : "firstFree") + " +" + recovery;
+    $("hitNumber").textContent = t(showingRecovery ? "protectedBlock" : "contact") + " +" + impact;
     $("timeline").removeAttribute("hidden");
   }
   function refresh() {
@@ -56,8 +69,8 @@ function makeReview({ getRow, onRecord, t }) {
     $("recordFrames").textContent = t("recordFrames");
     $("frameResult").classList.remove("exception");
     $("timeline").setAttribute("hidden", "");
-    if (Object.values(inputs).some(x => !x.value)) {
-      $("frameResult").textContent = t("needFrames");
+    if (!caseId || Object.values(inputs).some(x => !x.value)) {
+      $("frameResult").textContent = t(showingRecovery ? "needResponseFrames" : "needFrames");
       return;
     }
     try {
@@ -71,7 +84,7 @@ function makeReview({ getRow, onRecord, t }) {
         $("frameResult").textContent = t("outsideVideo");
         return;
       }
-      const result = Timing.evaluate(caseId, data);
+      const result = Timing.evaluate(caseId, data, $("actual").value || "unclear");
       draw(result);
       $("frameResult").textContent = format(result);
       if (result.reason) {
@@ -193,8 +206,29 @@ function makeReview({ getRow, onRecord, t }) {
     });
     update();
   }
-  makeClip("controlClip", ["controlBlock","firstFree"]);
-  makeClip("trialClip", ["trialBlock","contact"]);
+  function layout(recovery) {
+    if (recovery !== showingRecovery || !clips.length) {
+      showingRecovery = recovery;
+      $("clips").replaceChildren();
+      clips.length = 0;
+      inputs = {};
+      if (recovery) {
+        makeClip("normalClip", Timing.responseMarkers.slice(0,3));
+        makeClip("protectedClip", Timing.responseMarkers.slice(3));
+      } else {
+        makeClip("controlClip", Timing.markers.slice(0,2));
+        makeClip("trialClip", Timing.markers.slice(2));
+      }
+    }
+    $("responseInput").hidden = !recovery;
+    $("reviewTitle").textContent = t(recovery ? "recoveryFrames" : "frames");
+    $("reviewHint").textContent = t(recovery ? "recoveryHint" : "frameHint");
+    $("matchLabel").textContent = t(recovery ? "matchedRecovery" : "matched");
+    $("reviewNote").textContent = t(recovery ? "recoveryNote" : "deltaNote");
+    $("actual").options[1].textContent = t(recovery ? "responded" : "held");
+    $("actual").options[2].textContent = t(recovery ? "noResponse" : "broken");
+  }
+  $("responseAction").onchange = clearMeasurement;
   for (const key of Timing.overlap) $(key).oninput = changed;
   $("actual").onchange = refresh;
   $("matched").onchange = refresh;
@@ -212,12 +246,13 @@ function makeReview({ getRow, onRecord, t }) {
     const side = $("frameSide").value;
     const row = getRow();
     const data = sample();
-    const actual = Timing.record(row, side, $("actual").value, data);
+    const actual = Timing.record(row, side, $("actual").value, data, caseId);
     const result = Timing.evaluate(caseId, data, actual);
     onRecord();
-    $("frameStatus").textContent = t(side) + " · #" + row[side].length + " · " +
+    const summary = showingRecovery ? format(result) :
       t(result.scored === "first" ? "held" : result.scored === "second" ? "broken" : "unclear") +
       (result.verdict === "unclear" ? "" : " · " + t(result.verdict));
+    $("frameStatus").textContent = t(side) + " · #" + row[side].length + " · " + summary;
     $("actual").value = "";
     $("matched").checked = false;
     refresh();
@@ -231,6 +266,7 @@ function makeReview({ getRow, onRecord, t }) {
   function reset() {
     clearMeasurement();
     $("frameSide").value = "reference";
+    $("responseAction").selectedIndex = 0;
     $("review").open = false;
     caseId = null;
   }
@@ -245,7 +281,8 @@ function makeReview({ getRow, onRecord, t }) {
     selected(test) {
       if (caseId !== test.id) reset();
       caseId = test.id;
-      $("review").hidden = !Timing.canMeasure(caseId);
+      layout(caseId === "GBC-08");
+      $("review").hidden = !showingRecovery && !Timing.canMeasure(caseId);
       $("overlap").hidden = caseId !== "GBC-07";
       for (const clip of clips) clip.update();
       refresh();

@@ -10,7 +10,7 @@ from .combat import EXPORTS, Export, members, read_export, require, sha, steam_s
 from .files import save_json
 from .frame_data import FRAMES, contacts
 from .game import CONTENT, REFERENCE_BUILD
-from .guard_flow import TIME, Graph
+from .guard_flow import ACTIONS as ACTIONS, TIME, Graph
 from .i18n import tr
 from .menu_data import messages
 from .text_tables import PROFILES, RECORDS
@@ -20,7 +20,6 @@ ASTA = 341
 CONTROL = 345
 RUSH, LOOP = 5202000, 5203000
 BRANCH = 0x7DC24A04  # Repeated in the rush family. Its actual runtime meaning is unknown.
-ACTIONS = struct.Struct("<4sII")
 PARAMS = "common_action_flow_param.prm"
 ENTRY = (CONTENT / "Game/common_action.uexp").as_posix()
 SKILL = 42003
@@ -33,28 +32,6 @@ NAME_HASHES = {
     "JA": "f007ec9156e7afbf8fae9d378693ee4fce27cc3274f2d5bf253b2240fbb916a4",
     "TW": "09da254a3d8cc6dc75b7045b7b7df592dcce9d90f8ba4dbfe30b2f9a937fd063",
 }
-
-
-def commands(graph: Graph, index: int):
-    """Decode the offset directory inside one action. Never scan arbitrary byte matches."""
-    count = graph.counts[3]
-    require(0 <= index < count, tr("asta_layout"))
-    location = graph.payload - (count - index) * ACTIONS.size
-    tag, start, size = ACTIONS.unpack_from(graph.raw, location)
-    require(
-        tag == b"DNDF" and size >= 16 and graph.payload <= start <= len(graph.raw) - size,
-        tr("asta_layout"),
-    )
-    data = graph.raw[start : start + size]
-    n = struct.unpack_from("<I", data)[0]
-    base = 16 + n * 4
-    require(base <= size, tr("asta_layout"))
-    offsets = [base + offset for offset in struct.unpack_from(f"<{n}I", data, 16)]
-    offsets.append(size)
-    require(offsets[0] == base, tr("asta_layout"))
-    for first, last in zip(offsets, offsets[1:]):
-        require(first + 20 <= last <= size, tr("asta_layout"))
-        yield data[first:last]
 
 
 @dataclass(frozen=True)
@@ -90,7 +67,7 @@ def stages(graph: Graph) -> list[Stage]:
         )
         ports = tuple(range(first, first + count))
         for action in range(start, start + size):
-            parts = list(commands(graph, action))
+            parts = list(graph.commands(action))
             animations = [
                 struct.unpack_from("<I", part, 16)[0] for part in parts if part[:4] == b"MINA"
             ]

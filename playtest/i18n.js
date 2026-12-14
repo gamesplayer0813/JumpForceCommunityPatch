@@ -4,6 +4,49 @@
 const I18n = (() => {
   const languages = ["en", "zh-CN", "zh-TW", "ja"];
   const labels = {
+    recoveryFrames: ["Compare recovery after blocking","防住后多久能行动","防住後多久能行動","ガード後の操作復帰を比較"],
+    recoveryHint: [
+      "Use two constant-rate clips of the same action on the same build. Compare a normal block with a charged hit blocked during prior guard stun. Mark the block, the first frame after hitstop and the first visible response. With no hitstop use the block frame again. If the tested input never responds, mark the last frame observed.",
+      "用同版本、同固定帧率的两段录像，对照普通格挡和硬直中防住蓄力攻击后做同一操作的表现。分别标出格挡、打击停顿后首帧和首次可见响应。没有停顿就重复填格挡帧。若尝试中始终没响应，最后一项填观察截止帧。",
+      "用同版本、相同固定幀率的兩段影片，比較一般格擋與硬直中防住蓄力攻擊後做相同操作的表現。分別標記格擋、打擊停頓後首格與首次可見回應。沒有停頓就重填格擋格。若始終沒有回應，最後一項填觀察截止格。",
+      "同じバージョン・固定フレームレートの 2 本の動画で、通常ガードと硬直中にため攻撃を防いだ後の同じ操作を比較します。ガード、ヒットストップ直後、最初の反応を指定してください。停止がなければガードと同じコマを使います。反応がない場合は観察した最後のコマを指定します。"
+    ],
+    attemptedAction: ["Defensive input","防守方尝试的操作","防守方嘗試的操作","防御側の入力"],
+    stepInput: ["Step","侧步","側步","ステップ"],
+    guardInput: ["Guard again","重新防御","重新防禦","再ガード"],
+    attackInput: ["Normal attack","普通攻击","普通攻擊","通常攻撃"],
+    normalClip: ["Control · ordinary block","对照 · 普通格挡","對照 · 一般格擋","対照 · 通常ガード"],
+    protectedClip: ["Trial · protected block","尝试 · 防住蓄力","嘗試 · 防住蓄力","試行 · 崩しを防いだ場合"],
+    normalBlock: ["Normal block","普通格挡","一般格擋","通常ガード"],
+    protectedBlock: ["Protected block","防住蓄力","防住蓄力","崩しを防御"],
+    normalResume: ["After hitstop","停顿后首帧","停頓後首格","停止直後"],
+    protectedResume: ["After hitstop","停顿后首帧","停頓後首格","停止直後"],
+    normalResponse: ["First response","首次响应","首次回應","最初の反応"],
+    trialEnd: ["Response or last frame","首次响应或观察截止","首次回應或觀察截止","反応または観察終了"],
+    matchedRecovery: [
+      "The prior lock and successful block are confirmed. The attacker stopped. Input timing matches, with no dropped frames or later hits.",
+      "已确认前一击的硬直仍在、本次防住且进攻方停手。操作时机一致，没有漏帧或后续命中。",
+      "已確認前一擊的硬直仍在、本次防住且進攻方停手。操作時機相同，沒有掉格或後續命中。",
+      "直前の硬直中にガードが成立し、攻撃を止めたことを確認。入力タイミングが同じで、コマ落ちや追撃はありません。"
+    ],
+    needResponseFrames: ["Mark three frames in each clip.","请给每段录像标出三个帧号。","請為每段影片標記三個影格。","各動画で 3 か所を指定してください。"],
+    needMatchedRecovery: ["Confirm both blocks and matched inputs.","请确认格挡和操作对照条件。","請確認格擋和操作對照條件。","ガードと入力の比較条件を確認してください。"],
+    shortObservation: ["Observation ended before the control responded.","观察时间短于对照的响应时间。","觀察時間短於對照的回應時間。","対照の反応時間より観察が短いため判定保留。"],
+    noResponseYet: ["No response by the last frame","截至末帧未响应","截至末格未回應","観察終了まで反応なし"],
+    recoveryDelta: ["Response vs. control · {n} frames","响应相对对照 · {n} 帧","回應相對對照 · {n} 格","対照との反応差 · {n} コマ"],
+    recoveryBound: ["No response yet · delay > {n} frames","截至末帧未响应 · 比对照晚超过 {n} 帧","截至末格未回應 · 比對照晚超過 {n} 格","観察終了まで反応なし · 対照との差は {n} コマ超"],
+    recoveryColumns: [
+      "Block → first frame after hitstop → response or end of observation.",
+      "格挡 → 停顿后首帧 → 首次响应或观察截止。",
+      "格擋 → 停頓後首格 → 首次回應或觀察截止。",
+      "ガード → 停止直後 → 最初の反応または観察終了。"
+    ],
+    recoveryNote: [
+      "Δ compares response times after hitstop. Positive means later. A > value is a lower bound. Different block reactions can add time, and a finite clip cannot prove permanent loss of control.",
+      "Δ 比较扣除打击停顿后的响应时间，正数表示更晚。> 表示只知道下限。格挡反应不同也会影响时长，有限录像无法证明永久失去操作。",
+      "Δ 比較扣除打擊停頓後的回應時間，正數表示較晚。> 表示僅知下限。格擋反應不同也會影響時長，有限影片無法證明永久失去操作。",
+      "Δ はヒットストップを除いた反応時間の差です。正の値は遅れ、> は下限です。ガード反応の違いも影響するため、有限の動画だけで操作不能が続くとは断定できません。"
+    ],
     frames: ["Compare guard timing","防御硬直逐帧对照","防禦硬直逐格比對","ガード硬直のフレーム比較"],
     caseReview: ["Timing check","时序核对","時序核對","タイミングの確認"],
     needLast: ["GBC-04 requires Δ = −1.", "GBC-04 只计入 Δ = −1 的记录。", "GBC-04 只計入 Δ = −1 的紀錄。", "GBC-04 は Δ = −1 の場合のみ集計します。"],

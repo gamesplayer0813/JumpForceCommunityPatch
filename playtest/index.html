@@ -64,8 +64,8 @@
         <p id="exclusions" class="hint" role="status" hidden></p>
         <p class="hint" data-i="guidance"></p>
         <details id="review" hidden>
-          <summary data-i="frames"></summary>
-          <p class="hint" data-i="frameHint"></p>
+          <summary id="reviewTitle" data-i="frames"></summary>
+          <p class="hint" id="reviewHint" data-i="frameHint"></p>
           <div class="measure-inputs">
             <label><span data-i="recordingFps"></span><input type="number" id="fps" required min="1" max="480" step="any" value="60"></label>
             <label><span data-i="version"></span><select id="frameSide">
@@ -73,6 +73,14 @@
               <option value="candidate" data-i="candidate"></option>
             </select></label>
           </div>
+          <label id="responseInput" hidden>
+            <span data-i="attemptedAction"></span>
+            <select id="responseAction">
+              <option value="stepInput" data-i="stepInput"></option>
+              <option value="guardInput" data-i="guardInput"></option>
+              <option value="attackInput" data-i="attackInput"></option>
+            </select>
+          </label>
           <div id="clips"></div>
           <section id="overlap" hidden>
             <p class="hint" data-i="overlapHint"></p>
@@ -81,7 +89,7 @@
               <label><span data-i="singleFreeAfter"></span><input type="number" id="singleFreeAfter" min="1" max="100000000" step="1" placeholder="—"></label>
             </div>
           </section>
-          <label class="matched"><input type="checkbox" id="matched"><span data-i="matched"></span></label>
+          <label class="matched"><input type="checkbox" id="matched"><span id="matchLabel" data-i="matched"></span></label>
           <svg id="timeline" viewBox="0 0 520 65" aria-hidden="true" hidden>
             <rect x="12" y="8" width="496" height="12" rx="6" fill="#dbe5ec"/>
             <rect id="lockBand" x="12" y="8" height="12" rx="6" fill="#058072"/>
@@ -91,7 +99,7 @@
             <text id="hitNumber" x="508" y="60" text-anchor="end" fill="#994514" font-size="14"></text>
           </svg>
           <p id="frameResult" role="status"></p>
-          <p class="hint" data-i="deltaNote"></p>
+          <p class="hint" id="reviewNote" data-i="deltaNote"></p>
           <div class="measure-inputs">
             <label><span data-i="observed"></span><select id="actual">
               <option value="" data-i="selectResult"></option>
